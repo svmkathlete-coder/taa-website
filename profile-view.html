@@ -73,14 +73,14 @@
             const ref = urlParams.get('ref');
             
             // --- SMART BACK BUTTON LOGIC ---
-            let backUrl = "profiles.html";
+            let backUrl = "profiles";
             let backText = "← Back to Directory";
             
             if (from === "home") {
-                backUrl = "index.html";
+                backUrl = "/";
                 backText = "← Back to Home";
             } else if (ref === "rankings") {
-                backUrl = "rankings.html";
+                backUrl = "rankings";
                 backText = "← Back to Rankings";
             }
 

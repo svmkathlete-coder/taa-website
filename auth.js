@@ -77,7 +77,7 @@ window.TAA_AUTH = {
 
     async logout() {
         if (window.auth) await signOut(window.auth);
-        window.location.href = "login.html";
+        window.location.href = "login";
     },
 
     async resetPassword(email) {
@@ -93,20 +93,20 @@ window.TAA_AUTH = {
         waitForFirebase().then(() => {
             onAuthStateChanged(window.auth, async (user) => {
                 if (!user) {
-                    window.location.href = "login.html";
+                    window.location.href = "login";
                     return;
                 }
                 try {
                     const snap = await getDoc(doc(window.db, "users", user.uid));
                     if (!snap.exists()) {
                         await signOut(window.auth);
-                        window.location.href = "login.html";
+                        window.location.href = "login";
                         return;
                     }
                     const profile = { uid: user.uid, ...snap.data() };
                     if (profile.status === "Rejected" || profile.status === "Suspended") {
                         await signOut(window.auth);
-                        window.location.href = "login.html";
+                        window.location.href = "login";
                         return;
                     }
                     if (!allowedRoles.includes(profile.role)) {
@@ -116,12 +116,12 @@ window.TAA_AUTH = {
                     onReady(profile);
                 } catch (err) {
                     console.error("Auth guard error:", err);
-                    window.location.href = "login.html";
+                    window.location.href = "login";
                 }
             });
         }).catch((err) => {
             alert(err.message);
-            window.location.href = "login.html";
+            window.location.href = "login";
         });
     }
 };

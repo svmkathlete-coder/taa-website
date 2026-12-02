@@ -1,11 +1,11 @@
 User-agent: *
 Allow: /
-Disallow: /taa-admin.html
-Disallow: /athlete-dashboard.html
-Disallow: /coach-dashboard.html
-Disallow: /official-dashboard.html
-Disallow: /district-dashboard.html
-Disallow: /technical-chairman.html
-Disallow: /login.html
+Disallow: /taa-admin
+Disallow: /athlete-dashboard
+Disallow: /coach-dashboard
+Disallow: /official-dashboard
+Disallow: /district-dashboard
+Disallow: /technical-chairman
+Disallow: /login
 
 Sitemap: https://telanganaathletics.in/sitemap.xml

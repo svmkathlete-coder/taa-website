@@ -291,7 +291,7 @@
                 prev = r.value;
                 const meas = r.kind === 'time' && r.measurement ? `<span class="meas-tag" title="${r.measurement === 'Electronic' ? 'Electronic timing' : 'Hand timing'}">${r.measurement === 'Electronic' ? 'FAT' : 'HT'}</span>` : '';
                 const unit = r.kind === 'distance' && !/m$/i.test(r.mark) ? 'm' : '';
-                html += `<tr class="${rank <= 3 ? `rank-${rank}` : ''} clickable-row" onclick="window.location.href='profile-view.html?uid=${encodeURIComponent(r.afi_uid)}&ref=rankings'" title="View public profile">
+                html += `<tr class="${rank <= 3 ? `rank-${rank}` : ''} clickable-row" onclick="window.location.href='profile-view?uid=${encodeURIComponent(r.afi_uid)}&ref=rankings'" title="View public profile">
                     <td><span class="rank-badge">${rank}</span></td>
                     <td>
                         <div style="font-weight: 800; color: var(--primary);">${esc(r.name)}</div>

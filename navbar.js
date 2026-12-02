@@ -108,7 +108,7 @@ const layoutHTML = `
     <div id="nav-injection">
         <nav class="navbar">
             <div class="nav-container">
-                <a href="index.html" class="nav-logo">
+                <a href="/" class="nav-logo">
                     <img src="LOGO.jfif" alt="TAA Logo">
                     <div class="logo-text">
                         <span class="main-title">TELANGANA ATHLETICS</span>
@@ -119,34 +119,34 @@ const layoutHTML = `
                 <button class="mobile-toggle" id="mobileMenuBtn">☰</button>
 
                 <ul class="nav-menu" id="navMenu">
-                    <li><a href="index.html">HOME</a></li>
+                    <li><a href="/">HOME</a></li>
                     <li class="dropdown">
                         <a href="#" class="dropdown-trigger">ABOUT TAA ▾</a> <div class="dropdown-content">
-                            <a href="about.html">History & Constitution</a>
-                            <a href="executive-body.html">Executive Body</a>
-                            <a href="member-associations.html">Member Associations</a>
-                            <a href="contact.html">Contact Us</a>
+                            <a href="about">History & Constitution</a>
+                            <a href="executive-body">Executive Body</a>
+                            <a href="member-associations">Member Associations</a>
+                            <a href="contact">Contact Us</a>
                         </div>
                     </li>
-                    <li><a href="circulars.html">CIRCULARS</a></li>
-                    <li><a href="events.html">EVENTS</a></li>
-                    <li><a href="results.html">RESULTS</a></li>
+                    <li><a href="circulars">CIRCULARS</a></li>
+                    <li><a href="events">EVENTS</a></li>
+                    <li><a href="results">RESULTS</a></li>
                     <li class="dropdown">
                         <a href="#" class="dropdown-trigger">MEDIA ▾</a> <div class="dropdown-content">
-                            <a href="photo-gallery.html">Photo Gallery</a>
-                            <a href="videos.html">Videos</a>
-                            <a href="press-releases.html">Press Releases</a>
-                            <a href="press-articles.html">Press Articles</a>
+                            <a href="photo-gallery">Photo Gallery</a>
+                            <a href="videos">Videos</a>
+                            <a href="press-releases">Press Releases</a>
+                            <a href="press-articles">Press Articles</a>
                         </div>
                     </li>
-                    <li><a href="rankings.html">RANKINGS</a></li>
-                    <li><a href="profiles.html">PROFILES</a></li>
-                    <li><a href="education.html">EDUCATION</a></li>
+                    <li><a href="rankings">RANKINGS</a></li>
+                    <li><a href="profiles">PROFILES</a></li>
+                    <li><a href="education">EDUCATION</a></li>
                     <li class="ors-dropdown">
                         <a href="#" class="ors-btn dropdown-trigger">ORS PORTAL ▾</a> <div class="ors-dropdown-content">
-                            <a href="login.html">🔑 Secure Login</a>
+                            <a href="login">🔑 Secure Login</a>
                             <div class="ors-dropdown-header">New Registrations</div>
-                            <a href="join.html">✨ Join TAA (Athlete, Coach, Official)</a>
+                            <a href="join">✨ Join TAA (Athlete, Coach, Official)</a>
                         </div>
                     </li>
                 </ul>
@@ -165,28 +165,28 @@ const layoutHTML = `
                 <div class="footer-col">
                     <h3>Quick Links</h3>
                     <ul class="footer-links">
-                        <li><a href="about.html">About Association</a></li>
-                        <li><a href="executive-body.html">Executive Body</a></li>
-                        <li><a href="circulars.html">Circulars & Notices</a></li>
-                        <li><a href="press-releases.html">Press Articles</a></li>
-                        <li><a href="photo-gallery.html">Photo Gallery</a></li>
+                        <li><a href="about">About Association</a></li>
+                        <li><a href="executive-body">Executive Body</a></li>
+                        <li><a href="circulars">Circulars & Notices</a></li>
+                        <li><a href="press-releases">Press Articles</a></li>
+                        <li><a href="photo-gallery">Photo Gallery</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h3>Competition</h3>
                     <ul class="footer-links">
-                        <li><a href="events.html">Events Calendar</a></li>
-                        <li><a href="results.html">Meet Results</a></li>
-                        <li><a href="rankings.html">State Rankings</a></li>
-                        <li><a href="profiles.html">Athlete Profiles</a></li>
+                        <li><a href="events">Events Calendar</a></li>
+                        <li><a href="results">Meet Results</a></li>
+                        <li><a href="rankings">State Rankings</a></li>
+                        <li><a href="profiles">Athlete Profiles</a></li>
                     </ul>
                 </div>
                 <div class="footer-col">
                     <h3>ORS Portals</h3>
                     <ul class="footer-links">
-                        <li><a href="login.html">Member Login</a></li>
-                        <li><a href="join.html">Register New Profile</a></li>
-                        <li><a href="privacy.html">Privacy &amp; Terms</a></li>
+                        <li><a href="login">Member Login</a></li>
+                        <li><a href="join">Register New Profile</a></li>
+                        <li><a href="privacy">Privacy &amp; Terms</a></li>
                     </ul>
                 </div>
             </div>

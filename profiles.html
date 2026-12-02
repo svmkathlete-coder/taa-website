@@ -206,7 +206,7 @@
             }
 
             container.innerHTML = filtered.map(u => `
-                <a href="profile-view.html?uid=${encodeURIComponent(u.uid)}" class="profile-card">
+                <a href="profile-view?uid=${encodeURIComponent(u.uid)}" class="profile-card">
                     <div class="avatar">${window.taaEsc(u.name.charAt(0))}</div>
                     <h3>${window.taaEsc(u.name)}</h3>
                     <p>${window.taaEsc(u.dist)}</p>
