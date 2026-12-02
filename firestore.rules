@@ -41,16 +41,16 @@ service cloud.firestore {
       return callerRole() == "Admin";
     }
 
-    // A staff account only counts once TAA has approved it. A freshly self-registered
-    // Official sits at status "Pending" and has no staff powers until an Admin approves it.
+    // Staff powers (write competitions, results and meet entries, set BIBs) belong to the Admin and the
+    // Technical Chairman only. Ordinary registered Officials do NOT get them, however approved they are.
+    // The Technical Chairman account must also be in good standing (status Approved or Verified).
     function callerIsActive() {
       return isSignedIn()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get("status", "Approved") in ["Approved", "Verified"];
     }
 
-    function isOfficialOrAdmin() {
-      return isAdmin()
-        || ((callerRole() == "Official" || callerRole() == "Technical Chairman") && callerIsActive());
+    function isStaff() {
+      return isAdmin() || (callerRole() == "Technical Chairman" && callerIsActive());
     }
 
     // A District role's own `users` doc carries which district they run —
@@ -174,12 +174,12 @@ service cloud.firestore {
     }
 
     // ---- public site content: anyone can read, only staff can write ---
-    match /competitions/{docId}    { allow read: if true; allow write: if isOfficialOrAdmin(); }
-    match /results/{docId}         { allow read: if true; allow write: if isOfficialOrAdmin(); }
+    match /competitions/{docId}    { allow read: if true; allow write: if isStaff(); }
+    match /results/{docId}         { allow read: if true; allow write: if isStaff(); }
 
     // Imported meet results (one record per athlete, event, meet and round). Public to read - it feeds the
     // rankings, athlete profiles and district medal table - and written only by TAA staff through the admin import.
-    match /results_records/{docId} { allow read: if true; allow write: if isOfficialOrAdmin(); }
+    match /results_records/{docId} { allow read: if true; allow write: if isStaff(); }
     match /districts/{docId}       { allow read: if true; allow write: if isAdmin() || isDistrictSecretaryFor(docId); }
     match /gallery/{docId}         { allow read: if true; allow write: if isAdmin(); }
     match /media/{docId}           { allow read: if true; allow write: if isAdmin(); }
@@ -210,7 +210,7 @@ service cloud.firestore {
     // ever be entered once per meet - by their district OR their academy, not both.
     // `district` on an entry is the name of the ENTERING entity (a district, or an academy when
     // entityType == "Academy"); `homeDistrict` is always the athlete's own district.
-    // Staff (Admin / Technical Chairman / Official) can read-write everything for imports and
+    // Staff (Admin / Technical Chairman) can read-write everything for imports and
     // BIB assignment. A District or Academy secretary can create, change and remove entries
     // ONLY for their own athletes, ONLY while the meet is open (competitions/{meetId}.isActive),
     // and can never set a BIB. A district secretary can also READ entries an academy made for
@@ -250,13 +250,13 @@ service cloud.firestore {
                   || isDistrictSecretaryFor(resource.data.homeDistrict)
                   || (resource.data.entityType == "Academy" && isAcademySecretaryFor(resource.data.district));
 
-      allow create: if isOfficialOrAdmin()
+      allow create: if isStaff()
                     || (entryEntityIs(request.resource.data.entityType, request.resource.data.district)
                         && meetIsOpen(request.resource.data.meetId)
                         && validEntry(request.resource.data, docId)
                         && !("bib" in request.resource.data));
 
-      allow update: if isOfficialOrAdmin()
+      allow update: if isStaff()
                     || (entryEntityIs(resource.data.get("entityType", "District"), resource.data.district)
                         && request.resource.data.district == resource.data.district
                         && request.resource.data.entityType == resource.data.get("entityType", "District")
@@ -265,7 +265,7 @@ service cloud.firestore {
                         && validEntry(request.resource.data, docId)
                         && request.resource.data.get("bib", null) == resource.data.get("bib", null));
 
-      allow delete: if isOfficialOrAdmin()
+      allow delete: if isStaff()
                     || (entryEntityIs(resource.data.get("entityType", "District"), resource.data.district)
                         && meetIsOpen(resource.data.meetId));
     }
