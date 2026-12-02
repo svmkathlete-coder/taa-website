@@ -1,0 +1,6 @@
+# Local-only material: never publish
+_*/
+My Account*.pdf
+*.code-workspace
+.DS_Store
+Thumbs.db

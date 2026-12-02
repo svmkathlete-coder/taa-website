@@ -205,7 +205,7 @@
         window.isCloudFetched = false;
 
         // MASTER DATA: Fallback database
-        const initialData = window.TAA_CALENDAR.map(m => ({ categoryYear: m.categoryYear, title: m.title, venue: m.venue, date: m.date, isLive: false }));
+        const initialData = window.TAA_CALENDAR.map(m => ({ categoryYear: m.categoryYear, title: m.title, venue: m.venue, date: m.date, isLive: !!m.resultsPdf, live_results_url: m.resultsPdf || '', status: m.status }));
 
         window.populateYears = function() {
             const selector = document.getElementById('yearFilter');
@@ -267,7 +267,7 @@
                 // The crucial linking logic: if isLive is true, it becomes clickable
                 const isLive = meet.isLive === true;
                 // Only a real http(s) address saved for the meet becomes a link; never a made-up page.
-                const resultsUrl = /^https?:\/\//i.test(meet.live_results_url || '') ? meet.live_results_url : '';
+                const resultsUrl = /^(https?:\/\/|results\/[\w\-\/]+\.pdf$)/i.test(meet.live_results_url || '') ? meet.live_results_url : '';
                 
                 // Safety check for date formatting
                 const dateParts = meet.date ? meet.date.split(' ') : ["TBA", ""];
@@ -284,11 +284,11 @@
                             <h3>${meet.title}</h3>
                             <div class="meta">
                                 <span>📍 ${meet.venue}</span>
-                                <span style="margin-left:10px;">${isLive ? '✅ Results Published' : '⏳ Pending Meet Completion'}</span>
+                                <span style="margin-left:10px;">${isLive ? '✅ Results Published' : (meet.status === 'Completed' ? '📄 Results sheet awaited' : '⏳ Pending Meet Completion')}</span>
                             </div>
                         </div>
                         <div class="status-badge" style="${isLive ? 'background:#dcfce7; color:#166534; border-color:#bbf7d0;' : ''}">
-                            ${resultsUrl ? 'View Results ➞' : (isLive ? 'Results Published' : 'Available Soon')}
+                            ${resultsUrl ? 'View Results ➞' : (isLive ? 'Results Published' : (meet.status === 'Completed' ? 'Awaited' : 'Available Soon'))}
                         </div>
                     </${resultsUrl ? 'a' : 'div'}>
                 `;

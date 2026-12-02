@@ -122,7 +122,7 @@
         import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         // --- 1. YOUR ORIGINAL MASTER DATA (STRICTLY PRESERVED) ---
-        const masterData = window.TAA_CALENDAR.map(m => ({ categoryYear: m.categoryYear, title: m.fullTitle || m.title, venue: m.venue, date: m.date, fullDate: m.fullDate }));
+        const masterData = window.TAA_CALENDAR.map(m => ({ categoryYear: m.categoryYear, title: m.fullTitle || m.title, venue: m.venue, date: m.date, fullDate: m.fullDate, status: m.status, resultsPdf: m.resultsPdf }));
 
         // --- 2. POPULATE YEARS (STRICTLY 2000 - 2100) ---
         window.populateYears = function() {
@@ -199,7 +199,7 @@
                     ? `<span style="background:${flagColor}; color:white; padding:2px 8px; border-radius:4px; font-size:0.7em; margin-left:10px; text-transform:uppercase;">${meet.status}</span>`
                     : (meet.isCloud ? `<span style="background:var(--primary); color:white; padding:2px 8px; border-radius:4px; font-size:0.7em; margin-left:10px;">NEW</span>` : "");
                 const dim = (meet.status === 'Cancelled') ? ' style="opacity:0.6;"' : '';
-                const inquiry = (meet.status === 'Cancelled') ? '' : `<button class="btn-inquiry" onclick="sendInquiry('${meet.title}')">Inquiry ✉️</button>`;
+                const inquiry = (meet.status === 'Cancelled') ? '' : (meet.status === 'Completed' ? (meet.resultsPdf ? `<a class="btn-inquiry" href="${meet.resultsPdf}" target="_blank" rel="noopener" style="text-decoration:none;">View Results ➞</a>` : '') : `<button class="btn-inquiry" onclick="sendInquiry('${meet.title}')">Inquiry ✉️</button>`);
                 
                 return `
                 <div class="event-card"${dim}>
