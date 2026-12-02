@@ -347,8 +347,9 @@
         }
 
         function updateDashboard(users) {
-            const pending = users.filter(u => u.status === "Pending");
-            // Athletes are verified automatically at registration; coaches and officials wait for approval.
+            // Athletes are approved by the TAA admin (after the birth certificate check); only coaches and officials
+            // are approved here.
+            const pending = users.filter(u => u.status === "Pending" && u.regType !== "Athlete");
             const approved = users.filter(u => u.status === "Approved" || u.status === "Verified");
             
             // Update Stats
@@ -544,7 +545,7 @@
             if (!u) return findMsg(`No registered athlete with ID ${id} in ${currentDistrict}. Check the ID, or ask the athlete to register under ${entityType === 'Academy' ? 'this academy' : 'this district'}.`, false);
             const elsewhere = otherEntries.find(e => e.athleteUid === u.id);
             if (elsewhere) return findMsg(`${u.first_name} ${u.last_name || ''} is already entered for this meet by ${elsewhere.entityType === 'Academy' ? 'academy ' : ''}${elsewhere.district}. An athlete can be entered by one entity only. Ask them to remove the entry first if it should come from you.`, false);
-            if (!['Approved', 'Verified'].includes(u.status)) return findMsg(`${u.first_name} ${u.last_name || ''} is not approved yet (status: ${u.status || 'Pending'}). Approve the registration first.`, false);
+            if (!['Approved', 'Verified'].includes(u.status)) return findMsg(`${u.first_name} ${u.last_name || ''} is not approved yet (status: ${u.status || 'Pending'}). The TAA admin approves athletes after checking the birth certificate.`, false);
             if (entryRules.requireVerifiedDob && u.dob_status !== 'Verified') return findMsg(`${u.first_name} ${u.last_name || ''} cannot be entered yet: the date of birth is ${u.dob_status === 'Pending' ? 'still being verified by TAA' : u.dob_status === 'Rejected' ? 'not accepted - the athlete must resubmit the birth certificate' : 'not verified - the athlete has not uploaded a birth certificate'}.`, false);
             if (!MASTER().isIsoDate(u.dob) || !['Male', 'Female'].includes(u.gender)) return findMsg('This athlete\'s date of birth or gender is missing from the profile, so the age group cannot be worked out. Please contact TAA.', false);
             const age = MASTER().ageOn(u.dob, entryRules.cutoff);

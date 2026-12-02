@@ -119,6 +119,9 @@
         <div class="content-area">
 
             <div id="tab-home" class="tab-content active">
+                <div class="card" id="pendingNotice" style="display:none; border-left: 5px solid #f59e0b; background:#fffbeb;">
+                    <p style="color:#92400e; font-weight:600;">Your registration is waiting for TAA approval. TAA checks your birth certificate first, which usually takes 7 to 15 days. You cannot be entered in competitions until then.</p>
+                </div>
                 <div class="grid-3">
                     <div class="stat-card">
                         <span class="stat-title">Registration Status</span>
@@ -204,6 +207,21 @@
                     </div>
                 </div>
 
+                <div class="card" id="districtChangeCard">
+                    <div class="card-header">
+                        <h3>Change of District</h3>
+                        <p style="margin-top:5px; font-size:0.85em; color:#64748b;">Your district is fixed. To compete for a different district, send a request. You keep competing for your current district until TAA approves.</p>
+                    </div>
+                    <div id="dcStatus" style="margin-bottom:12px; font-size:0.9em;"></div>
+                    <div id="dcForm" style="display:none;">
+                        <div class="grid-3">
+                            <div class="info-vault"><small>New district</small><select id="dcTo" class="form-control"><option value="">Select district</option><option value="Adilabad">Adilabad</option><option value="Bhadradri Kothagudem">Bhadradri Kothagudem</option><option value="Hanumakonda">Hanumakonda</option><option value="Hyderabad">Hyderabad</option><option value="Jagtial">Jagtial</option><option value="Jangaon">Jangaon</option><option value="Jayashankar Bhupalpally">Jayashankar Bhupalpally</option><option value="Jogulamba Gadwal">Jogulamba Gadwal</option><option value="Kamareddy">Kamareddy</option><option value="Karimnagar">Karimnagar</option><option value="Khammam">Khammam</option><option value="Kumuram Bheem Asifabad">Kumuram Bheem Asifabad</option><option value="Mahabubabad">Mahabubabad</option><option value="Mahabubnagar">Mahabubnagar</option><option value="Mancherial">Mancherial</option><option value="Medak">Medak</option><option value="Medchal-Malkajgiri">Medchal-Malkajgiri</option><option value="Mulugu">Mulugu</option><option value="Nagarkurnool">Nagarkurnool</option><option value="Nalgonda">Nalgonda</option><option value="Narayanpet">Narayanpet</option><option value="Nirmal">Nirmal</option><option value="Nizamabad">Nizamabad</option><option value="Peddapalli">Peddapalli</option><option value="Rajanna Sircilla">Rajanna Sircilla</option><option value="Ranga Reddy">Ranga Reddy</option><option value="Sangareddy">Sangareddy</option><option value="Siddipet">Siddipet</option><option value="Suryapet">Suryapet</option><option value="Vikarabad">Vikarabad</option><option value="Wanaparthy">Wanaparthy</option><option value="Warangal">Warangal</option><option value="Yadadri Bhuvanagiri">Yadadri Bhuvanagiri</option></select></div>
+                            <div class="info-vault" style="grid-column: span 2;"><small>Reason (for example: moved house, school transfer)</small><input type="text" id="dcReason" class="form-control" maxlength="500"></div>
+                        </div>
+                        <button class="btn btn-primary" style="margin-top:10px;" onclick="window.submitDistrictChange(this)">Send request to TAA</button>
+                    </div>
+                </div>
+
                 <div class="card">
                     <div class="card-header"><h3>Communication Preferences (Editable)</h3></div>
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 600px;">
@@ -224,7 +242,7 @@
     </main>
 
     <script type="module">
-        import { collection, query, where, getDocs, updateDoc, doc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, query, where, getDocs, updateDoc, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 
         // Global State
@@ -254,6 +272,45 @@
             await window.loadPerformances();
             window.renderHistory();
         });
+
+        // --- District change request (one open request at a time; the Admin decides) ---
+        const dcEsc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        window.loadDistrictChange = async function() {
+            const box = document.getElementById('dcStatus'), form = document.getElementById('dcForm');
+            form.style.display = 'none';
+            try {
+                const snap = await getDoc(doc(window.db, "district_change_requests", window.currentDocId));
+                if (!snap.exists()) { box.innerHTML = ''; form.style.display = 'block'; return; }
+                const r = snap.data();
+                if (r.status === "Pending") {
+                    box.innerHTML = `<b>Request sent:</b> ${dcEsc(r.fromDistrict)} &rarr; ${dcEsc(r.toDistrict)}. Waiting for TAA to decide. You still compete for ${dcEsc(r.fromDistrict)}.`;
+                } else {
+                    box.innerHTML = `<b>Your last request (${dcEsc(r.fromDistrict)} &rarr; ${dcEsc(r.toDistrict)}) was ${dcEsc(String(r.status).toLowerCase())}.</b>${r.decisionNote ? ' ' + dcEsc(r.decisionNote) : ''} <button class="btn btn-clear" onclick="window.clearDistrictChange()">Make a new request</button>`;
+                }
+            } catch (e) { console.error(e); box.innerText = "Could not load your district request right now."; }
+        };
+        window.clearDistrictChange = async function() {
+            try { await deleteDoc(doc(window.db, "district_change_requests", window.currentDocId)); } catch (e) { console.error(e); }
+            window.loadDistrictChange();
+        };
+        window.submitDistrictChange = async function(btn) {
+            const to = document.getElementById('dcTo').value, reason = document.getElementById('dcReason').value.trim();
+            if (!to) return alert("Please choose the district you want to move to.");
+            if (to === window.currentUser.district) return alert("That is already your district.");
+            if (!reason) return alert("Please give a short reason.");
+            btn.disabled = true;
+            try {
+                await setDoc(doc(window.db, "district_change_requests", window.currentDocId), {
+                    athleteUid: window.currentDocId, afi_uid: window.currentUser.afi_uid || '',
+                    name: `${window.currentUser.first_name || ''} ${window.currentUser.last_name || ''}`.trim(),
+                    fromDistrict: window.currentUser.district || '', toDistrict: to, reason, status: "Pending",
+                    requestedAt: new Date().toISOString()
+                });
+                document.getElementById('dcReason').value = '';
+            } catch (e) { console.error(e); alert("Could not send the request. Please try again."); }
+            btn.disabled = false;
+            window.loadDistrictChange();
+        };
 
         // --- 2. POPULATE DASHBOARD UI ---
         window.populateDashboard = async function() {
@@ -295,6 +352,8 @@
             document.getElementById('viewBlood').innerText = window.currentUser.blood_group || "N/A";
 
             window.renderDobStatus();
+            document.getElementById('pendingNotice').style.display = (window.currentUser.status === "Pending") ? 'block' : 'none';
+            window.loadDistrictChange();
 
             document.getElementById('editMobile').value = window.currentUser.mobile || "";
             document.getElementById('editEmail').value = window.currentUser.email || "";

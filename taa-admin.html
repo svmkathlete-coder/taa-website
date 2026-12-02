@@ -147,6 +147,7 @@
         <div class="nav-links">
             <div class="nav-item active" onclick="window.switchTab('tab-database', this)"><span class="nav-icon">👥</span> Member Database</div>
             <div class="nav-item" onclick="window.switchTab('tab-dob', this)"><span class="nav-icon">🪪</span> DOB Verification</div>
+            <div class="nav-item" onclick="window.switchTab('tab-district-change', this)"><span class="nav-icon">🔁</span> District Changes</div>
             <div class="nav-item" onclick="window.switchTab('tab-afi-bot', this)"><span class="nav-icon">🤖</span> AFI Auto-Bot</div>
             <div class="nav-item" onclick="window.switchTab('tab-cms', this)"><span class="nav-icon">🖥️</span> Website CMS</div>
             <div class="nav-item" onclick="window.switchTab('tab-institution', this)"><span class="nav-icon">🏛️</span> Institution Manager</div>
@@ -291,6 +292,14 @@
                             <tbody id="tableBody"></tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+
+            <div id="tab-district-change" class="tab-content">
+                <div class="card">
+                    <div class="card-header"><div><h3>District change requests</h3><p style="margin:5px 0 0; font-size:0.85em; color:#64748b;">An athlete competes for the district they registered with until you approve a move. Approving changes their district everywhere, including the public directory.</p></div></div>
+                    <div class="table-responsive"><table><thead><tr><th>Athlete</th><th>From</th><th>To</th><th>Reason</th><th>Requested</th><th>Decision</th></tr></thead>
+                    <tbody id="dcBody"><tr><td colspan="6" style="text-align:center; padding:20px;">Loading...</td></tr></tbody></table></div>
                 </div>
             </div>
 
@@ -1013,6 +1022,7 @@
             document.getElementById(tabId).classList.add('active');
             document.getElementById('topbarTitle').innerText = btn.innerText.substring(2).trim(); 
             if (tabId === 'tab-dob') window.loadDobQueue();
+            if (tabId === 'tab-district-change') window.loadDistrictChanges();
             if (tabId === 'tab-results-sync') window.loadResultsList();
             if (tabId === 'tab-circulars') window.loadPublishedCirculars();
             if (tabId === 'tab-media') window.loadPublishedMedia();
@@ -2345,13 +2355,51 @@
             const fields = { dob, dob_status: 'Verified', dob_verified_by: window.currentDocId || '', dob_verified_at: new Date().toISOString(), dob_reject_reason: '' };
             if (u.dob && u.dob !== dob) { fields.dob_changed_from = u.dob; fields.dob_changed_at = fields.dob_verified_at; fields.dob_changed_by = fields.dob_verified_by; }
             if (u.dob && u.dob !== dob && !confirm(`The athlete entered ${u.dob}, but you are verifying ${dob}. Save ${dob} as the locked date of birth?`)) return;
-            await saveDobDecision(id, fields);
+            if (await saveDobDecision(id, fields) && u.status === 'Pending') {
+                // Admin checked the birth certificate: this is also the approval of the athlete's registration.
+                try {
+                    await updateDoc(doc(window.db, "users", id), { status: 'Approved' }); u.status = 'Approved';
+                    try { await updateDoc(doc(window.db, "public_profiles", id), { status: 'Approved' }); } catch (e) { console.warn("Public listing not updated", e); }
+                    alert("Date of birth verified and the athlete is approved.");
+                } catch (e) { console.error(e); alert("Date of birth verified, but the athlete could not be approved. Set the status in Member Database."); }
+            }
         };
         window.rejectDob = async function(id) {
             const reason = document.getElementById('dobr-' + id).value.trim();
             if (!reason) return alert("Type a short reason so the athlete knows what to fix.");
             await saveDobDecision(id, { dob_status: 'Rejected', dob_reject_reason: reason });
         };
+        // --- DISTRICT CHANGE REQUESTS (athletes ask from their dashboard; only the Admin approves) ---
+        window.loadDistrictChanges = async function() {
+            const body = document.getElementById('dcBody');
+            try {
+                const snap = await getDocs(collection(window.db, "district_change_requests"));
+                const rows = []; snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+                window.dcRequests = rows;
+                const open = rows.filter(r => r.status === 'Pending').sort((a, b) => String(a.requestedAt).localeCompare(String(b.requestedAt)));
+                body.innerHTML = open.length ? open.map(r => { const id = esc(r.id); return `<tr>
+                    <td><strong>${esc(r.name)}</strong><br><small>${esc(r.afi_uid)}</small></td><td>${esc(r.fromDistrict)}</td><td><strong>${esc(r.toDistrict)}</strong></td>
+                    <td>${esc(r.reason)}</td><td>${esc(String(r.requestedAt || '').split('T')[0])}</td>
+                    <td><input type="text" class="form-control" id="dcn-${id}" placeholder="Note to the athlete (optional)">
+                        <div style="margin-top:6px; display:flex; gap:6px;"><button class="btn btn-primary" data-id="${id}" onclick="window.decideDistrictChange(this.dataset.id, true)">Approve</button><button class="btn btn-reject" data-id="${id}" onclick="window.decideDistrictChange(this.dataset.id, false)">Reject</button></div></td></tr>`; }).join('')
+                    : '<tr><td colspan="6" style="text-align:center; padding:20px; color:#64748b;">No requests waiting.</td></tr>';
+            } catch (e) { console.error(e); body.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px; color:#b91c1c;">Could not load the requests.</td></tr>'; }
+        };
+        window.decideDistrictChange = async function(id, approve) {
+            const r = (window.dcRequests || []).find(x => x.id === id); if (!r) return;
+            const note = (document.getElementById('dcn-' + id).value || '').trim();
+            if (!approve && !note) return alert("Type a short reason so the athlete knows why.");
+            if (!confirm(approve ? `Move ${r.name} from ${r.fromDistrict} to ${r.toDistrict}?` : `Reject this request from ${r.name}?`)) return;
+            try {
+                if (approve) {
+                    await updateDoc(doc(window.db, "users", id), { district: r.toDistrict });
+                    try { await updateDoc(doc(window.db, "public_profiles", id), { district: r.toDistrict }); } catch (e) { console.warn("Public profile not updated", e); }
+                }
+                await updateDoc(doc(window.db, "district_change_requests", id), { status: approve ? 'Approved' : 'Rejected', decisionNote: note, decidedAt: new Date().toISOString(), decidedBy: window.currentDocId || '' });
+            } catch (e) { console.error(e); return alert("Could not save the decision. Nothing was changed."); }
+            window.loadDistrictChanges();
+        };
+
         window.reopenDob = async function(id) {
             if (!confirm("Reopen this date of birth? The athlete will show as waiting for review until you verify it again.")) return;
             await saveDobDecision(id, { dob_status: 'Pending', dob_verified_by: '', dob_verified_at: '' });

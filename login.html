@@ -167,7 +167,7 @@
             try {
                 const profile = await window.TAA_AUTH.login(email, password);
 
-                if (profile.status === "Pending") {
+                if (profile.status === "Pending" && profile.role !== "Athlete") {
                     infoBox.innerText = "Your registration is awaiting TAA admin approval. You'll be notified by email once verified.";
                     infoBox.style.display = 'block';
                     btn.disabled = false;

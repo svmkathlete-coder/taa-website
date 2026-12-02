@@ -266,7 +266,8 @@
                 <strong id="popupUID" style="font-size:1.8em; color:#0056b3; font-family:'Montserrat', sans-serif; letter-spacing: 1px;"></strong>
             </div>
 
-            <p style="font-size:0.9em; color:#555; margin-bottom:25px; line-height: 1.5;">Log in with the <b>email</b> and <b>password</b> you just created.</p>
+            <p style="font-size:0.9em; color:#555; margin-bottom:12px; line-height: 1.5;">TAA will check your birth certificate and approve your registration. This usually takes <b>7 to 15 days</b>. You cannot be entered in competitions until then.</p>
+            <p style="font-size:0.9em; color:#555; margin-bottom:25px; line-height: 1.5;">You can log in any time with the <b>email</b> and <b>password</b> you just created to check where things stand.</p>
 
             <button onclick="window.location.href='login.html'" class="btn btn-next" style="width:100%; padding: 15px; font-size: 1.1em;">Go to Secure Login ➞</button>
         </div>
@@ -500,7 +501,7 @@
             data.event = selectedEvents[0]; // primary event, kept for backward compatibility
             data.regType = "Athlete";
             data.role = "Athlete";
-            data.status = "Verified"; // Athletes auto-verify per current TAA policy
+            data.status = "Pending"; // TAA admin approves every athlete after checking the birth certificate
             data.dob_status = "Pending"; // date of birth is confirmed by TAA from the birth certificate
             data.timestamp = new Date().toISOString();
             delete data.password; // never stored in Firestore — Firebase Auth handles this securely
@@ -542,7 +543,7 @@
                     await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
                         subject: "Welcome to Telangana Athletics Association!",
                         name: firstName,
-                        message: `Your Athlete Registration was successful.\n\nYour official AFI UID is: ${enteredUID}\n\nLog in with your email and the password you created.`
+                        message: `Your Athlete Registration has been received.\n\nYour official AFI UID is: ${enteredUID}\n\nTAA will check your birth certificate and approve your registration, usually within 7 to 15 days. You can log in with your email and the password you created to check your status.`
                     });
                 } catch (emailErr) {
                     console.warn("Email failed to send, but registration was successful.");

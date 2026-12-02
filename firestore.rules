@@ -126,9 +126,30 @@ service cloud.firestore {
                         && dobOwnerEditOk())
                     // District secretaries may only flip status (approve/reject) for
                     // members of their own district — nothing else, no other district.
+                    // Athletes are approved by the Admin only, never by a district secretary.
                     || (isDistrictSecretaryFor(resource.data.district)
+                        && resource.data.role != "Athlete"
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]));
       allow delete: if isAdmin();
+    }
+
+    // ---- district_change_requests: an athlete asks to move district; only the Admin can approve ----
+    // One open request per athlete (document id = athlete uid). The athlete can see their own request and,
+    // once it has been decided, remove it to ask again. The district itself changes only when the Admin
+    // updates the athlete's record.
+    match /district_change_requests/{userId} {
+      allow read: if isAdmin() || isOwner(userId);
+      allow create: if isOwner(userId)
+                    && callerRole() == "Athlete"
+                    && request.resource.data.keys().hasOnly(["athleteUid", "afi_uid", "name", "fromDistrict", "toDistrict", "reason", "status", "requestedAt"])
+                    && request.resource.data.athleteUid == userId
+                    && request.resource.data.status == "Pending"
+                    && request.resource.data.fromDistrict == get(/databases/$(database)/documents/users/$(userId)).data.district
+                    && request.resource.data.toDistrict is string && request.resource.data.toDistrict.size() > 0 && request.resource.data.toDistrict.size() <= 60
+                    && request.resource.data.toDistrict != request.resource.data.fromDistrict
+                    && request.resource.data.reason is string && request.resource.data.reason.size() <= 500;
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (isOwner(userId) && resource.data.status in ["Approved", "Rejected"]);
     }
 
     // ---- public_profiles: safe-to-show subset, world readable ---------
@@ -152,6 +173,7 @@ service cloud.firestore {
                         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["role", "afi_uid", "district", "status"]))
                     // A district secretary can show or hide members of their own district (approve / reject).
                     || (isDistrictSecretaryFor(resource.data.get("district", ""))
+                        && resource.data.get("role", "") != "Athlete"
                         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]));
       allow delete: if isAdmin();
     }
@@ -235,6 +257,8 @@ service cloud.firestore {
         && d.submittedBy == request.auth.uid
         && d.events is list && d.events.size() >= 1 && d.events.size() <= 10
         && get(/databases/$(database)/documents/users/$(d.athleteUid)).data.role == "Athlete"
+        // an athlete can only be entered once TAA has approved the registration
+        && get(/databases/$(database)/documents/users/$(d.athleteUid)).data.get("status", "") in ["Approved", "Verified"]
         && d.homeDistrict == get(/databases/$(database)/documents/users/$(d.athleteUid)).data.district
         && d.get("dob", "") == get(/databases/$(database)/documents/users/$(d.athleteUid)).data.get("dob", "")
         && (d.entityType == "District"
