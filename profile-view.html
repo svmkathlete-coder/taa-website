@@ -62,6 +62,7 @@
     <script type="module">
         import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
+        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         window.onload = async function() {
             const urlParams = new URLSearchParams(window.location.search);
             // Support both 'id' (from home page) and 'uid' (from profiles grid)
@@ -107,8 +108,16 @@
                                 pb: data.pb || "N/A",
                                 sb: data.sb || "N/A",
                                 rank: data.rank || "Unranked",
-                                history: data.history || [] // Array of past meets if available in cloud
+                                history: []
                             };
+                            // Competition history comes from the published meet results (results_records).
+                            const rs = await getDocs(query(collection(window.db, "results_records"), where("afi_uid", "==", user.uid)));
+                            const recs = []; rs.forEach(d => recs.push(d.data()));
+                            recs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+                            user.history = recs.map(r => ({ date: r.date.split('-').reverse().join('-'), meet: r.competition_name, venue: r.venue || '', event: r.event, perf: r.mark, pos: r.position || '-' }));
+                            // Personal best and this season's best, per event, from the same records
+                            const bestOf = (list) => { const by = new Map(); list.forEach(r => { const c = by.get(r.event); if (!c || (r.kind === 'time' ? r.value < c.value : r.value > c.value)) by.set(r.event, r); }); return [...by.values()].map(r => `${r.event}: ${r.mark}`).join(' · '); };
+                            if (recs.length) { user.pb = bestOf(recs); const yr = String(new Date().getFullYear()); user.sb = bestOf(recs.filter(r => String(r.date).slice(0, 4) === yr)) || 'N/A'; }
                         }
                     }
                 } catch (error) {
@@ -139,31 +148,30 @@
                     <div class="container" style="margin:0 auto; text-align:left;">
                         <a href="${backUrl}" class="back-btn">${backText}</a>
                     </div>
-                    <div class="profile-avatar">${initial}</div>
-                    <h1>${user.name}</h1>
-                    <div class="event-tag">${user.event || user.role}</div>
+                    <div class="profile-avatar">${esc(initial)}</div>
+                    <h1>${esc(user.name)}</h1>
+                    <div class="event-tag">${esc(user.event || user.role)}</div>
                 </div>
 
                 <div class="container">
                     <div class="card">
                         <h2>Personal Details</h2>
                         <div class="info-grid">
-                            <div class="info-item"><label>Full Name</label><span>${user.name}</span></div>
-                            <div class="info-item"><label>AFI UID (Masked)</label><span>${maskedUID}</span></div>
-                            <div class="info-item"><label>Role</label><span>${user.role}</span></div>
-                            <div class="info-item"><label>District Affiliation</label><span>${user.dist}</span></div>
-                            ${user.role === "Coach" || user.role === "Official" ? `<div class="info-item"><label>Level</label><span>${user.level || 'N/A'}</span></div>` : ''}
-                            ${user.role === "Coach" ? `<div class="info-item"><label>Coaching Base</label><span>${user.coachingPlace || 'N/A'}</span></div>` : ''}
+                            <div class="info-item"><label>Full Name</label><span>${esc(user.name)}</span></div>
+                            <div class="info-item"><label>AFI UID (Masked)</label><span>${esc(maskedUID)}</span></div>
+                            <div class="info-item"><label>Role</label><span>${esc(user.role)}</span></div>
+                            <div class="info-item"><label>District Affiliation</label><span>${esc(user.dist)}</span></div>
+                            ${user.role === "Coach" || user.role === "Official" ? `<div class="info-item"><label>Level</label><span>${esc(user.level || "N/A")}</span></div>` : ''}
+                            ${user.role === "Coach" ? `<div class="info-item"><label>Coaching Base</label><span>${esc(user.coachingPlace || "N/A")}</span></div>` : ''}
                         </div>
                     </div>
 
                     <div class="card">
                         <h2>Performance Highlights</h2>
                         <div class="stats-row">
-                            <div class="stat-box"><span class="val">${user.pb || 'N/A'}</span><span class="lbl">Personal Best</span></div>
-                            <div class="stat-box"><span class="val">${user.sb || 'N/A'}</span><span class="lbl">Seasonal Best</span></div>
-                            <div class="stat-box"><span class="val">${user.rank || 'N/A'}</span><span class="lbl">Current Ranking</span></div>
-                        </div>
+                            <div class="stat-box"><span class="val" style="font-size:1em;">${esc(user.pb || 'N/A')}</span><span class="lbl">Personal Best</span></div>
+                            <div class="stat-box"><span class="val" style="font-size:1em;">${esc(user.sb || 'N/A')}</span><span class="lbl">Seasonal Best</span></div>
+                                                    </div>
                     </div>
 
                     <div class="card">
@@ -174,7 +182,7 @@
                                     <tr>
                                         <th>Date</th>
                                         <th>Competition Name</th>
-                                        <th>Venue</th>
+                                        <th>Event</th>
                                         <th>Performance</th>
                                         <th>Position</th>
                                     </tr>
@@ -183,10 +191,10 @@
                                     ${(user.history && user.history.length > 0) ? user.history.map(h => `
                                         <tr>
                                             <td style="color:#64748b; font-size:0.85em;">${h.date}</td>
-                                            <td>${h.meet}</td>
-                                            <td>${h.venue}</td>
-                                            <td style="color:var(--primary); font-weight:800;">${h.perf}</td>
-                                            <td><span class="pos-badge">${h.pos}</span></td>
+                                            <td>${esc(h.meet)}<div style="font-size:0.8em; color:#64748b;">${esc(h.venue)}</div></td>
+                                            <td>${esc(h.event)}</td>
+                                            <td style="color:var(--primary); font-weight:800;">${esc(h.perf)}</td>
+                                            <td><span class="pos-badge">${esc(h.pos)}</span></td>
                                         </tr>
                                     `).join('') : '<tr><td colspan="5" style="text-align:center; padding: 30px; color:#64748b;">No verified competition records found in the database.</td></tr>'}
                                 </tbody>

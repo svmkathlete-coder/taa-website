@@ -760,15 +760,29 @@
             </div>
 
             <div id="tab-results-sync" class="tab-content">
-                <div class="automation-panel">
-                    <div>
-                        <p>GLOBAL RANKINGS AUTO-SYNC ENGINE</p>
-                        <small style="color: #64748b;">Upload CSV to parse results, update Athlete PBs, calculate Points, and update District Medals in the Cloud.</small><br>
-                        <small style="color: #ef4444;">Columns Required: <b>uid, district, event, performance, position</b></small>
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Import Meet Results</h3>
+                            <p style="margin:0; font-size:0.85em; color:#64748b; text-transform:none;">Feeds the public Rankings, athlete profiles and the district medal table. Check the file first; nothing is saved until you confirm.</p>
+                        </div>
+                        <button class="btn btn-view" style="padding:6px 12px; font-size:0.8em;" onclick="window.downloadResultsTemplate()">Download template</button>
                     </div>
-                    <div style="display: flex; gap: 10px; align-items: center;">
-                        <input type="file" id="csvFile" accept=".csv" class="form-control" style="background: white;">
-                        <button class="btn btn-primary" onclick="window.handleBulkUpload()">⚙️ Parse & Sync to Cloud</button>
+                    <small style="color:#64748b;">Columns: <b>uid</b> (AFI ID), <b>competition_name</b>, <b>event</b>, <b>date</b>, <b>performance</b>, <b>position</b>. Optional: <b>level</b>, <b>venue</b>, <b>measurement_type</b>, <b>round</b> (leave blank or Final for medals to count). Times like 10.83 or 1:52.30; distances in metres. Importing the same file again replaces its records, it never doubles them.</small>
+                    <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+                        <input type="file" id="csvFile" accept=".csv" class="form-control" style="background:white; max-width:360px;">
+                        <button class="btn btn-primary" id="resultsCheckBtn" onclick="window.checkResultsFile(this)">Check file</button>
+                        <button class="btn btn-primary" id="resultsSaveBtn" style="display:none;" onclick="window.saveResultsImport(this)">Save results</button>
+                    </div>
+                    <div id="resultsReport" style="margin-top:12px; font-size:0.9em;"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Imported Results <span id="resultsListStatus" style="font-weight:400; font-size:0.7em; color:#64748b;"></span></h3></div>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Competition</th><th>Results</th><th>Action</th></tr></thead>
+                            <tbody id="resultsListBody"></tbody>
+                        </table>
                     </div>
                 </div>
                 <div class="card">
@@ -880,6 +894,7 @@
 
     <script type="module">
         import { collection, getDocs, getDoc, doc, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, query, where, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { parseDate, eventKind, parseMark, measurementOf, parsePosition, recordId, isFinal, RESULTS_TEMPLATE_HEADER } from "./results-utils.js";
         import { ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
         import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getAuth as getSecondaryAuth, createUserWithEmailAndPassword, signOut as secondarySignOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
@@ -998,6 +1013,7 @@
             document.getElementById(tabId).classList.add('active');
             document.getElementById('topbarTitle').innerText = btn.innerText.substring(2).trim(); 
             if (tabId === 'tab-dob') window.loadDobQueue();
+            if (tabId === 'tab-results-sync') window.loadResultsList();
             if (tabId === 'tab-circulars') window.loadPublishedCirculars();
             if (tabId === 'tab-media') window.loadPublishedMedia();
             if (tabId === 'tab-calendar') window.loadCalendarList();
@@ -2084,41 +2100,107 @@
             alert(`Result Published! The "View Results" button is now active on the public page.`);
         }
 
-        window.handleBulkUpload = function() {
-            const fileInput = document.getElementById('csvFile');
-            if (!fileInput.files.length) return alert("Please select a CSV file first.");
-
-            Papa.parse(fileInput.files[0], {
-                header: true, skipEmptyLines: true,
-                complete: async function(results) {
-                    const data = results.data;
-                    let successCount = 0;
-
-                    for(const row of data) {
-                        try {
-                            if(window.db && row.uid) {
-                                await setDoc(doc(window.db, "users", row.uid), {
-                                    pb: row.performance, latest_meet: row.competition_name || "Recent Meet",
-                                    latest_position: row.position || "-", total_points: parseInt(row.points || "1000")
-                                }, { merge: true });
-                                
-                                if(row.district && row.position) {
-                                    const distRef = doc(window.db, "districts", row.district);
-                                    let updateData = { total_score: 100 };
-                                    if(row.position.includes("1")) updateData.gold = 1;
-                                    if(row.position.includes("2")) updateData.silver = 1;
-                                    if(row.position.includes("3")) updateData.bronze = 1;
-                                    await setDoc(distRef, updateData, { merge: true });
-                                }
-                                successCount++;
-                            }
-                        } catch(e) { console.error("Error updating row", row, e); }
-                    }
-                    alert(`✅ Cloud Sync Complete! Successfully parsed and updated ${successCount} records. Global Rankings are now updated.`);
-                    fileInput.value = "";
+        // ---- Meet results import (results_records). One record per athlete, event, meet and round; the id is built from
+        // those, so importing a file again replaces its records. Athletes are matched on their AFI ID against registered
+        // athletes; gender and age group come from the athlete's own record (the date of birth itself is never copied).
+        window.pendingResults = null;
+        window.downloadResultsTemplate = function() {
+            const csv = RESULTS_TEMPLATE_HEADER + '\r\nATSM000000,Sample Meet,State,100m,Hyderabad,11-04-2026,10.83,Electronic,1,Final\r\n';
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'results-template.csv'; a.click();
+        };
+        window.checkResultsFile = async function(btn) {
+            const fileInput = document.getElementById('csvFile'), box = document.getElementById('resultsReport');
+            window.pendingResults = null; document.getElementById('resultsSaveBtn').style.display = 'none';
+            if (!fileInput.files.length) return alert("Please choose a CSV file first.");
+            if (btn) btn.disabled = true;
+            try {
+                const parsed = await new Promise((res, rej) => Papa.parse(fileInput.files[0], { header: true, skipEmptyLines: true, transformHeader: h => String(h).trim().toLowerCase(), complete: res, error: rej }));
+                const missing = ['uid', 'competition_name', 'event', 'date', 'performance'].filter(c => !(parsed.meta.fields || []).includes(c));
+                if (missing.length) { box.innerHTML = `<b style="color:#b91c1c;">The file is missing the column${missing.length > 1 ? 's' : ''}: ${missing.map(esc).join(', ')}.</b> Download the template to see the layout.`; return; }
+                const athletes = new Map();
+                const snap = await getDocs(query(collection(window.db, "users"), where("role", "==", "Athlete")));
+                snap.forEach(d => { const u = d.data(); if (u.afi_uid) athletes.set(String(u.afi_uid).trim().toUpperCase(), { id: d.id, ...u }); });
+                const M = window.TAA_MASTER_DATA, records = [], problems = [], seen = new Set();
+                parsed.data.forEach((row, i) => {
+                    const line = i + 2, uid = String(row.uid || '').trim().toUpperCase(), event = String(row.event || '').trim();
+                    const comp = String(row.competition_name || '').trim().replace(/\s+/g, ' ');
+                    const bad = (why) => problems.push(`Line ${line}: ${why}`);
+                    if (!uid || !event || !comp) return bad('needs a uid, a competition name and an event.');
+                    const a = athletes.get(uid);
+                    if (!a) return bad(`no registered athlete with AFI ID ${uid}, so it was left out.`);
+                    const date = parseDate(row.date);
+                    if (!date) return bad(`"${row.date}" is not a date (use 11-04-2026).`);
+                    const kind = eventKind(event), value = parseMark(row.performance, kind);
+                    if (value === null) return bad(`${a.first_name || uid}: "${row.performance}" is not a mark that can be ranked (DNS, DNF and NM are skipped).`);
+                    const round = String(row.round || '').trim();
+                    const id = recordId(uid, comp, event, date, round);
+                    if (seen.has(id)) return bad(`${event} for ${uid} appears twice in this file.`);
+                    seen.add(id);
+                    const cutoff = date.slice(0, 4) + '-12-31';
+                    records.push({
+                        id, afi_uid: uid, athleteUid: a.id, name: `${a.first_name || ''} ${a.last_name || ''}`.trim() || uid,
+                        district: a.district || '', gender: a.gender || '', ageCategory: (M && a.dob ? M.getAthleteCategory(a.dob, cutoff) : '') || '',
+                        event, kind, value, mark: String(row.performance).trim(), measurement: kind === 'time' ? measurementOf(row.measurement_type) : '',
+                        competition_name: comp, level: String(row.level || '').trim(), venue: String(row.venue || '').trim(), date,
+                        position: parsePosition(row.position), isFinal: isFinal(round), round
+                    });
+                });
+                window.pendingResults = records;
+                const comps = [...new Set(records.map(r => r.competition_name))];
+                const noAge = records.filter(r => !r.ageCategory || !r.gender).length;
+                box.innerHTML = `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px;"><b>${records.length}</b> result${records.length === 1 ? '' : 's'} ready from <b>${parsed.data.length}</b> line${parsed.data.length === 1 ? '' : 's'}${comps.length ? ` &middot; ${comps.map(esc).join(', ')}` : ''}.` +
+                    (noAge ? `<br><b style="color:#b45309;">${noAge} athlete${noAge > 1 ? 's have' : ' has'} no date of birth or gender on record, so they will not appear in age-group rankings.</b>` : '') +
+                    (problems.length ? `<br><br><b style="color:#b91c1c;">${problems.length} line${problems.length > 1 ? 's' : ''} left out:</b><br>${problems.slice(0, 15).map(esc).join('<br>')}${problems.length > 15 ? `<br>...and ${problems.length - 15} more` : ''}` : '') + '</div>';
+                if (records.length) { const sb = document.getElementById('resultsSaveBtn'); sb.innerText = `Save ${records.length} result${records.length === 1 ? '' : 's'}`; sb.style.display = ''; }
+            } catch(e) { console.error(e); box.innerHTML = '<b style="color:#b91c1c;">Could not read the file or the athlete list. Nothing was changed.</b>'; }
+            finally { if (btn) btn.disabled = false; }
+        };
+        window.saveResultsImport = async function(btn) {
+            const recs = window.pendingResults;
+            if (!recs || !recs.length) return alert("Check a file first.");
+            if (!confirm(`Save ${recs.length} result${recs.length === 1 ? '' : 's'} to the public rankings? Records already saved from the same meet and event are replaced.`)) return;
+            if (btn) btn.disabled = true;
+            try {
+                for (let i = 0; i < recs.length; i += 400) {
+                    const batch = writeBatch(window.db);
+                    recs.slice(i, i + 400).forEach(r => { const { id, ...data } = r; batch.set(doc(window.db, "results_records", id), { ...data, importedAt: serverTimestamp() }); });
+                    await batch.commit();
                 }
-            });
-        }
+            } catch(e) { console.error(e); if (btn) btn.disabled = false; return alert("Could not save every result. Some may have been saved - check the file again and save again to finish."); }
+            if (btn) btn.disabled = false;
+            document.getElementById('resultsSaveBtn').style.display = 'none';
+            document.getElementById('csvFile').value = ''; window.pendingResults = null;
+            document.getElementById('resultsReport').innerHTML = `<b style="color:#15803d;">${recs.length} result${recs.length === 1 ? '' : 's'} saved.</b> Rankings and profiles now show them.`;
+            window.loadResultsList();
+        };
+        window.loadResultsList = async function() {
+            const body = document.getElementById('resultsListBody'), st = document.getElementById('resultsListStatus');
+            try {
+                const snap = await getDocs(collection(window.db, "results_records"));
+                const by = new Map();
+                snap.forEach(d => { const r = d.data(); by.set(r.competition_name, (by.get(r.competition_name) || 0) + 1); });
+                window.resultsComps = [...by.keys()];
+                st.innerText = by.size ? `(${snap.size} results)` : '(none yet)';
+                body.innerHTML = by.size ? window.resultsComps.map((c, i) => `<tr><td style="font-weight:700;">${esc(c)}</td><td>${by.get(c)}</td><td><button class="btn btn-clear" style="padding:6px 12px; font-size:0.8em;" onclick="window.deleteResultsOf(${i}, this)">Delete these results</button></td></tr>`).join('') : '<tr><td colspan="3" style="text-align:center; padding:20px; color:#64748b;">No results imported yet.</td></tr>';
+            } catch(e) { console.error(e); st.innerText = '(could not load)'; body.innerHTML = ''; }
+        };
+        window.deleteResultsOf = async function(i, btn) {
+            const comp = (window.resultsComps || [])[i];
+            if (!comp) return;
+            if (!confirm(`Delete every imported result of "${comp}"? They disappear from the rankings, profiles and medal table. This cannot be undone, but you can import the file again.`)) return;
+            if (btn) btn.disabled = true;
+            try {
+                const snap = await getDocs(query(collection(window.db, "results_records"), where("competition_name", "==", comp)));
+                const ids = []; snap.forEach(d => ids.push(d.id));
+                for (let k = 0; k < ids.length; k += 400) {
+                    const batch = writeBatch(window.db);
+                    ids.slice(k, k + 400).forEach(id => batch.delete(doc(window.db, "results_records", id)));
+                    await batch.commit();
+                }
+            } catch(e) { console.error(e); if (btn) btn.disabled = false; return alert("Could not delete every result. Run it again to finish."); }
+            window.loadResultsList();
+        };
 
         // --- ACADEMIES (site_settings/academies: { names: [...] }, world readable so registration can list them) ---
         const DEFAULT_ACADEMIES = ["BSC (ARTL) HYD", "RSH WARANGAL", "RSS ADILABAD", "RSS KARIMNAGAR", "SAI STC GACHIBOWLI", "SATS KHAMMAM", "TSS HAKIMPET"];
