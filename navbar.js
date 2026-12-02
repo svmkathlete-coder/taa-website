@@ -146,10 +146,7 @@ const layoutHTML = `
                         <a href="#" class="ors-btn dropdown-trigger">ORS PORTAL ▾</a> <div class="ors-dropdown-content">
                             <a href="login.html">🔑 Secure Login</a>
                             <div class="ors-dropdown-header">New Registrations</div>
-                            <a href="join.html">✨ Join TAA (start here)</a>
-                            <a href="athlete-registration.html">🏃 Athlete Registration</a>
-                            <a href="coach-registration.html">📋 Coach Registration</a>
-                            <a href="official-registration.html">⏱️ Official Registration</a>
+                            <a href="join.html">✨ Join TAA (Athlete, Coach, Official)</a>
                         </div>
                     </li>
                 </ul>
@@ -187,9 +184,7 @@ const layoutHTML = `
                 <div class="footer-col">
                     <h3>ORS Portals</h3>
                     <ul class="footer-links">
-                        <li><a href="login.html">Athlete Login</a></li>
-                        <li><a href="coach-registration.html">Coach Portal</a></li>
-                        <li><a href="official-registration.html">Technical Officials</a></li>
+                        <li><a href="login.html">Member Login</a></li>
                         <li><a href="join.html">Register New Profile</a></li>
                         <li><a href="privacy.html">Privacy &amp; Terms</a></li>
                     </ul>
