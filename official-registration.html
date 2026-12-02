@@ -409,6 +409,7 @@
             await setDoc(doc(window.db, "public_profiles", authId), {
                 full_name: `${data.first_name} ${data.last_name || ''}`.trim(),
                 role: "Official",
+                status: data.status,
                 afi_uid: enteredUID,
                 official_type: data.official_type || "",
                 level: data.level || "",

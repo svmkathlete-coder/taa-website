@@ -217,17 +217,9 @@
         window.activeMeet = null;
 
         // Fallback data in case Firebase is empty
-        const fallbackOfficials = [
-            { uid: "AFI-TO-101", name: "Srinivas Rao", dist: "Hyderabad", level: "National", phone: "9848012345", rating: 9.2 },
-            { uid: "AFI-TO-102", name: "Mohammed Ali", dist: "Warangal", level: "State", phone: "9848055667", rating: 8.5 },
-            { uid: "AFI-TO-103", name: "K. Lakshmi", dist: "Nizamabad", level: "National", phone: "9848099880", rating: 9.8 },
-            { uid: "AFI-TO-104", name: "P. Rajesh", dist: "Karimnagar", level: "State", phone: "9848011223", rating: 7.9 }
-        ];
-        
-        const fallbackEvents = [
-            { id: 1, title: "State Meet Relay Teams 2026", date: "Mar 15, 2026", venue: "Hanumakonda" },
-            { id: 2, title: "Junior Selection Trials 2026", date: "Apr 05, 2026", venue: "Hyderabad" }
-        ];
+        const fallbackOfficials = []; // no made-up officials: only registered, approved officials are listed
+        const fallbackEvents = [];
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
         window.switchTab = function(id, el) {
             document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
@@ -243,12 +235,12 @@
             
             body.innerHTML = data.map(o => `
                 <tr>
-                    <td style="color:var(--primary); font-weight:800;">${o.uid}</td>
-                    <td>${o.name}</td>
-                    <td>${o.dist}</td>
-                    <td><span class="badge" style="background:#e2e8f0; padding:4px 8px; border-radius:4px; font-size:0.8em;">${o.level || 'State'}</span></td>
-                    <td>${o.phone}</td>
-                    <td>⭐ ${o.rating || '9.0'}</td>
+                    <td style="color:var(--primary); font-weight:800;">${esc(o.uid)}</td>
+                    <td>${esc(o.name)}</td>
+                    <td>${esc(o.dist)}</td>
+                    <td><span class="badge" style="background:#e2e8f0; padding:4px 8px; border-radius:4px; font-size:0.8em;">${esc(o.level || 'State')}</span></td>
+                    <td>${esc(o.phone)}</td>
+                    <td>${o.rating ? '⭐ ' + esc(o.rating) : ''}</td>
                 </tr>
             `).join('');
         };
@@ -260,9 +252,9 @@
 
             body.innerHTML = data.map((e, idx) => `
                 <tr>
-                    <td style="font-weight:700;">${e.date}</td>
-                    <td style="color:var(--primary);"><strong>${e.title}</strong></td>
-                    <td>📍 ${e.venue}</td>
+                    <td style="font-weight:700;">${esc(e.date)}</td>
+                    <td style="color:var(--primary);"><strong>${esc(e.title)}</strong></td>
+                    <td>📍 ${esc(e.venue)}</td>
                     <td><button class="btn btn-primary" onclick="window.openNomination(${idx})">Nominate</button></td>
                 </tr>
             `).join('');
@@ -284,13 +276,13 @@
             const data = window.cloudOfficials.length > 0 ? window.cloudOfficials : fallbackOfficials;
 
             body.innerHTML = data.map((o, idx) => `
-                <tr class="sortable-row" id="row_${o.uid}">
+                <tr class="sortable-row" id="row_${esc(o.uid)}">
                     <td class="s-no">${idx + 1}</td>
-                    <td style="font-weight:700;">${o.name}</td>
-                    <td>${o.dist}</td>
+                    <td style="font-weight:700;">${esc(o.name)}</td>
+                    <td>${esc(o.dist)}</td>
                     <td><input type="text" class="manual-role" placeholder="e.g. Chief Starter"></td>
-                    <td>${o.phone}</td>
-                    <td class="no-print"><input type="checkbox" class="nom-check" value="${o.uid}"></td>
+                    <td>${esc(o.phone)}</td>
+                    <td class="no-print"><input type="checkbox" class="nom-check" value="${esc(o.uid)}"></td>
                     <td class="no-print">
                         <button style="background:none; border:none; cursor:pointer;" onclick="window.moveRow(this, 'up')">🔼</button>
                         <button style="background:none; border:none; cursor:pointer;" onclick="window.moveRow(this, 'down')">🔽</button>

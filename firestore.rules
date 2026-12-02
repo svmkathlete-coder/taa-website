@@ -41,8 +41,16 @@ service cloud.firestore {
       return callerRole() == "Admin";
     }
 
+    // A staff account only counts once TAA has approved it. A freshly self-registered
+    // Official sits at status "Pending" and has no staff powers until an Admin approves it.
+    function callerIsActive() {
+      return isSignedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get("status", "Approved") in ["Approved", "Verified"];
+    }
+
     function isOfficialOrAdmin() {
-      return callerRole() == "Official" || callerRole() == "Admin" || callerRole() == "Technical Chairman";
+      return isAdmin()
+        || ((callerRole() == "Official" || callerRole() == "Technical Chairman") && callerIsActive());
     }
 
     // A District role's own `users` doc carries which district they run —
@@ -93,8 +101,13 @@ service cloud.firestore {
       allow read: if isOwner(userId) || isAdmin() || isDistrictSecretaryFor(resource.data.district)
                   || isAcademySecretaryFor(resource.data.get("academy", ""))
                   || (callerRole() == "Technical Chairman" && resource.data.role == "Official");
+      // Self-registration is only for Athletes, Coaches and Officials, and always starts at the status
+      // the form gives it (Athletes are auto-verified per TAA policy; Coaches and Officials start Pending).
+      // District, Academy, Technical Chairman and Admin accounts are created by an Admin only.
       allow create: if (isOwner(userId)
-                        && request.resource.data.role in ["Athlete", "Coach", "Official", "District"]
+                        && request.resource.data.role in ["Athlete", "Coach", "Official"]
+                        && ((request.resource.data.role == "Athlete" && request.resource.data.get("status", "") in ["Verified", "Pending"])
+                            || (request.resource.data.role != "Athlete" && request.resource.data.get("status", "") == "Pending"))
                         && !("password" in request.resource.data)
                         && !("aadhaar" in request.resource.data)
                         && (request.resource.data.role != "Athlete" || request.resource.data.get("dob_status", "") == "Pending")
@@ -108,6 +121,8 @@ service cloud.firestore {
                         && request.resource.data.role == resource.data.role
                         && !("password" in request.resource.data)
                         && aadhaarNotSet()
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(
+                             ["status", "afi_uid", "district", "academy", "level", "gender", "first_name", "last_name", "father_name", "bib"])
                         && dobOwnerEditOk())
                     // District secretaries may only flip status (approve/reject) for
                     // members of their own district — nothing else, no other district.
@@ -117,9 +132,27 @@ service cloud.firestore {
     }
 
     // ---- public_profiles: safe-to-show subset, world readable ---------
+    // The role, AFI ID, district and status shown publicly must match the private record, so nobody can
+    // present themselves under someone else's AFI ID or as a different role. Directory pages hide
+    // anyone whose status is Pending, Rejected or Suspended.
+    function publicMatchesPrivate(userId) {
+      let u = get(/databases/$(database)/documents/users/$(userId)).data;
+      return request.resource.data.get("role", "") == u.role
+        && request.resource.data.get("afi_uid", "") == u.get("afi_uid", "")
+        && request.resource.data.get("district", "") == u.get("district", "")
+        && request.resource.data.get("status", "") == u.get("status", "");
+    }
+
     match /public_profiles/{userId} {
       allow read: if true;
-      allow create, update: if isOwner(userId) || isAdmin();
+      allow create: if isAdmin() || (isOwner(userId) && publicMatchesPrivate(userId));
+      // The owner can edit their own entry, but never the fields that decide who they are or whether they are listed.
+      allow update: if isAdmin()
+                    || (isOwner(userId)
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["role", "afi_uid", "district", "status"]))
+                    // A district secretary can show or hide members of their own district (approve / reject).
+                    || (isDistrictSecretaryFor(resource.data.get("district", ""))
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]));
       allow delete: if isAdmin();
     }
 
@@ -156,7 +189,13 @@ service cloud.firestore {
 
     // ---- contact form: anyone can submit, only Admin can read ---------
     match /contact_queries/{docId} {
-      allow create: if true;
+      allow create: if request.resource.data.keys().hasOnly(["fullName", "email", "phone", "subject", "message", "status", "timestamp"])
+                    && request.resource.data.fullName is string && request.resource.data.fullName.size() <= 120
+                    && request.resource.data.email is string && request.resource.data.email.size() <= 200
+                    && request.resource.data.get("phone", "") is string && request.resource.data.get("phone", "").size() <= 30
+                    && request.resource.data.subject is string && request.resource.data.subject.size() <= 200
+                    && request.resource.data.message is string && request.resource.data.message.size() <= 3000
+                    && request.resource.data.get("status", "Unread") == "Unread";
       allow read, update, delete: if isAdmin();
     }
 

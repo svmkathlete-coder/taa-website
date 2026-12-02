@@ -95,8 +95,9 @@
                         const q = query(collection(window.db, "public_profiles"), where("afi_uid", "==", uidParam.toUpperCase()));
                         const snap = await getDocs(q);
 
-                        if (!snap.empty) {
-                            const data = snap.docs[0].data();
+                        const listed = snap.docs.filter(d => window.taaListed(d.data().status));
+                        if (listed.length) {
+                            const data = listed[0].data();
                             user = {
                                 uid: data.afi_uid || "PENDING",
                                 name: data.full_name || "Unknown",
@@ -208,4 +209,4 @@
 
     <div id="footer-container"></div>
 </body>
-</html>
+</html>

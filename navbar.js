@@ -1,5 +1,14 @@
 // navbar.js - Master Layout Component (Navbar + Footer)
 
+// Shared helpers for every public page.
+// taaEsc: use on any text that came from a person (names, titles, comments) before it goes into innerHTML.
+// taaSafeUrl: only plain http(s) or same-site links are allowed through; anything else becomes "#".
+// taaListed: members whose registration is still pending, or was rejected or suspended, stay out of public lists.
+window.taaEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+window.taaSafeUrl = (u) => { const s = String(u == null ? '' : u).trim(); return /^(https?:\/\/|[A-Za-z0-9_./-]+\.html|#|\/)/i.test(s) && !/^\s*javascript:/i.test(s) ? s : '#'; };
+window.taaListed = (status) => !['Pending', 'Rejected', 'Suspended'].includes(status);
+
+
 const layoutHTML = `
     <style>
         /* --- Master Navbar Styles --- */
@@ -235,4 +244,4 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
-});
+});

@@ -104,6 +104,11 @@ window.TAA_AUTH = {
                         return;
                     }
                     const profile = { uid: user.uid, ...snap.data() };
+                    if (profile.status === "Rejected" || profile.status === "Suspended") {
+                        await signOut(window.auth);
+                        window.location.href = "login.html";
+                        return;
+                    }
                     if (!allowedRoles.includes(profile.role)) {
                         window.location.href = dashboardFor(profile.role);
                         return;

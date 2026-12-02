@@ -298,12 +298,13 @@
                 return;
             }
 
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             tbody.innerHTML = myAthletes.map(a => `
                 <tr>
-                    <td style="font-weight:700; color:var(--primary-light);">${a.full_name || ''}</td>
-                    <td style="font-family:monospace;">${a.afi_uid || ''}</td>
-                    <td>${(a.events && a.events.join(', ')) || a.event || 'TBD'}</td>
-                    <td>${a.district || 'N/A'}</td>
+                    <td style="font-weight:700; color:var(--primary-light);">${esc(a.full_name)}</td>
+                    <td style="font-family:monospace;">${esc(a.afi_uid)}</td>
+                    <td>${esc((a.events && a.events.join(', ')) || a.event || 'TBD')}</td>
+                    <td>${esc(a.district || 'N/A')}</td>
                     <td><span class="badge bg-green">Active</span></td>
                 </tr>
             `).join('');

@@ -288,12 +288,13 @@
                     return;
                 }
 
+                const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
                 tbody.innerHTML = meets.map(meet => `
                     <tr>
-                        <td style="font-weight:600; color:#64748b;">${meet.date || meet.startDate}</td>
-                        <td style="font-weight:700; color:var(--primary-light);">${meet.title}</td>
-                        <td>${meet.venue || 'TBA'}</td>
-                        <td><span class="badge bg-blue">${window.currentUser.specialty || 'General Duty'}</span></td>
+                        <td style="font-weight:600; color:#64748b;">${esc(meet.date || meet.startDate)}</td>
+                        <td style="font-weight:700; color:var(--primary-light);">${esc(meet.title)}</td>
+                        <td>${esc(meet.venue || 'TBA')}</td>
+                        <td><span class="badge bg-blue">${esc(window.currentUser.specialty || 'General Duty')}</span></td>
                         <td><span class="badge bg-orange">Assigned</span></td>
                     </tr>
                 `).join('');

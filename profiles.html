@@ -148,6 +148,7 @@
 
                     snap.forEach(doc => {
                         const d = doc.data();
+                        if (!window.taaListed(d.status)) return; // pending / rejected / suspended members are not shown
                         fetched.push({
                             uid: d.afi_uid || "PENDING",
                             name: d.full_name || "Unknown",
@@ -203,11 +204,11 @@
             }
 
             container.innerHTML = filtered.map(u => `
-                <a href="profile-view.html?uid=${u.uid}" class="profile-card">
-                    <div class="avatar">${u.name.charAt(0)}</div>
-                    <h3>${u.name}</h3>
-                    <p>${u.dist}</p>
-                    <span class="uid-tag">${window.maskUID(u.uid)}</span>
+                <a href="profile-view.html?uid=${encodeURIComponent(u.uid)}" class="profile-card">
+                    <div class="avatar">${window.taaEsc(u.name.charAt(0))}</div>
+                    <h3>${window.taaEsc(u.name)}</h3>
+                    <p>${window.taaEsc(u.dist)}</p>
+                    <span class="uid-tag">${window.taaEsc(window.maskUID(u.uid))}</span>
                 </a>
             `).join('');
         }
@@ -220,4 +221,4 @@
 
     <div id="footer-container"></div>
 </body>
-</html>
+</html>

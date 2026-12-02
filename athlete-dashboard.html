@@ -386,13 +386,14 @@
 
             myResults.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             tbody.innerHTML = myResults.map(r => `
                 <tr>
-                    <td>${r.date || 'Unknown'}</td>
-                    <td style="font-weight:700; color:var(--primary-light);">${r.competition_name}</td>
-                    <td>${r.event}</td>
-                    <td style="font-weight:800; color:var(--accent);">${r.performance}</td>
-                    <td><span class="badge bg-blue">Pos: ${r.position}</span></td>
+                    <td>${esc(r.date || 'Unknown')}</td>
+                    <td style="font-weight:700; color:var(--primary-light);">${esc(r.competition_name)}</td>
+                    <td>${esc(r.event)}</td>
+                    <td style="font-weight:800; color:var(--accent);">${esc(r.performance || r.mark)}</td>
+                    <td><span class="badge bg-blue">Pos: ${esc(r.position)}</span></td>
                 </tr>
             `).join('');
         };

@@ -191,11 +191,11 @@
                 card.className = 'district-card';
                 card.onclick = () => window.openModal(data);
                 card.innerHTML = `
-                    <h3>${data.name}</h3>
-                    <div class="key-bearer"><b>President</b> <span>${data.president}</span></div>
-                    <div class="key-bearer"><b>Secretary</b> <span>${data.secretary}</span></div>
-                    <div class="key-bearer"><b>Treasurer</b> <span>${data.treasurer}</span></div>
-                    <div class="contact-info">📞 ${data.phone} | ✉️ ${data.email}</div>
+                    <h3>${window.taaEsc(data.name)}</h3>
+                    <div class="key-bearer"><b>President</b> <span>${window.taaEsc(data.president)}</span></div>
+                    <div class="key-bearer"><b>Secretary</b> <span>${window.taaEsc(data.secretary)}</span></div>
+                    <div class="key-bearer"><b>Treasurer</b> <span>${window.taaEsc(data.treasurer)}</span></div>
+                    <div class="contact-info">📞 ${window.taaEsc(data.phone)} | ✉️ ${window.taaEsc(data.email)}</div>
                     <div class="view-more-hint">Click to view full committee ▾</div>
                 `;
                 container.appendChild(card);
@@ -210,7 +210,7 @@
             // Populate Table
             const tbody = document.getElementById('modalTableBody');
             tbody.innerHTML = data.committee.map(member => `
-                <tr><td class="pos-col">${member.pos}</td><td>${member.name}</td></tr>
+                <tr><td class="pos-col">${window.taaEsc(member.pos)}</td><td>${window.taaEsc(member.name)}</td></tr>
             `).join('');
 
             // Setup Email Button

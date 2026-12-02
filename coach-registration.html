@@ -446,6 +446,7 @@
                 await setDoc(doc(window.db, "public_profiles", authId), {
                     full_name: `${data.first_name} ${data.last_name || ''}`.trim(),
                     role: "Coach",
+                    status: data.status,
                     afi_uid: enteredUID,
                     specialty: data.specialty || "",
                     level: data.level || "",

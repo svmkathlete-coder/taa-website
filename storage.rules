@@ -5,7 +5,7 @@ rules_version = '2';
 // Paste into: Firebase Console → Storage → Rules tab → Publish.
 //
 // Layout:
-//   /public/**             — world-readable, any signed-in user may write.
+//   /public/**             — world-readable, Admin only may write.
 //                             General site assets (gallery, press photos).
 //   /users/{userId}/**     — owner-only. An athlete/coach/official's own
 //                             uploaded documents (photo, Aadhaar proof, certs).
@@ -33,9 +33,15 @@ service firebase.storage {
       return request.resource.size < 10 * 1024 * 1024;
     }
 
+    // Staff-only roles are read from the caller's own profile in Firestore.
+    function callerRole() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Site images and documents (gallery, press, circulars) are uploaded from the admin panel only.
     match /public/{allPaths=**} {
       allow read: if true;
-      allow write: if isSignedIn() && under10MB() && isImageOrPdf();
+      allow write: if isSignedIn() && callerRole() == "Admin" && under10MB() && isImageOrPdf();
     }
 
     // Files directly under a user's folder (photo, aadhaar-proof, dob-proof-*).
@@ -56,7 +62,7 @@ service firebase.storage {
 
     match /districts/{districtName}/bearers/{fileName} {
       allow read: if true;
-      allow write: if isSignedIn() && under10MB() && isImageOrPdf();
+      allow write: if isSignedIn() && callerRole() in ["Admin", "District"] && under10MB() && isImageOrPdf();
     }
 
     match /{allPaths=**} {

@@ -397,6 +397,8 @@
                 // 1. Update Firebase
                 const userRef = doc(window.db, "users", docId);
                 await updateDoc(userRef, { status: status });
+                // keep the public directory in step: only approved members are listed
+                try { await updateDoc(doc(window.db, "public_profiles", docId), { status: status }); } catch (e) { console.warn("Public listing not updated", e); }
 
                 // 2. Send EmailJS Notification
                 if(window.emailjs) {
@@ -840,4 +842,4 @@
         }
     </script>
 </body>
-</html>
+</html>

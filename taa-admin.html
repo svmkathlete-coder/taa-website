@@ -1084,7 +1084,7 @@
 
                 await setDoc(doc(window.db, "users", newUid), newUser);
                 await setDoc(doc(window.db, "public_profiles", newUid), {
-                    full_name: name, role: role, afi_uid: uid, district: district,
+                    full_name: name, role: role, afi_uid: uid, district: district, status: "Verified",
                     ...(academy ? { academy } : {})
                 });
 
@@ -1430,6 +1430,8 @@
             }
             try {
                 await updateDoc(doc(window.db, "users", docId), payload);
+                // the public directory only lists approved members, so its copy of the status must follow
+                try { await updateDoc(doc(window.db, "public_profiles", docId), { status: payload.status, district: payload.district }); } catch (e) { console.warn("Public listing not updated", e); }
                 alert("Profile updated in the cloud.");
                 window.renderAdminUsers();
             } catch(e) {
@@ -2657,4 +2659,4 @@
         };
     </script>
 </body>
-</html>
+</html>

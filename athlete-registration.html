@@ -528,6 +528,7 @@
             await setDoc(doc(window.db, "public_profiles", authId), {
                 full_name: `${data.first_name} ${data.last_name || ''}`.trim(),
                 role: "Athlete",
+                status: data.status,
                 afi_uid: enteredUID,
                 event: data.event || "",
                 events: data.events || [],
