@@ -107,35 +107,23 @@
         </div>
     </header>
 
-    <div class="news-ticker">
+    <div class="news-ticker" id="newsTicker" style="display:none;">
         <div class="ticker-label">LATEST NEWS</div>
         <div class="ticker-content">
-            <div class="ticker-track" id="tickerTrack">
-                <a href="https://indianathletics.in/wp-content/uploads/2026/04/Circular-No.-38.pdf">🚨 24th National Junior (U20) Championships 2026 - View Schedule</a>
-            </div>
+            <div class="ticker-track" id="tickerTrack"></div>
         </div>
     </div>
 
     <div class="container">
-        <div id="dynamicRegistrationZone" class="reg-zone">
-            <a href="https://indianathletics.in" class="reg-banner afi-banner" id="afiBanner">
-                <div><h3>24th National Junior Federation Competition 2026</h3><p>Official AFI Competition Entries</p></div>
-                <div class="btn-reg">ENTER ON AFI PORTAL ➞</div>
-            </a>
-        </div>
+        <div id="dynamicRegistrationZone" class="reg-zone" style="display:none;"></div>
     </div>
 
-    <section class="section-padding container">
+    <section class="section-padding container" id="newsSection" style="display:none;">
         <div class="news-header">
             <h2 class="section-title">Latest Updates</h2>
             <a href="press-releases" class="btn-reg" style="border: 1px solid var(--primary); color: var(--primary); background: transparent;">VIEW ALL NEWS</a>
         </div>
         <div class="news-grid" id="newsGrid">
-            <div class="news-card">
-                <span style="color:var(--accent); font-weight:800; font-size: 0.8em;">OFFICIAL UPDATE</span>
-                <h3 style="margin:10px 0;">New Competition Calendar Released for 2026-27</h3>
-                <a href="events" style="color:var(--primary); font-weight:800; text-decoration:none;">VIEW CALENDAR ➞</a>
-            </div>
         </div>
     </section>
 
@@ -200,7 +188,7 @@
                     b.style.background = "linear-gradient(135deg, #FF8C00, #e67e00)";
                     b.style.borderLeft = "6px solid #0056b3";
                     b.innerHTML = `<div><h3>🚨 ${window.taaEsc(regData.meet)}</h3><p>Last Date for Entries: ${window.taaEsc(regData.deadline)}</p></div><div class="btn-reg" style="color:#FF8C00">REGISTER NOW ➞</div>`;
-                    zone.prepend(b);
+                    zone.prepend(b); zone.style.display = '';
                 }
             } catch(e) { console.warn("Registration banner sync pending.", e); }
 
@@ -218,10 +206,12 @@
                 const link = window.taaSafeUrl(cms.ticker_link || '#');
                 const tickerHTML = headlines.map(h => `<a href="${link}">${window.taaEsc(h)}</a>`).join('');
                 track.innerHTML = tickerHTML + tickerHTML;
+                document.getElementById('newsTicker').style.display = 'flex';
             }
 
             // 3. NEWS CARD HYDRATION
             if (cms.news_title) {
+                document.getElementById('newsSection').style.display = '';
                 document.getElementById('newsGrid').innerHTML = `
                     <div class="news-card">
                         <span style="color:var(--accent); font-weight:800; font-size: 0.8em;">${window.taaEsc(cms.news_date || 'LATEST')}</span>

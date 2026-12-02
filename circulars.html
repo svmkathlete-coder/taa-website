@@ -187,14 +187,7 @@
         window.currentSource = 'TAA';
 
         // Base Database (Hardcoded fallbacks)
-        let circularsDatabase = [
-            // --- ACTUAL 2026 AFI CIRCULARS (Hardcoded for persistence) ---
-            { source: "AFI", id: "AFI/CIR/38/2026", date: "2026-03-25", title: "24th National Junior (U20) Athletics Federation Competition 2026", category: "Events", year: "2026", link: "https://indianathletics.in/wp-content/uploads/2026/03/Circular-No.-38.pdf" },
-            { source: "AFI", id: "AFI/CIR/32/2026", date: "2026-03-14", title: "Indian Athletics Series – 4 (Ranchi, Jharkhand)", category: "Events", year: "2026", link: "https://indianathletics.in/wp-content/uploads/2026/03/Circular-No.-32_Indian-Athletics-Series-4.pdf" },
-            { source: "AFI", id: "AFI/CIR/20/2026", date: "2026-02-25", title: "Important Decisions taken in the Executive Council Meeting, 2026", category: "AGM", year: "2026", link: "https://indianathletics.in/wp-content/uploads/2026/02/Circular-No.-20_Important-Decisions-taken-in-EC-Meeting.pdf" },
-            { source: "AFI", id: "AFI/CIR/17/2026", date: "2026-02-19", title: "Mandatory Registration of Coaches and Technical Officials", category: "Technical", year: "2026", link: "https://indianathletics.in/wp-content/uploads/2026/02/Circular-No.-17_Registration-of-Coaches-Technical-Officials.pdf" },
-
-        ];
+        let circularsDatabase = []; // no built-in circulars: only circulars added in the admin panel are shown
 
         // Format Date Helper
         window.formatDate = function(dateString) {
@@ -254,7 +247,7 @@
             container.innerHTML = '';
 
             if (data.length === 0) {
-                container.innerHTML = `<div class="empty-state">No circulars found matching your search.</div>`;
+                container.innerHTML = `<div class="empty-state">No circulars have been published yet.</div>`;
                 return;
             }
 
