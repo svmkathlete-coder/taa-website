@@ -240,3 +240,20 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
   *,*::before,*::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .tx-rv{opacity:1;transform:none}
 }
+
+/* ---------- Calendar and results rows (events, results) ---------- */
+.event-date,.date-box{background:var(--tx-ink)!important;color:#fff!important;min-width:170px!important;font-family:var(--tx-mono)!important;position:relative}
+.event-date::after,.date-box::after{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tx-orange);transform:scaleY(0);transform-origin:top;transition:transform .35s var(--tx-ease)}
+.event-card:hover .event-date::after,.result-card:hover .date-box::after{transform:scaleY(1)}
+.event-date .month,.date-box .month{font-family:var(--tx-disp)!important;font-size:2.6em!important;font-weight:900!important;line-height:.9;letter-spacing:.01em;color:var(--tx-soft)!important}
+.event-date .year,.date-box .year{font-family:var(--tx-mono)!important;font-size:.95em!important;opacity:.85!important;letter-spacing:.12em}
+.event-details h3,.details-box h3{font-family:var(--tx-disp)!important;text-transform:uppercase;font-weight:800!important;font-size:1.6em!important;line-height:1.05!important;letter-spacing:.005em;color:var(--tx-ink)!important}
+.event-info,.info-item{font-family:var(--tx-sans);font-weight:500!important;color:var(--tx-body)!important}
+.event-card .btn-inquiry,.result-card .btn-view,.result-card .status-badge{border-radius:2px!important}
+.event-card:hover .event-details h3,.result-card:hover h3{color:var(--tx-blue2)!important}
+.filter-section,.filter-container{background:#fff!important}
+.filter-label{font-family:var(--tx-mono)!important;letter-spacing:.12em;font-size:.8em!important}
+/* sign-in cards and other floating panels */
+.login-wrapper,.opt{border-radius:2px!important;box-shadow:0 30px 60px rgba(10,20,40,.12)!important;border-top:4px solid var(--tx-orange)!important}
+.btn-primary,.btn-submit,.btn-search{background:var(--tx-orange)!important;color:var(--tx-ink)!important;font-weight:700!important;text-transform:uppercase}
+.btn-primary:hover,.btn-submit:hover,.btn-search:hover{background:var(--tx-orange2)!important;transform:translateY(-1px)}
