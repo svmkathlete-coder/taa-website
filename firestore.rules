@@ -143,6 +143,10 @@ service cloud.firestore {
     // ---- public site content: anyone can read, only staff can write ---
     match /competitions/{docId}    { allow read: if true; allow write: if isOfficialOrAdmin(); }
     match /results/{docId}         { allow read: if true; allow write: if isOfficialOrAdmin(); }
+
+    // Imported meet results (one record per athlete, event, meet and round). Public to read - it feeds the
+    // rankings, athlete profiles and district medal table - and written only by TAA staff through the admin import.
+    match /results_records/{docId} { allow read: if true; allow write: if isOfficialOrAdmin(); }
     match /districts/{docId}       { allow read: if true; allow write: if isAdmin() || isDistrictSecretaryFor(docId); }
     match /gallery/{docId}         { allow read: if true; allow write: if isAdmin(); }
     match /media/{docId}           { allow read: if true; allow write: if isAdmin(); }
