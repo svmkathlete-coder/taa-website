@@ -59,3 +59,21 @@ window.TAA_CAL = {
             });
     }
 };
+
+// Date helpers shared by the home page and the meet pages.
+window.TAA_CAL.range = function (m) {
+    var mo = this.MONTHS, t = String(m.fullDate || "");
+    var r = /([A-Za-z]+)\.?\s+(\d{1,2})(?:\s*-\s*(?:([A-Za-z]+)\.?\s+)?(\d{1,2}))?,\s*(\d{4})/.exec(t);
+    if (!r) { var k = this.sortKey(m).split("-"); var d0 = new Date(+k[0], +k[1] - 1, +k[2], 7, 0); return { start: d0, end: new Date(+k[0], +k[1] - 1, +k[2], 23, 59) }; }
+    var y = +r[5], m1 = Math.max(0, mo.indexOf(r[1].slice(0, 3).toUpperCase())), d1 = +r[2];
+    var m2 = r[3] ? Math.max(0, mo.indexOf(r[3].slice(0, 3).toUpperCase())) : m1, d2 = r[4] ? +r[4] : d1;
+    return { start: new Date(y, m1, d1, 7, 0), end: new Date(y, m2, d2, 23, 59) };
+};
+window.TAA_CAL.upcoming = function (list, now) {
+    var self = this, n = now || new Date();
+    return list.filter(function (m) { return m.status !== "Cancelled" && m.status !== "Completed" && self.range(m).end >= n; })
+        .sort(function (a, b) { return self.range(a).start - self.range(b).start; });
+};
+
+// The 33 districts, in alphabetical order, for display.
+window.TAA_DISTRICTS = ["Adilabad","Bhadradri Kothagudem","Hanumakonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Komaram Bheem Asifabad","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Ranga Reddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"];
