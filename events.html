@@ -197,7 +197,7 @@
                 const flagColor = { Cancelled: '#dc2626', Postponed: '#d97706', Completed: '#64748b' }[meet.status];
                 const badge = flagged
                     ? `<span style="background:${flagColor}; color:white; padding:2px 8px; border-radius:4px; font-size:0.7em; margin-left:10px; text-transform:uppercase;">${meet.status}</span>`
-                    : (meet.isCloud ? `<span style="background:var(--primary); color:white; padding:2px 8px; border-radius:4px; font-size:0.7em; margin-left:10px;">NEW</span>` : "");
+                    : "";
                 const dim = (meet.status === 'Cancelled') ? ' style="opacity:0.6;"' : '';
                 const inquiry = (meet.status === 'Cancelled' || meet.status === 'Completed') ? '' : `<button class="btn-inquiry" onclick="sendInquiry('${meet.title}')">Inquiry ✉️</button>`;
                 
