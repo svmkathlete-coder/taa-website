@@ -19,3 +19,29 @@ window.TAA_CALENDAR = [
     {"categoryYear": "2026", "title": "16. State Relay Championships (All Groups)", "fullTitle": "16. State Relay Championships for All Age groups (4x100, 4x400, 4x100 Mixed, 4x400 Mixed)", "venue": "IIT Hyderabad", "date": "JAN 2027", "fullDate": "January 10, 2027", "isLive": false},
     {"categoryYear": "2026", "title": "17. State Sub Juniors and Juniors Athletics", "fullTitle": "17. State Sub Juniors and Juniors Athletics Championship", "venue": "Karimnagar", "date": "FEB 2027", "fullDate": "February 07, 2027", "isLive": false}
 ];
+
+// Helpers shared by the events and results pages: put meets in date order and number them 1, 2, 3 ... for display.
+// The stored title (with its old number) stays the key; only the copy shown on screen is renumbered.
+window.TAA_CAL = {
+    MONTHS: ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"],
+    sortKey: function (m) {
+        var iso = /^\d{4}-\d{2}-\d{2}/.exec(String(m.startDate || ""));
+        if (iso) return iso[0];
+        var p = String(m.date || "").trim().split(/\s+/);
+        var mi = this.MONTHS.indexOf((p[0] || "").slice(0, 3).toUpperCase());
+        var yr = parseInt(p[1], 10) || parseInt(m.categoryYear, 10) || 9999;
+        var dm = /(\d{1,2})/.exec(String(m.fullDate || "").replace(/^[A-Za-z]+\.?\s*/, ""));
+        var day = dm ? parseInt(dm[1], 10) : 1;
+        return yr + "-" + String((mi < 0 ? 12 : mi + 1)).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    },
+    tidy: function (list) {
+        var self = this;
+        return list.slice().sort(function (a, b) { return self.sortKey(a).localeCompare(self.sortKey(b)); })
+            .map(function (m, i) {
+                var c = Object.assign({}, m);
+                c.title = (i + 1) + ". " + String(m.title || "").replace(/^\d+\.\s*/, "");
+                c.origTitle = m.title;
+                return c;
+            });
+    }
+};

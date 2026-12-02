@@ -263,7 +263,7 @@
                 return;
             }
 
-            container.innerHTML = filtered.map(meet => {
+            container.innerHTML = window.TAA_CAL.tidy(filtered).map(meet => {
                 // The crucial linking logic: if isLive is true, it becomes clickable
                 const isLive = meet.isLive === true;
                 // Only a real http(s) address saved for the meet becomes a link; never a made-up page.

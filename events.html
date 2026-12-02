@@ -190,6 +190,7 @@
                 return;
             }
 
+            filtered = window.TAA_CAL.tidy(filtered);
             container.innerHTML = filtered.map(meet => {
                 const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meet.venue + " Telangana")}`;
                 const flagged = ['Cancelled', 'Postponed', 'Completed'].includes(meet.status);
