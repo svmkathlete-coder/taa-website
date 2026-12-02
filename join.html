@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="logo.jpg">
+    <meta name="description" content="Register with the Telangana Athletics Association as an athlete, coach or technical official. See what you need and what happens next.">
+    <meta property="og:site_name" content="Telangana Athletics Association">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Join TAA - Register as an Athlete, Coach or Official">
+    <meta property="og:description" content="Register with the Telangana Athletics Association.">
+    <title>Join TAA - Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary:#0056b3; --accent:#FF8C00; --bg:#f4f7f6; --text-dark:#1e293b; --text-muted:#64748b; --border:#e2e8f0; }
+        * { box-sizing:border-box; margin:0; padding:0; }
+        body { font-family:'Open Sans',sans-serif; background:var(--bg); color:var(--text-dark); line-height:1.6; }
+        .hero { background:linear-gradient(135deg,#001a35 0%,#0056b3 100%); color:#fff; padding:55px 20px; text-align:center; }
+        .hero h1 { font-family:'Montserrat'; font-size:2.3em; text-transform:uppercase; }
+        .hero p { opacity:.9; margin-top:8px; font-weight:600; }
+        .wrap { max-width:1060px; margin:-28px auto 40px; padding:0 20px; }
+        .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
+        .opt { background:#fff; border:1px solid var(--border); border-top:6px solid var(--primary); border-radius:12px; padding:28px 24px; display:flex; flex-direction:column; box-shadow:0 6px 18px rgba(0,0,0,.06); }
+        .opt h2 { font-family:'Montserrat'; color:var(--primary); font-size:1.35em; margin-bottom:6px; }
+        .opt .who { color:var(--text-muted); font-size:.92em; margin-bottom:14px; }
+        .opt h3 { font-size:.78em; text-transform:uppercase; letter-spacing:.6px; color:var(--text-muted); margin:10px 0 6px; }
+        .opt ul { margin:0 0 14px 18px; font-size:.92em; }
+        .opt li { margin-bottom:4px; }
+        .opt .go { margin-top:auto; display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:13px; border-radius:50px; }
+        .opt .go:hover { background:#e67e00; }
+        .steps { background:#fff; border:1px solid var(--border); border-radius:12px; padding:26px 30px; margin-top:26px; }
+        .steps h2 { font-family:'Montserrat'; color:var(--primary); font-size:1.15em; margin-bottom:12px; }
+        .steps ol { margin-left:22px; }
+        .steps li { margin-bottom:8px; }
+        .note { text-align:center; margin-top:22px; color:var(--text-muted); font-size:.95em; }
+        .note a { color:var(--primary); font-weight:700; }
+        @media (max-width:860px) { .grid { grid-template-columns:1fr; } .hero h1 { font-size:1.7em; } }
+    </style>
+</head>
+<body>
+    <div id="navbar-container"></div>
+    <script src="navbar.js"></script>
+
+    <header class="hero">
+        <h1>Join the Telangana Athletics Association</h1>
+        <p>Choose who you are. Registration takes about 10 minutes.</p>
+    </header>
+
+    <main class="wrap">
+        <div class="grid">
+            <section class="opt">
+                <h2>Athlete</h2>
+                <p class="who">To compete for your district at TAA meets.</p>
+                <h3>Keep these ready</h3>
+                <ul>
+                    <li>Your AFI ID</li>
+                    <li>Birth certificate (photo or PDF)</li>
+                    <li>Passport-size photograph</li>
+                    <li>Aadhaar number and a photo of the card</li>
+                    <li>Parent or guardian's name, if you are under 18</li>
+                </ul>
+                <a class="go" href="athlete-registration.html">Register as Athlete</a>
+            </section>
+            <section class="opt">
+                <h2>Coach</h2>
+                <p class="who">To be listed as a TAA coach and link with your athletes.</p>
+                <h3>Keep these ready</h3>
+                <ul>
+                    <li>Your AFI ID</li>
+                    <li>Coaching qualification certificates</li>
+                    <li>Photograph</li>
+                    <li>Where you coach</li>
+                </ul>
+                <a class="go" href="coach-registration.html">Register as Coach</a>
+            </section>
+            <section class="opt">
+                <h2>Technical Official</h2>
+                <p class="who">To be considered for duty at TAA competitions.</p>
+                <h3>Keep these ready</h3>
+                <ul>
+                    <li>Your AFI Official ID</li>
+                    <li>Certificates for your level and discipline</li>
+                    <li>Photograph</li>
+                    <li>Mobile number reachable for duty calls</li>
+                </ul>
+                <a class="go" href="official-registration.html">Register as Official</a>
+            </section>
+        </div>
+
+        <div class="steps">
+            <h2>What happens after you register</h2>
+            <ol>
+                <li>You fill in the form and upload your documents.</li>
+                <li>TAA checks them. For athletes this is mainly the birth certificate, because it fixes your age group. Expect <b>7 to 15 days</b>.</li>
+                <li>You can sign in at any time to see where your registration stands.</li>
+                <li>Once approved, athletes can be entered in competitions by their district. Your district is fixed. To change it later, send a request from your dashboard.</li>
+            </ol>
+        </div>
+
+        <p class="note">Already registered? <a href="login.html">Sign in</a>. Questions about how we use your information? Read our <a href="privacy.html">privacy notice</a>.</p>
+    </main>
+
+    <div id="footer-container"></div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /taa-admin.html
+Disallow: /athlete-dashboard.html
+Disallow: /coach-dashboard.html
+Disallow: /official-dashboard.html
+Disallow: /district-dashboard.html
+Disallow: /technical-chairman.html
+Disallow: /login.html

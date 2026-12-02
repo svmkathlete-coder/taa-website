@@ -248,6 +248,7 @@
                     <div class="disclaimer-item"><input type="checkbox" required><span>I certify that all the professional qualifications and experience provided above are true to the best of my knowledge.</span></div>
                     <div class="disclaimer-item"><input type="checkbox" required><span>I understand that forged documentation will lead to immediate cancellation of my TAA Coach Registration.</span></div>
                     <div class="disclaimer-item"><input type="checkbox" required><span>I agree to abide by the Code of Ethics prescribed by TAA and AFI.</span></div>
+                    <div class="disclaimer-item"><input type="checkbox" name="consent_privacy" value="yes" required><span>I have read the <a href="privacy.html" target="_blank" rel="noopener">Privacy Notice</a> and I agree to TAA using my information as described there.</span></div>
                 </div>
 
                 <div id="regError" class="error-msg" style="display:none; color:#ef4444; font-weight:700; background:#fee2e2; padding:12px; border-radius:8px; margin-top:15px;"></div>
@@ -423,6 +424,7 @@
                 data.regType = "Coach";
                 data.role = "Coach";
                 data.status = "Pending"; // Coaches are pending admin approval
+                data.consent_at = new Date().toISOString();
                 data.timestamp = new Date().toISOString();
                 delete data.password; // never stored in Firestore — Firebase Auth handles this securely
 
