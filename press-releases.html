@@ -177,17 +177,7 @@
         let currentSource = 'TAA';
 
         // Master Database (Preserved Fallback)
-        const localDatabase = [
-            // --- AFI PRESS RELEASES ---
-            { source: "AFI", date: "2026-03-20", title: "Indian Athletics Squad Announced for Asian Championships 2026", excerpt: "The Athletics Federation of India today announced a 45-member contingent for the upcoming Asian Athletics Championships...", category: "Competitions", year: "2026", link: "https://indianathletics.in" },
-            { source: "AFI", date: "2026-02-14", title: "AFI Partners with Global Brands for Grassroots Development", excerpt: "In a landmark move to boost grassroots athletics, AFI has secured major sponsorships aimed at equipping district-level academies...", category: "Administration", year: "2026", link: "https://indianathletics.in" },
-            { source: "AFI", date: "2025-11-05", title: "National Open Athletics Championships Concludes with 5 New Records", excerpt: "The 2025 season closed on a high note as athletes broke five national records across sprint and throwing events...", category: "Achievements", year: "2025", link: "https://indianathletics.in" },
-
-            // --- TAA PRESS RELEASES ---
-            { source: "TAA", date: "2026-04-02", title: "Telangana Athletes Secure 12 Medals at South Zone Nationals", excerpt: "The Telangana State athletic squad delivered a stellar performance at the South Zone Championships, bringing home 5 Gold medals...", category: "Achievements", year: "2026", link: "#" },
-            { source: "TAA", date: "2026-03-10", title: "Launch of the Unified TAA Digital Portal", excerpt: "The Telangana Athletics Association officially launches its new state-of-the-art web portal to streamline athlete registrations and live rankings.", category: "Administration", year: "2026", link: "#" },
-            { source: "TAA", date: "2025-12-15", title: "State Junior Athletics Meet Dates Announced", excerpt: "The Annual State Junior Athletics Meet will be held at the GMC Balayogi Stadium. Over 1,500 athletes are expected to participate...", category: "Competitions", year: "2025", link: "#" }
-        ];
+        const localDatabase = []; // no sample releases: only releases added in the admin panel are shown
 
         let liveDatabase = [...localDatabase]; // Start with local data
 

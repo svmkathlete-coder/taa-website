@@ -211,56 +211,7 @@
         import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         // --- 1. PRESERVED HARDCODED DATABASE ---
-        const localAlbums = [
-            { 
-                title: "State Meet for Relay Teams", 
-                date: "March 2026", 
-                categoryYear: "2026", 
-                level: "State",
-                img: "https://images.unsplash.com/photo-1552674605-15c2145f8ca4?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                photosCount: 142
-            },
-            { 
-                title: "Junior Athletics Championships", 
-                date: "February 2026", 
-                categoryYear: "2026", 
-                level: "State",
-                img: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                photosCount: 85
-            },
-            { 
-                title: "National Inter-State Seniors", 
-                date: "December 2025", 
-                categoryYear: "2025", 
-                level: "National",
-                img: "https://images.unsplash.com/photo-1530549387634-e797ca3501a3?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                photosCount: 210
-            },
-            { 
-                title: "State Cross Country Trials", 
-                date: "November 2025", 
-                categoryYear: "2025", 
-                level: "State",
-                img: "https://images.unsplash.com/photo-1571008887538-b361663f4f24?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                photosCount: 64
-            },
-            { 
-                title: "South Zone Junior Athletics", 
-                date: "August 2025", 
-                categoryYear: "2025", 
-                level: "National",
-                img: "https://images.unsplash.com/photo-1502014822147-1aedfb0676e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                photosCount: 175
-            },
-            { 
-                title: "Javelin Day Celebrations", 
-                date: "August 2025", 
-                categoryYear: "2025", 
-                level: "State",
-                img: "https://images.unsplash.com/photo-1551269901-5c5e14c25df7?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                photosCount: 45
-            }
-        ];
+        const localAlbums = []; // no stock albums: only albums added in the admin panel are shown
 
         // --- 2. POPULATE YEARS (2000-2100) ---
         window.populateGalleryYears = function() {

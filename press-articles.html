@@ -241,53 +241,7 @@
         import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
         // --- 1. PRESERVED HARDCODED DATABASE ---
-        const localArticles = [
-            { 
-                title: "Telangana Athletics Association Launches Revolutionary Digital Portal", 
-                publisher: "The Times of India",
-                date: "March 12, 2026", 
-                categoryYear: "2026", 
-                excerpt: "In a massive leap for sports technology in the state, the TAA has unveiled a unified portal that tracks live meet data, athlete profiles, and global rankings seamlessly.",
-                img: "https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                link: "#"
-            },
-            { 
-                title: "Local Sprinters Break Decades-Old Records at State Meet", 
-                publisher: "The Hindu",
-                date: "April 05, 2026", 
-                categoryYear: "2026", 
-                excerpt: "The Hanumakonda tracks witnessed history yesterday as three under-20 athletes shattered state sprint records that had stood untouched since 2005.",
-                img: "https://images.unsplash.com/photo-1552674605-15c2145f8ca4?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                link: "#"
-            },
-            { 
-                title: "Grassroots Javelin Program Bears Fruit for Telangana", 
-                publisher: "Sportstar",
-                date: "September 22, 2025", 
-                categoryYear: "2025", 
-                excerpt: "Following a targeted initiative by the state association, a new wave of young throwers from rural districts are catching the eyes of national selectors.",
-                img: "https://images.unsplash.com/photo-1551269901-5c5e14c25df7?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                link: "#"
-            },
-            { 
-                title: "Record Turnout for Telangana Cross Country Trials", 
-                publisher: "Deccan Chronicle",
-                date: "November 14, 2025", 
-                categoryYear: "2025", 
-                excerpt: "Over 800 endurance runners gathered in Narayanpet this weekend, marking the highest recorded participation in the state's cross country history.",
-                img: "https://images.unsplash.com/photo-1571008887538-b361663f4f24?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                link: "#"
-            },
-            { 
-                title: "How TAA is Preparing for the National Inter-State Seniors", 
-                publisher: "Telangana Today",
-                date: "December 05, 2025", 
-                categoryYear: "2025", 
-                excerpt: "An inside look at the high-performance coaching camps being conducted across Hyderabad to groom medal contenders for the upcoming national fixtures.",
-                img: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80",
-                link: "#"
-            }
-        ];
+        const localArticles = []; // no sample articles: only articles added in the admin panel are shown
 
         // --- 2. POPULATE YEARS (2000-2100) ---
         window.populateArticleYears = function() {
