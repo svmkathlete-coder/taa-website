@@ -221,13 +221,14 @@ service cloud.firestore {
     }
 
     // ---- registration claim indexes (no reads needed; create-once) ----
-    // A claim holds one small field plus, once signed in, who made it. TRANSITION: until every registration
-    // page uses the signed-in version, a claim with only `claimedAt` is still accepted; that line is then removed.
+    // A claim holds one small field plus who made it. Only a signed-in person can claim, and only in their own name,
+    // so a bot with no account cannot use up AFI IDs or Aadhaar fingerprints. (Admin accounts created by an Admin do not claim.)
     function claimShapeOk() {
       let d = request.resource.data;
-      return d.get("claimedAt", "") is string && d.get("claimedAt", "").size() <= 40
-        && (d.keys().hasOnly(["claimedAt"])
-            || (isSignedIn() && d.keys().hasOnly(["claimedAt", "claimedBy"]) && d.claimedBy == request.auth.uid));
+      return isSignedIn()
+        && d.keys().hasOnly(["claimedAt", "claimedBy"])
+        && d.get("claimedAt", "") is string && d.get("claimedAt", "").size() <= 40
+        && d.get("claimedBy", "") == request.auth.uid;
     }
     function claimIsMine() {
       return isSignedIn() && resource.data.get("claimedBy", "") == request.auth.uid;
