@@ -60,7 +60,7 @@ window.EMAIL_TEMPLATE_ID = "template_j1rld3s";
 // The few important e-mails to PEOPLE (approved, account created, birth certificate rejected) go through the TAA mail
 // relay: a Firebase Cloud Function (functions/index.js). It checks the caller's sign-in and takes the recipient from the
 // database, so the website cannot make it mail anyone else. Until a link is set, no mail is sent.
-window.TAA_MAIL_URL = "";
+window.TAA_MAIL_URL = "https://asia-south1-taa-portal-v3.cloudfunctions.net/taaMail";
 window.taaMail = async function (kind, extra) {
     try {
         if (!window.TAA_MAIL_URL || !window.auth || !window.auth.currentUser) return false;
