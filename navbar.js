@@ -13,12 +13,12 @@ window.taaSafeUrl = (u) => {
 window.taaListed = (status) => !['Pending', 'Rejected', 'Suspended'].includes(status);
 
 // Links to TAA's own channels. Leave a value empty to hide that button or icon everywhere.
-window.TAA_LINKS = window.TAA_LINKS || { whatsapp: '', instagram: '', facebook: '' };
+window.TAA_LINKS = window.TAA_LINKS || { whatsapp: 'https://whatsapp.com/channel/0029Vb9oEt9EgGfEQ9Ulr22i', instagram: 'https://www.instagram.com/telangana_athleticsassociation', facebook: '' };
 (function () {
     // Stylesheet goes in straight away so the page never flashes unstyled.
     if (!document.querySelector('link[data-taa-css]')) {
         const l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = 'taa.css?v=5'; l.setAttribute('data-taa-css', '');
+        l.rel = 'stylesheet'; l.href = 'taa.css?v=6'; l.setAttribute('data-taa-css', '');
         document.head.appendChild(l);
     }
 
