@@ -407,7 +407,7 @@
         let createdUser = null;
 
             try {
-                aadhaarHash = await sha256Hex(aadhaarVal);
+                aadhaarHash = await sha256Hex('COACH|' + aadhaarVal);   // per role: the same person may also register as an athlete or an official
 
                 data.afi_uid = enteredUID;
                 data.regType = "Coach";
@@ -434,7 +434,7 @@
                     await setDoc(doc(window.db, "aadhaar_index", aadhaarHash), { claimedAt: new Date().toISOString(), claimedBy: authId });
                     claimedAadhaarIndex = true;
                 } catch (e) {
-                    throw new Error("This Aadhaar number is already linked to an existing account. Please log in or contact the TAA office.");
+                    throw new Error("This Aadhaar number is already registered as a coach. Please log in, or contact the TAA office.");
                 }
 
                 // 1b. Upload the actual document files to this user's own Storage
@@ -478,7 +478,7 @@
 
 
                 if (error.code === 'auth/email-already-in-use') {
-                    errorBox.innerText = "This email address is already registered. Please log in or use Account Recovery.";
+                    errorBox.innerText = "This email address already has a TAA account. Log in with it, or use Account Recovery. If you are registering for a different role (athlete, coach or official), use a different email address for this role.";
                 } else if (error.code === 'auth/weak-password') {
                     errorBox.innerText = "Password is too weak. Please use at least 8 characters.";
                 } else {
