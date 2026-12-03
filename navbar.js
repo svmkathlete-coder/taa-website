@@ -18,7 +18,7 @@ window.TAA_LINKS = window.TAA_LINKS || { whatsapp: '', instagram: '', facebook: 
     // Stylesheet goes in straight away so the page never flashes unstyled.
     if (!document.querySelector('link[data-taa-css]')) {
         const l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = 'taa.css?v=4'; l.setAttribute('data-taa-css', '');
+        l.rel = 'stylesheet'; l.href = 'taa.css?v=5'; l.setAttribute('data-taa-css', '');
         document.head.appendChild(l);
     }
 

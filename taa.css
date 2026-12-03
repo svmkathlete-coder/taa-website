@@ -382,3 +382,42 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
 .hm-nl-c span{font:400 12px/1 var(--tx-mono);border:1px solid var(--tx-ink);padding:6px 10px;background:rgba(255,255,255,.35)}
 .hm-nl .hm-nl-n{margin:12px 0 0;font:400 12px/1.4 var(--tx-mono)}
 @media (max-width:1000px){.hm-nl-in{grid-template-columns:1fr;gap:28px}}
+
+/* Home: Join TAA block, heading sizes and spacing exactly as in the design */
+#calendar .hm-h2{font-size:96px;line-height:.86}
+.hm-jh{margin:0;font-family:var(--tx-disp);text-transform:uppercase;font-weight:900;font-size:96px;line-height:.88;color:var(--tx-blue2);white-space:nowrap}
+.hm-jbar{width:72px;height:6px;background:var(--tx-orange);margin:22px 0 20px}
+.hm-js{margin:0;font-family:var(--tx-disp);text-transform:uppercase;font-weight:800;font-size:52px;line-height:.95;white-space:nowrap}
+.hm-jnl{border-bottom:1px solid var(--tx-ink)}
+.hm-jn{position:relative;display:grid;grid-template-columns:120px minmax(0,1fr) 56px;align-items:center;gap:24px;padding:30px 0;border-top:1px solid var(--tx-ink);overflow:hidden;isolation:isolate;color:var(--tx-ink);text-decoration:none}
+.hm-jn::before{content:"";position:absolute;inset:0;background:var(--tx-orange);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.7,0,.2,1);z-index:-1}
+.hm-jn .n{font-family:var(--tx-disp);font-size:88px;font-weight:900;line-height:.9;color:var(--tx-blue2);transition:color .3s,transform .45s cubic-bezier(.7,0,.2,1)}
+.hm-jn .m{transition:transform .45s cubic-bezier(.7,0,.2,1)}
+.hm-jn .t{display:block;font-family:var(--tx-disp);text-transform:uppercase;font-size:44px;font-weight:800;line-height:1}
+.hm-jn .h{display:block;margin-top:8px;font-size:16px;color:var(--tx-body);transition:color .3s}
+.hm-jn .a{justify-self:end;width:56px;height:56px;border:2px solid var(--tx-ink);border-radius:50%;display:grid;place-items:center;margin-right:4px;transition:transform .45s cubic-bezier(.7,0,.2,1),background .3s,color .3s}
+.hm-jn:hover::before,.hm-jn:focus-visible::before{transform:scaleX(1)}
+.hm-jn:hover .m,.hm-jn:focus-visible .m{transform:translateX(18px)}
+.hm-jn:hover .n,.hm-jn:focus-visible .n{transform:translateX(12px);color:var(--tx-ink)}
+.hm-jn:hover .h,.hm-jn:focus-visible .h{color:var(--tx-ink)}
+.hm-jn:hover .a,.hm-jn:focus-visible .a{background:var(--tx-ink);color:var(--tx-orange);transform:rotate(45deg)}
+.hm-33{font-size:210px;line-height:.8}.hm-33 .plus{font-size:104px}
+.hm-33 span:first-child{font-size:210px}
+.hm-dist{padding:56px 0 60px}.hm-dist .tx-wrap{gap:56px}
+.hm-dist h2{font-size:38px;line-height:1.02;margin:14px 0 0}
+.hm-dist p{font-size:16px;line-height:1.55;color:rgba(255,255,255,.78);margin:12px 0 0}
+.hm-dlist{column-gap:32px}
+.hm-pdf span:first-child{font-size:18px;font-weight:500;line-height:1.35}
+.hm-pdf .m{font-size:14px}
+#archive .hm-more{font-size:14px;letter-spacing:.14em}
+@media (max-width:640px){
+  #calendar .hm-h2{font-size:46px}
+  .hm-ways{padding:56px 0 40px}
+  .hm-jh{font-size:46px}.hm-js{font-size:39px}
+  .hm-jn{grid-template-columns:minmax(0,1fr)}.hm-jn .n{font-size:53px}.hm-jn .a{justify-self:end}
+  .hm-33{font-size:80px}.hm-33 span:first-child{font-size:80px}.hm-33 .plus{font-size:50px}
+  .hm-dist{padding:56px 0}.hm-dist .tx-wrap{gap:28px}
+  .hm-dlist{columns:3;column-gap:28px}
+}
+@media (prefers-reduced-motion:reduce){.hm-jn::before,.hm-jn .n,.hm-jn .m,.hm-jn .a{transition:none}}
+@media (max-width:1000px){.hm-ways .tx-wrap,.hm-dist .tx-wrap{grid-template-columns:minmax(0,1fr)}}
