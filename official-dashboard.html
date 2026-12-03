@@ -373,7 +373,7 @@
                 await uploadBytes(fileRef, file);
                 const url = await getDownloadURL(fileRef);
 
-                await updateDoc(doc(window.db, "users", window.currentDocId), {
+                await updateDoc(window.TAA_AUTH.roleDocRef(window.currentUser), {
                     pending_certification_url: url,
                     pending_certification_uploaded_at: new Date().toISOString()
                 });

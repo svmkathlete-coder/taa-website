@@ -183,7 +183,7 @@
                     return;
                 }
 
-                window.location.href = window.TAA_AUTH.dashboardFor(profile.role);
+                window.location.href = await window.TAA_AUTH.landingFor(profile);
             } catch (err) {
                 console.error("Login error:", err);
                 errorBox.innerText = window.TAA_AUTH.friendlyError(err);

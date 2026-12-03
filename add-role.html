@@ -142,6 +142,7 @@
     const fail = m => { $('err').textContent = m; $('err').style.display = 'block'; };
 
     window.TAA_AUTH.guard(["Athlete", "Coach", "Official"], async (profile) => {
+        const firstRole = profile._primaryRole || profile.role;   // the account's first role (the active one may be an added role)
         const home = window.TAA_AUTH.dashboardFor(profile.role);
         ['back', 'dashLink', 'dashLink2'].forEach(i => $(i).setAttribute('href', home));
 
@@ -156,10 +157,10 @@
             added = snap.docs.map(d => d.data());
         } catch (e) { console.warn('Could not read added roles', e); }
 
-        const held = [profile.role, ...added.map(a => a.role)];
+        const held = [firstRole, ...added.map(a => a.role)];
         $('haveRoles').innerHTML = '';
         held.forEach((r, i) => {
-            const st = i === 0 ? profile.status : (added[i - 1].status || 'Pending');
+            const st = i === 0 ? (profile._primaryRole ? 'Approved' : profile.status) : (added[i - 1].status || 'Pending');
             const ok = ['Approved', 'Verified'].includes(st);
             const c = document.createElement('span'); c.className = 'chip ' + (ok ? 'have' : 'wait');
             c.textContent = r + (ok ? '' : ' (waiting for approval)'); $('haveRoles').appendChild(c);
