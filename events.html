@@ -14,7 +14,7 @@
     <meta property="og:description" content="Telangana Athletics Association events: upcoming and past state championships, camps and national meets.">
     <title>Events - Telangana Athletics Association</title>
         <link rel="stylesheet" href="taa.css?v=7">
-    <link rel="stylesheet" href="events.css?v=4">
+    <link rel="stylesheet" href="events.css?v=5">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
 </head>
@@ -112,7 +112,8 @@
         function dateParts(m) {
             const r = CAL.range(m), a = r.start, b = r.end;
             const same = a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
-            return [same ? p2(a.getDate()) : p2(a.getDate()) + '–' + p2(b.getDate()), (same || a.getMonth() === b.getMonth() ? MON[b.getMonth()] : MON[a.getMonth()] + '–' + MON[b.getMonth()]) + ' ' + b.getFullYear()];
+            const sm = a.getMonth() === b.getMonth();
+            return [same || !sm ? p2(a.getDate()) : p2(a.getDate()) + '–' + p2(b.getDate()), MON[a.getMonth()] + ' ' + a.getFullYear()];
         }
         function inDays(m) {
             let s = CAL.range(m).start, n = new Date();

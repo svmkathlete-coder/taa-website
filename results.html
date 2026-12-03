@@ -6,301 +6,161 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Results and archives of Telangana Athletics Association championships.">
+    <meta name="description" content="Official results of Telangana Athletics Association state championships, season by season.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Meet Results - TAA Portal">
-    <meta property="og:description" content="Results and archives of Telangana Athletics Association championships.">
-    <title>Meet Results - TAA Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="Results - Telangana Athletics Association">
+    <meta property="og:description" content="Official results of Telangana Athletics Association state championships, season by season.">
+    <title>Results - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=7">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="results.css?v=1">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        :root {
-            --primary: #0056b3;
-            --accent: #FF8C00;
-            --white: #ffffff;
-            --dark-blue: #001a35;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body { 
-            font-family: 'Open Sans', sans-serif; 
-            background: #f4f7f6;
-            color: #333; 
-            line-height: 1.6; 
-        }
-
-        /* --- Navigation Styles for navbar.js --- */
-        .navbar {
-            background: var(--white);
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-            position: sticky;
-            top: 0;
-            z-index: 9999;
-            padding: 5px 0;
-        }
-        .nav-container {
-            max-width: 1300px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 20px;
-        }
-        .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-        .nav-logo img { width: 55px; height: 55px; }
-        .logo-text { display: flex; flex-direction: column; }
-        .main-title { color: var(--primary); font-weight: 800; font-size: 1.1em; line-height: 1; font-family: 'Montserrat'; }
-        .sub-title { color: #64748b; font-weight: 600; font-size: 0.75em; letter-spacing: 1px; }
-
-        .nav-menu { display: flex; list-style: none; gap: 15px; align-items: center; margin: 0; padding: 0; }
-        .nav-menu li { position: relative; }
-        .nav-menu a { 
-            text-decoration: none; color: #1a1a1a; font-weight: 700; 
-            font-size: 0.82em; transition: 0.3s; padding: 10px 5px;
-            font-family: 'Montserrat'; text-transform: uppercase;
-        }
-        .nav-menu a:hover, .nav-menu a.active { color: var(--accent); }
-
-        .dropdown-content {
-            display: none;
-            position: absolute;
-            background-color: var(--white);
-            min-width: 220px;
-            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
-            top: 100%; left: 0;
-            border-top: 3px solid var(--accent);
-        }
-        .dropdown:hover .dropdown-content { display: block; }
-        .dropdown-content a { color: #333; padding: 12px 16px; display: block; text-transform: none; font-size: 0.85em; }
-
-        .ors-btn { background: var(--primary) !important; color: white !important; padding: 10px 22px !important; border-radius: 50px; margin-left: 10px; }
-
-        /* --- Header & Filter --- */
-        .header-bg { 
-            background: linear-gradient(135deg, var(--primary) 0%, var(--dark-blue) 100%); 
-            padding: 50px 20px; text-align: center; color: white; 
-        }
-        .header-bg h1 { font-family: 'Montserrat'; font-size: 2.2em; text-transform: uppercase; margin-bottom: 5px; }
-
-        .filter-section {
-            max-width: 1100px;
-            margin: 20px auto 0;
-            padding: 0 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        .filter-label { font-family: 'Montserrat'; font-weight: 800; color: var(--primary); font-size: 0.9em; }
-        .year-select {
-            padding: 8px 25px;
-            border-radius: 6px;
-            border: 1px solid #ddd;
-            font-family: 'Montserrat';
-            font-weight: 800;
-            color: var(--primary);
-            cursor: pointer;
-            background: white;
-            outline: none;
-        }
-
-        /* --- Results Grid --- */
-        .container { max-width: 1100px; margin: 30px auto; padding: 0 20px; }
-        
-        .result-card {
-            background: white;
-            border-radius: 12px;
-            display: flex;
-            margin-bottom: 20px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            transition: 0.3s ease;
-            text-decoration: none;
-            color: inherit;
-            border: 1px solid transparent;
-        }
-        .result-card:hover { border-color: var(--primary); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-        .is-dormant { cursor: default; opacity: 0.9; }
-        .is-dormant:hover { border-color: transparent; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
-
-        .date-box {
-            background: #e2e8f0;
-            color: var(--dark-blue);
-            padding: 25px;
-            min-width: 150px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            font-family: 'Montserrat';
-            text-align: center;
-        }
-
-        .date-box .month { font-size: 1.2em; font-weight: 800; text-transform: uppercase; }
-        .date-box .year { font-size: 1.1em; opacity: 0.9; }
-
-        .details-box { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
-        .details-box h3 { font-family: 'Montserrat'; color: var(--primary); margin-bottom: 8px; font-size: 1.05em; }
-        .details-box .meta { font-size: 0.85em; color: #64748b; font-weight: 700; }
-
-        .status-badge {
-            margin-left: auto;
-            align-self: center;
-            padding: 6px 18px;
-            border-radius: 50px;
-            font-size: 0.75em;
-            font-weight: 800;
-            text-transform: uppercase;
-            margin-right: 20px;
-            background: #f1f5f9;
-            color: #64748b;
-            border: 1px solid #e2e8f0;
-            white-space: nowrap;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            background: white;
-            border-radius: 12px;
-            border: 2px dashed #ddd;
-        }
-
-        @media (max-width: 768px) {
-            .result-card { flex-direction: column; }
-            .date-box { min-width: 100%; padding: 15px; flex-direction: row; gap: 10px; }
-            .nav-menu { display: none; }
-            .status-badge { margin: 0 0 20px 20px; align-self: flex-start; }
-        }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
+    <script src="district-colors.js"></script>
     <script src="navbar.js"></script>
 
-    <header class="header-bg">
-        <h1>Competition Results</h1>
-        <p>Official Archives and Meet Records of Telangana Athletics</p>
-    </header>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Results</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Official results</span><i></i><span>Every state meet</span></div>
+            <h1 class="evb-h">Results</h1>
+            <div class="evb-st">
+                <div><b id="sOn">–</b><span>Results online</span></div>
+                <div><b id="sSea">–</b><span>Seasons</span></div>
+                <div><b id="sAll">–</b><span>Meets listed</span></div>
+            </div>
+        </div>
+    </section>
 
-    <div class="filter-section">
-        <span class="filter-label">SELECT YEAR:</span>
-        <select class="year-select" id="yearFilter" onchange="window.loadDynamicContent()">
-            </select>
+    <div class="lvn" id="live" hidden>
+        <span class="lvn-t"><i></i>Live now</span><b id="liveT"></b><span class="lvn-m" id="liveM"></span>
+        <a class="lvn-a" id="liveA" href="#" target="_blank" rel="noopener">Open live page &rarr;</a>
     </div>
 
-    <div class="container" id="resultsContainer">
+    <section class="lt" id="latest" hidden>
+        <div class="lt-in">
+            <div><div class="lt-l">Latest published results</div><h2 class="lt-t" id="ltT"></h2>
+            <div class="lt-v" id="ltV"></div></div>
+            <a class="lt-b" id="ltA" href="#" target="_blank" rel="noopener"><span class="lt-ic"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg></span><span><b>Download results</b><span class="mono" id="ltK">PDF</span></span></a>
         </div>
+    </section>
 
-    <script type="module">
-        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        // Global cache to prevent constant refetching
-        window.allMeets = [];
-        window.isCloudFetched = false;
-
-        // MASTER DATA: Fallback database
-        const initialData = window.TAA_CALENDAR.map(m => ({ categoryYear: m.categoryYear, title: m.title, venue: m.venue, date: m.date, isLive: !!m.resultsPdf, live_results_url: m.resultsPdf || '', status: m.status }));
-
-        window.populateYears = function() {
-            const selector = document.getElementById('yearFilter');
-            const startYear = 2000;
-            const endYear = 2100;
-            let options = "";
-
-            for (let yr = startYear; yr <= endYear; yr++) {
-                // Default select 2026
-                const selected = (yr === 2026) ? "selected" : "";
-                options += `<option value="${yr}" ${selected}>${yr}</option>`;
-            }
-            
-            selector.innerHTML = options;
-        }
-
-        window.loadDynamicContent = async function() {
-            const container = document.getElementById('resultsContainer');
-            
-            // 1. Fetch from Firebase on first load
-            if (!window.isCloudFetched) {
-                window.allMeets = [...initialData]; // Load local first
-                try {
-                    if (window.db) {
-                        const snap = await getDocs(collection(window.db, "competitions"));
-                        snap.forEach(doc => {
-                            const cloudData = doc.data();
-                            // If the cloud DB has this event, overwrite the local version
-                            // This allows the Admin to flip 'isLive' to true in the cloud and wake up the card
-                            const index = window.allMeets.findIndex(m => m.title === cloudData.title);
-                            if (index > -1) {
-                                window.allMeets[index] = { ...window.allMeets[index], ...cloudData };
-                            } else {
-                                window.allMeets.push(cloudData);
-                            }
-                        });
-                    }
-                } catch(e) {
-                    console.warn("Cloud sync pending. Using local master list.");
-                }
-                window.isCloudFetched = true;
-            }
-
-            const selectedYear = document.getElementById('yearFilter').value;
-
-            // Filtering by categoryYear ensures Jan/Feb 2027 events show up when 2026 is picked
-            const filtered = window.allMeets.filter(item => item.categoryYear === selectedYear);
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <h3 style="font-family:Montserrat; color:#64748b;">No results scheduled for ${selectedYear}</h3>
-                        <p style="color:#94a3b8; font-size:0.9em; margin-top:5px;">Archives for this calendar cycle are not yet available.</p>
-                    </div>`;
-                return;
-            }
-
-            container.innerHTML = window.TAA_CAL.tidy(filtered).map(meet => {
-                // The crucial linking logic: if isLive is true, it becomes clickable
-                const isLive = meet.isLive === true;
-                // Only a real http(s) address saved for the meet becomes a link; never a made-up page.
-                const resultsUrl = /^(https?:\/\/|results\/[\w\-\/]+\.pdf$)/i.test(meet.live_results_url || '') ? meet.live_results_url : '';
-                
-                // Safety check for date formatting
-                const dateParts = meet.date ? meet.date.split(' ') : ["TBA", ""];
-                const displayMonth = dateParts[0];
-                const displayYear = dateParts[1] || "";
-
-                return `
-                    <${resultsUrl ? 'a href="' + resultsUrl.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer"' : 'div'} class="result-card ${isLive ? 'is-live' : 'is-dormant'}">
-                        <div class="date-box" style="${isLive ? 'background:var(--primary); color:white;' : ''}">
-                            <span class="month">${displayMonth}</span>
-                            <span class="year">${displayYear}</span>
-                        </div>
-                        <div class="details-box">
-                            <h3>${meet.title}</h3>
-                            <div class="meta">
-                                <span>📍 ${meet.venue}</span>
-                                <span style="margin-left:10px;">${isLive ? '✅ Results Published' : (meet.status === 'Completed' ? '📄 Results sheet awaited' : '⏳ Pending Meet Completion')}</span>
-                            </div>
-                        </div>
-                        <div class="status-badge" style="${isLive ? 'background:#dcfce7; color:#166534; border-color:#bbf7d0;' : ''}">
-                            ${resultsUrl ? 'View Results ➞' : (isLive ? 'Results Published' : (meet.status === 'Completed' ? 'Awaited' : 'Available Soon'))}
-                        </div>
-                    </${resultsUrl ? 'a' : 'div'}>
-                `;
-            }).join('');
-        }
-
-        window.onload = () => {
-            window.populateYears();
-            window.loadDynamicContent();
-        };
-    </script>
+    <section class="rsx">
+        <div class="rsx-in">
+            <div class="rbar"><div class="ryr" id="ryr" role="radiogroup" aria-label="Season"></div></div>
+            <div class="rgrid">
+                <div class="rl" id="rl" aria-live="polite"></div>
+                <aside class="rside">
+                    <div class="rc" id="rc"></div>
+                    <div class="rnote"><div class="rc-l">Where are the rest?</div><p>Results of a meet appear here as soon as they are published. Meets marked <b>Awaiting upload</b> have been held and their results are on the way.</p></div>
+                </aside>
+            </div>
+        </div>
+    </section>
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        // The cloud part is optional: if it cannot load, the built-in calendar still shows.
+        let collection, getDocs;
+        try { ({ collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+
+        const esc = window.taaEsc, CAL = window.TAA_CAL, MON = CAL.MONTHS, p2 = n => String(n).padStart(2, '0');
+        const plain = t => String(t || '').replace(/^\d+\.\s*/, '');
+        const name = m => plain(m.fullTitle || m.title).replace(/\s*\(.*$/, '');
+
+        // Built-in calendar first; the admin panel can change a meet or add one (matched by its stored title).
+        let meets = window.TAA_CALENDAR.map(m => Object.assign({}, m, { _url: m.resultsPdf || '' }));
+        try {
+            if (window.db && getDocs) {
+                const snap = await getDocs(collection(window.db, 'competitions'));
+                snap.forEach(d => {
+                    const c = d.data(), i = meets.findIndex(m => m.title === c.title);
+                    const url = c.live_results_url || c.resultsPdf || '';
+                    if (i > -1) meets[i] = Object.assign({}, meets[i], c, { _url: url || meets[i]._url });
+                    else if (c.title && (c.startDate || c.categoryYear)) {
+                        const y = c.categoryYear || String(new Date(c.startDate).getFullYear());
+                        meets.push(Object.assign({}, c, { categoryYear: String(y), date: c.date || c.startDate, fullDate: c.fullDate || c.startDate, _url: url }));
+                    }
+                });
+            }
+        } catch (e) { console.warn('Cloud sync pending. Using local master list.'); }
+
+        const okUrl = u => /^(https?:\/\/|results\/[\w\-\/]+\.pdf$)/i.test(u || '');
+        const isPdf = u => /\.pdf($|\?)/i.test(u || '');
+        const urlOf = m => okUrl(m._url) ? m._url : '';
+        const held = m => m.status === 'Completed' || (m.status !== 'Cancelled' && CAL.range(m).end < new Date());
+        const dot = m => '<i style="background:' + esc(window.TAA_DCOL.of(m.venue)) + '"></i>';
+        const season = y => y + '–' + String(+y + 1).slice(2);
+        function dparts(m) {
+            const r = CAL.range(m), a = r.start, b = r.end, same = a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+            const sm = a.getMonth() === b.getMonth();
+            return [same || !sm ? p2(a.getDate()) : p2(a.getDate()) + '–' + p2(b.getDate()), MON[a.getMonth()] + ' ' + a.getFullYear()];
+        }
+        const dshort = m => { const a = CAL.range(m).start; return a.getDate() + ' ' + MON[a.getMonth()].charAt(0) + MON[a.getMonth()].slice(1).toLowerCase(); };
+
+        const years = Array.from(new Set(meets.map(m => +m.categoryYear))).filter(Boolean).sort((a, b) => b - a);
+        let tab = String(years[0] || new Date().getFullYear());
+        const inYear = y => meets.filter(m => m.categoryYear === String(y)).sort((a, b) => CAL.range(b).start - CAL.range(a).start);
+
+        function row(m) {
+            const d = dparts(m), url = urlOf(m), h = held(m), cancelled = m.status === 'Cancelled';
+            const kind = url ? 'pub' : (h ? 'held' : 'soon');
+            let right;
+            if (url) right = '<span class="rs-b pdf"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M12 3v13M6 11l6 6 6-6M4 21h16"/></svg>' + (isPdf(url) ? 'PDF' : 'View') + '</span>';
+            else if (cancelled) right = '<span class="rs-b wait">Cancelled</span>';
+            else if (h) right = '<span class="rs-b wait">Awaiting upload</span>';
+            else right = '<span class="rs-b soon">On ' + esc(dshort(m)) + '</span>';
+            const inner = '<span class="rs-d"><b>' + d[0] + '</b><span class="mono">' + d[1] + '</span></span><span class="rs-m"><span class="rs-t">' + esc(name(m)) + '</span><span class="rs-v">' + dot(m) + esc(m.venue || '') + '</span></span><span class="rs-r">' + right + '</span>';
+            return url ? '<a class="rs ' + kind + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+                : '<div class="rs ' + kind + (cancelled ? ' off' : '') + '">' + inner + '</div>';
+        }
+        function render() {
+            const list = inYear(tab);
+            const box = document.getElementById('rl'); box.className = 'rl rsp'; void box.offsetWidth;
+            box.innerHTML = list.length ? list.map(row).join('') : '<div class="rs-empty">No meets listed for this season yet.</div>';
+            const hl = list.filter(m => held(m) && m.status !== 'Cancelled'), pub = hl.filter(m => urlOf(m)).length, pct = hl.length ? Math.round(pub * 100 / hl.length) : 0;
+            const rc = document.getElementById('rc'); rc.className = 'rc';
+            rc.innerHTML = '<div class="rc-l">Season ' + season(tab) + '</div><div class="rc-n">' + pub + '<small>/ ' + hl.length + '</small></div><div class="rc-s">meets held, results online</div><div class="rc-bar"><i style="width:' + pct + '%"></i></div><div class="rc-p">' + pct + '% published</div>';
+        }
+        function drawTabs() {
+            const h = document.getElementById('ryr');
+            h.innerHTML = years.map(y => '<label><input type="radio" name="ry" value="' + y + '"' + (String(y) === tab ? ' checked' : '') + '><span><b>' + season(y) + '</b><em>' + meets.filter(m => m.categoryYear === String(y)).length + '</em></span></label>').join('');
+            h.querySelectorAll('input').forEach(i => i.onchange = () => { tab = i.value; render(); });
+        }
+
+        // Banner numbers, the latest published meet and (only while a meet is on) the live strip
+        const withUrl = meets.filter(m => urlOf(m));
+        document.getElementById('sOn').textContent = withUrl.length;
+        document.getElementById('sSea').textContent = years.length;
+        document.getElementById('sAll').textContent = meets.length;
+        if (withUrl.length) {
+            const m = withUrl.slice().sort((a, b) => CAL.range(b).start - CAL.range(a).start)[0], u = urlOf(m), d = dparts(m);
+            document.getElementById('ltT').textContent = name(m);
+            document.getElementById('ltV').innerHTML = dot(m).replace('style="background:', 'style="background:') + esc(m.venue || '') + '<span>' + d[0] + ' ' + d[1] + '</span>';
+            document.getElementById('ltA').href = u;
+            document.getElementById('ltK').textContent = isPdf(u) ? 'PDF' : 'Online';
+            document.getElementById('latest').hidden = false;
+        }
+        const now = new Date(), on = meets.find(m => /^https?:\/\//i.test(m._url || '') && !isPdf(m._url) && CAL.range(m).start <= now && CAL.range(m).end >= now && m.status !== 'Cancelled');
+        if (on) {
+            const r = CAL.range(on), day = Math.floor((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(r.start.getFullYear(), r.start.getMonth(), r.start.getDate())) / 86400000) + 1, n = Math.round((r.end - r.start) / 86400000) + 1;
+            document.getElementById('liveT').textContent = name(on);
+            document.getElementById('liveM').textContent = 'Day ' + day + ' of ' + n;
+            document.getElementById('liveA').href = on._url;
+            document.getElementById('live').hidden = false;
+        }
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        drawTabs(); render();
+    </script>
 </body>
 </html>
