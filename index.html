@@ -14,9 +14,16 @@
     <meta property="og:description" content="Official website of the Telangana Athletics Association: competitions, results, rankings, circulars, athlete registration and district associations.">
     <title>Home - Telangana Athletics Association</title>
     <link rel="stylesheet" href="taa.css?v=1">
+    <link rel="stylesheet" href="home-map.css?v=1">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
     <style>
+        /* Hero with the district map beside the headline (wide screens); stacked on tablets and phones */
+        .hm-hero-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:center}
+        .hm-hero-grid .hm-h1{font-size:clamp(72px,12.5vw,176px);white-space:normal;margin:32px 0 40px;line-height:.88}
+        .hm-hero-grid .hm-h1 .w:nth-child(3){display:block}
+        .hm-hero-grid .hm-hero-foot{flex-direction:column;align-items:flex-start;gap:36px}
+        @media (max-width:1000px){.hm-hero-grid{grid-template-columns:1fr}.hm-map{max-width:560px;margin:0 auto;width:100%}.hm-hero-grid .hm-h1{font-size:clamp(64px,19vw,140px)}}
         .hm-alert{background:var(--tx-blue2);color:#fff}
         .hm-alert .hm-ticker-track a{color:#fff}
         .hm-alert .hm-ticker-track a::after{background:#fff}
@@ -45,6 +52,7 @@
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
     <script src="navbar.js"></script>
+    <script src="home-map.js" defer></script>
 
     <div class="hm-ticker hm-alert" id="newsTicker" style="display:none;" aria-label="Latest news">
         <div class="hm-label">LATEST NEWS</div>
@@ -52,7 +60,8 @@
     </div>
 
     <header class="hm-hero">
-        <div class="tx-wrap">
+        <div class="tx-wrap hm-hero-grid">
+          <div class="hm-hero-main">
             <div class="hm-kicker">State governing body &middot; Track and field &middot; Telangana</div>
             <h1 class="hm-h1" aria-label="Run the state."><span class="w" aria-hidden="true"><span>Run</span></span> <span class="w" aria-hidden="true"><span>the</span></span> <span class="w" aria-hidden="true"><span>state.</span></span></h1>
             <div class="hm-hero-foot">
@@ -71,6 +80,8 @@
                     <div class="hm-note" id="countNote" hidden></div>
                 </div>
             </div>
+          </div>
+          <div class="hm-map" id="hmMap" aria-label="Map of the 33 districts of Telangana"></div>
         </div>
     </header>
 

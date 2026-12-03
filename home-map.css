@@ -1,0 +1,24 @@
+/* Telangana district map for the Home hero. Drawn from the approved design; behaviour is in home-map.js. */
+.hm-map{position:relative;min-width:0}
+.hm-map .mapsvg{width:100%;height:auto;display:block;overflow:visible}
+.hm-map .dz{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.88);animation:dzpop .7s cubic-bezier(.2,.9,.3,1.2) forwards;cursor:pointer;outline:none}
+.hm-map .dz path{fill-opacity:.26;stroke:#0B2E6B;stroke-width:2.4;stroke-linejoin:round;transition:fill-opacity .18s,stroke .18s}
+.hm-map .dz:hover path,.hm-map .dz:focus-visible path,.hm-map .dz.sel path{fill-opacity:1;stroke:#fff;stroke-width:3}
+.hm-map .dz.on path{fill:#FF8C00!important;fill-opacity:1}
+.hm-map .lb{font:700 31px 'IBM Plex Sans',sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#0A1428;stroke-width:8px;stroke-linejoin:round;opacity:0;pointer-events:none;transition:opacity .15s}
+.hm-map .lb .sb{stroke-width:6px;font:600 19px 'IBM Plex Mono',monospace;letter-spacing:.06em;fill:#FFD9A0}
+.hm-map .lb.show{opacity:1}
+.hm-map .pin{fill:#0A1428;stroke:#fff;stroke-width:3;pointer-events:none}
+.hm-map .pulse{fill:#FF8C00;opacity:.55;transform-box:fill-box;transform-origin:center;animation:dzring 2.2s ease-out infinite 1.6s;pointer-events:none}
+@keyframes dzpop{to{opacity:1;transform:none}}
+@keyframes dzring{from{transform:scale(1);opacity:.6}to{transform:scale(3.4);opacity:0}}
+.hm-map .f-adilabad path{fill:#4FC3B5}.hm-map .f-karimnagar path{fill:#E6C14A}.hm-map .f-khammam path{fill:#E08A6B}
+.hm-map .f-mahabubnagar path{fill:#9F8CF0}.hm-map .f-medak path{fill:#6FA8F5}.hm-map .f-nalgonda path{fill:#7FCB6E}
+.hm-map .f-nizamabad path{fill:#EF8FBE}.hm-map .f-rangareddy path{fill:#4CCBE6}.hm-map .f-warangal path{fill:#C98BE0}.hm-map .f-hyderabad path{fill:#F2F2F2}
+.hm-map-note{margin:14px 0 0;font:500 12px/1.5 var(--tx-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72);min-height:18px}
+.hm-chips{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}
+.hm-chips .h{width:100%;font:500 12px/1 var(--tx-mono);letter-spacing:.14em;color:var(--tx-soft)}
+.hm-chips button{font:500 14px/1 var(--tx-sans,inherit);padding:10px 12px;min-height:44px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.hm-chips button[aria-pressed=true]{background:#FF8C00;border-color:#FF8C00;color:#0A1428;font-weight:600}
+@media (hover:none),(max-width:760px){.hm-chips{display:flex}}
+@media (prefers-reduced-motion:reduce){.hm-map .dz{animation:none;opacity:1;transform:none}.hm-map .pulse{animation:none}}
