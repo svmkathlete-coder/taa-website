@@ -421,3 +421,6 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
 }
 @media (prefers-reduced-motion:reduce){.hm-jn::before,.hm-jn .n,.hm-jn .m,.hm-jn .a{transition:none}}
 @media (max-width:1000px){.hm-ways .tx-wrap,.hm-dist .tx-wrap{grid-template-columns:minmax(0,1fr)}}
+
+/* The header sticks to the top of the window, so its holder must not be the thing it sticks inside. */
+#navbar-container{display:contents}

@@ -18,7 +18,7 @@ window.TAA_LINKS = window.TAA_LINKS || { whatsapp: 'https://whatsapp.com/channel
     // Stylesheet goes in straight away so the page never flashes unstyled.
     if (!document.querySelector('link[data-taa-css]')) {
         const l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = 'taa.css?v=6'; l.setAttribute('data-taa-css', '');
+        l.rel = 'stylesheet'; l.href = 'taa.css?v=7'; l.setAttribute('data-taa-css', '');
         document.head.appendChild(l);
     }
 

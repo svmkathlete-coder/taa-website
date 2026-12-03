@@ -6,246 +6,240 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Telangana Athletics Association competition calendar: upcoming and past state championships and meets.">
+    <meta name="description" content="Telangana Athletics Association events: upcoming and past state championships, camps and national meets, with venues, dates and circulars.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Competition Calendar - Telangana Athletics Association">
-    <meta property="og:description" content="Telangana Athletics Association competition calendar: upcoming and past state championships and meets.">
-    <title>Competition Calendar - Telangana Athletics Association</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="Events - Telangana Athletics Association">
+    <meta property="og:description" content="Telangana Athletics Association events: upcoming and past state championships, camps and national meets.">
+    <title>Events - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=7">
+    <link rel="stylesheet" href="events.css?v=4">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        :root {
-            --primary: #0056b3;
-            --secondary: #35CAFE;
-            --accent: #FF8C00;
-            --white: #ffffff;
-            --dark-blue: #001a35;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body { 
-            font-family: 'Open Sans', sans-serif; 
-            background: linear-gradient(rgba(244, 247, 246, 0.96), rgba(244, 247, 246, 0.96)),
-                        #f4f7f6;
-            color: #333; 
-            line-height: 1.6; 
-        }
-
-        /* --- Navigation --- */
-        .navbar { background: var(--white); box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 9999; padding: 5px 0; }
-        .nav-container { max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
-        .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-        .nav-logo img { width: 55px; height: 55px; }
-        .logo-text { display: flex; flex-direction: column; }
-        .main-title { color: var(--primary); font-weight: 800; font-size: 1.1em; line-height: 1; font-family: 'Montserrat'; }
-        .sub-title { color: #64748b; font-weight: 600; font-size: 0.75em; letter-spacing: 1px; }
-        .nav-menu { display: flex; list-style: none; gap: 15px; align-items: center; margin: 0; padding: 0; }
-        .nav-menu li { position: relative; }
-        .nav-menu a { text-decoration: none; color: #1a1a1a; font-weight: 700; font-size: 0.82em; transition: 0.3s; padding: 15px 5px; font-family: 'Montserrat'; text-transform: uppercase; }
-        .nav-menu a:hover, .nav-menu a.active { color: var(--accent); }
-        .dropdown-content { display: none; position: absolute; background-color: var(--white); min-width: 220px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); top: 100%; left: 0; border-top: 3px solid var(--accent); }
-        .dropdown:hover .dropdown-content { display: block; }
-        .dropdown-content a { color: #333; padding: 12px 16px; display: block; text-transform: none; font-size: 0.85em; border-bottom: 1px solid #f1f1f1; }
-        .ors-btn { background: var(--primary) !important; color: white !important; padding: 10px 22px !important; border-radius: 50px; margin-left: 10px; }
-
-        /* --- Hero Banner --- */
-        .hero { background: linear-gradient(135deg, #0056b3 0%, var(--dark-blue) 100%); color: white; padding: 60px 20px; text-align: center; }
-        .hero h1 { font-family: 'Montserrat'; font-size: 2.2em; text-transform: uppercase; margin-bottom: 5px; }
-        .hero p { opacity: 0.9; font-weight: 600; font-size: 0.9em; letter-spacing: 1px; }
-
-        /* --- Filter Section --- */
-        .filter-section { max-width: 1100px; margin: 20px auto 0; padding: 0 20px; display: flex; align-items: center; gap: 15px; }
-        .filter-label { font-family: 'Montserrat'; font-weight: 800; color: var(--primary); font-size: 0.9em; }
-        .year-select { padding: 8px 25px; border-radius: 6px; border: 1px solid #ddd; font-family: 'Montserrat'; font-weight: 800; color: var(--primary); cursor: pointer; background: white; outline: none; }
-
-        /* --- Event Cards --- */
-        .container { max-width: 1000px; margin: 30px auto; padding: 0 20px; }
-        .event-card { background: white; border-radius: 12px; display: flex; margin-bottom: 20px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; }
-        .event-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-
-        .event-date { background: var(--accent); color: white; padding: 25px; min-width: 150px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-family: 'Montserrat'; text-align: center; }
-        .event-date .month { font-size: 1.2em; font-weight: 800; text-transform: uppercase; }
-        .event-date .year { font-size: 1.1em; opacity: 0.9; }
-
-        .event-details { padding: 25px; flex-grow: 1; display: flex; justify-content: space-between; align-items: center; }
-        .event-details h3 { font-family: 'Montserrat'; color: var(--primary); margin-bottom: 12px; font-size: 1.05em; line-height: 1.4; }
-        
-        .event-info { display: flex; flex-wrap: wrap; gap: 20px; font-size: 0.85em; color: #64748b; font-weight: 600; }
-        .info-item { display: flex; align-items: center; gap: 6px; }
-
-        .venue-link { text-decoration: none; color: inherit; transition: 0.2s; }
-        .venue-link:hover { color: var(--primary); text-decoration: underline; }
-
-        .btn-inquiry {
-            background: #f1f5f9; border: 1px solid #cbd5e1; color: var(--primary);
-            padding: 8px 15px; border-radius: 6px; font-family: 'Montserrat'; font-weight: 700;
-            font-size: 0.75em; cursor: pointer; transition: 0.2s;
-        }
-        .btn-inquiry:hover { background: var(--primary); color: white; border-color: var(--primary); }
-
-        .empty-state { text-align: center; padding: 60px 20px; background: white; border-radius: 12px; border: 2px dashed #ddd; }
-
-        @media (max-width: 768px) {
-            .event-card { flex-direction: column; }
-            .event-date { padding: 15px; min-width: 100%; flex-direction: row; gap: 10px; }
-            .event-details { flex-direction: column; align-items: flex-start; gap: 15px; }
-            .nav-menu { display: none; }
-        }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
+    <script src="district-colors.js"></script>
     <script src="navbar.js"></script>
 
-    <header class="hero">
-        <h1>COMPETITION CALENDAR 2026-27</h1>
-        <p>Official Tentative Schedule of Telangana Athletics Association</p>
-    </header>
+    <main class="evpage" id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Events</span></div>
+            <div class="lvf" id="lvf" role="radiogroup" aria-label="Level">
+                <span class="lvf-l">Level</span><i class="lvf-i"></i>
+                <label><input type="radio" name="lv" value="all" checked><span>All <em id="cAll">0</em></span></label>
+                <label><input type="radio" name="lv" value="state"><span>State <em id="cState">0</em></span></label>
+                <label><input type="radio" name="lv" value="national"><span>National <em id="cNat">0</em></span></label>
+                <label><input type="radio" name="lv" value="camp"><span>Camps <em id="cCamp">0</em></span></label>
+            </div>
+            <h1 class="evb-h">Events</h1>
+            <div class="evb-st">
+                <div><b id="sSeason">–</b><span id="sSeasonL">Meets this season</span></div>
+                <div><b id="sUp">–</b><span>Coming up</span></div>
+                <div><b id="sHost">–</b><span>Host districts</span></div>
+                <div><b id="sArc">–</b><span>In the archive</span></div>
+                <div class="evb-btns"><button type="button" class="tx-btn line" id="icsAll">Download .ics</button></div>
+            </div>
+        </div>
+    </section>
 
-    <div class="filter-section">
-        <span class="filter-label">SELECT YEAR:</span>
-        <select class="year-select" id="yearFilter" onchange="loadDynamicContent()">
-        </select>
-    </div>
+    <section class="evx" id="evx">
+        <div class="evx-in">
+            <div class="evbar"><div class="yrs" id="yrs" role="radiogroup" aria-label="Season"></div></div>
+            <div class="evgrid">
+                <div class="evl" id="evl" aria-live="polite"></div>
+                <aside class="evm" aria-label="Where the meets are">
+                    <div class="evm-in"><div class="evm-c">Hover a meet, its district lights up</div><div id="evMap"></div></div>
+                </aside>
+            </div>
+        </div>
+    </section>
 
-    <div class="container" id="eventsContainer">
-    </div>
-
-    <script type="module">
-        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        // --- 1. YOUR ORIGINAL MASTER DATA (STRICTLY PRESERVED) ---
-        const masterData = window.TAA_CALENDAR.map(m => ({ categoryYear: m.categoryYear, title: m.fullTitle || m.title, venue: m.venue, date: m.date, fullDate: m.fullDate, status: m.status }));
-
-        // --- 2. POPULATE YEARS (STRICTLY 2000 - 2100) ---
-        window.populateYears = function() {
-            const selector = document.getElementById('yearFilter');
-            let options = "";
-            for (let yr = 2000; yr <= 2100; yr++) {
-                const selected = (yr === 2026) ? "selected" : "";
-                options += `<option value="${yr}" ${selected}>${yr}</option>`;
-            }
-            selector.innerHTML = options;
-        }
-
-        // --- 3. DYNAMIC CONTENT LOADING (MERGED WITH CLOUD) ---
-        window.loadDynamicContent = async function() {
-            const container = document.getElementById('eventsContainer');
-            const selectedYear = document.getElementById('yearFilter').value;
-            
-            // Filter from your hardcoded 17 items
-            let filtered = masterData.filter(item => item.categoryYear === selectedYear);
-
-            // Fetch Additional Updates from Admin Cloud
-            try {
-                if (window.db) {
-                    const querySnapshot = await getDocs(collection(window.db, "competitions"));
-                    const added = [];
-                    querySnapshot.forEach((doc) => {
-                        const cloudMeet = doc.data();
-                        if (cloudMeet.startDate) {
-                            // A meet added from the admin panel.
-                            const cloudYear = new Date(cloudMeet.startDate).getFullYear().toString();
-                            if (cloudYear === selectedYear) {
-                                added.push({
-                                    title: cloudMeet.title,
-                                    venue: cloudMeet.venue,
-                                    date: cloudMeet.date || cloudMeet.startDate,
-                                    fullDate: cloudMeet.fullDate || cloudMeet.startDate,
-                                    status: cloudMeet.status,
-                                    sortKey: cloudMeet.startDate,
-                                    isCloud: true
-                                });
-                            }
-                        } else if (cloudMeet.title && cloudMeet.categoryYear === selectedYear) {
-                            // An update to one of the built-in meets (venue, dates, status), matched by its number.
-                            const num = (String(cloudMeet.title).match(/^(\d+)\./) || [])[1];
-                            const base = num && filtered.find(f => !f.isCloud && f.title.startsWith(num + '.'));
-                            if (base) {
-                                if (cloudMeet.venue) base.venue = cloudMeet.venue;
-                                if (cloudMeet.date) base.date = cloudMeet.date;
-                                if (cloudMeet.fullDate) base.fullDate = cloudMeet.fullDate;
-                                if (cloudMeet.status) base.status = cloudMeet.status;
-                            }
-                        }
-                    });
-                    added.sort((a, b) => String(a.sortKey).localeCompare(String(b.sortKey)));
-                    filtered = filtered.concat(added);
-                }
-            } catch (e) { console.warn("Cloud connection offline."); }
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="empty-state">
-                        <h3 style="font-family:Montserrat; color:#64748b;">No events scheduled for ${selectedYear}</h3>
-                        <p style="color:#94a3b8; font-size:0.9em; margin-top:5px;">Check back later for updates on the ${selectedYear} season.</p>
-                    </div>`;
-                return;
-            }
-
-            filtered = window.TAA_CAL.tidy(filtered);
-            container.innerHTML = filtered.map(meet => {
-                const mapSearchUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(meet.venue + " Telangana")}`;
-                const flagged = ['Cancelled', 'Postponed', 'Completed'].includes(meet.status);
-                const flagColor = { Cancelled: '#dc2626', Postponed: '#d97706', Completed: '#64748b' }[meet.status];
-                const badge = flagged
-                    ? `<span style="background:${flagColor}; color:white; padding:2px 8px; border-radius:4px; font-size:0.7em; margin-left:10px; text-transform:uppercase;">${meet.status}</span>`
-                    : "";
-                const dim = (meet.status === 'Cancelled') ? ' style="opacity:0.6;"' : '';
-                const inquiry = (meet.status === 'Cancelled' || meet.status === 'Completed') ? '' : `<button class="btn-inquiry" onclick="sendInquiry('${meet.title}')">Inquiry ✉️</button>`;
-                
-                return `
-                <div class="event-card"${dim}>
-                    <div class="event-date">
-                        <span class="month">${meet.date.split(' ')[0]}</span>
-                        <span class="year">${meet.date.split(' ')[1] || selectedYear}</span>
-                    </div>
-                    <div class="event-details">
-                        <div class="event-text">
-                            <h3>${meet.title} ${badge}</h3>
-                            <div class="event-info">
-                                <div class="info-item">
-                                    <a href="${mapSearchUrl}" target="_blank" class="venue-link">📍 ${meet.venue}</a>
-                                </div>
-                                <div class="info-item">🗓️ ${meet.fullDate}</div>
-                            </div>
-                        </div>
-                        ${inquiry}
-                    </div>
-                </div>
-                `;
-            }).join('');
-        }
-
-        // --- 4. EMAILJS INQUIRY LOGIC ---
-        window.sendInquiry = async function(eventTitle) {
-            const userEmail = prompt("Enter your email to inquire about: " + eventTitle);
-            if (!userEmail) return;
-
-            try {
-                if (window.emailjs) {
-                    await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
-                        subject: `Event Inquiry: ${eventTitle}`,
-                        name: "Portal User",
-                        message: `A user (${userEmail}) is requesting details for: ${eventTitle}`
-                    });
-                    alert("Inquiry sent! TAA team will contact you shortly.");
-                }
-            } catch (err) { alert("Error sending inquiry."); }
-        }
-
-        window.onload = () => {
-            populateYears();
-            loadDynamicContent();
-        };
-    </script>
+    <section class="evh">
+        <div class="evh-in">
+            <div><h2>Host a championship<br>in your district</h2><p>District associations can bid to host state meets. Send your ground details and preferred dates to the TAA office.</p></div>
+            <a class="tx-btn" href="contact.html">Talk to TAA</a>
+        </div>
+    </section>
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        // The cloud part is optional: if it cannot load, the built-in calendar still shows.
+        let collection, getDocs;
+        try { ({ collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+
+        const esc = window.taaEsc, CAL = window.TAA_CAL;
+        const MON = CAL.MONTHS, p2 = n => String(n).padStart(2, '0');
+        const plain = t => String(t || '').replace(/^\d+\.\s*/, '');
+        const name = m => plain(m.fullTitle || m.title);
+
+        // ---- Data: built-in calendar, with admin changes and additions from Firestore on top ----
+        let meets = window.TAA_CALENDAR.map(m => Object.assign({}, m));
+        async function loadCloud() {
+            try {
+                if (!window.db || !getDocs) return;
+                const snap = await getDocs(collection(window.db, 'competitions'));
+                snap.forEach(d => {
+                    const c = d.data();
+                    if (c.startDate) {
+                        const y = new Date(c.startDate).getFullYear();
+                        if (!isFinite(y)) return;
+                        meets.push({ categoryYear: String(y), title: c.title, venue: c.venue, date: c.date || c.startDate, fullDate: c.fullDate || c.startDate, status: c.status, startDate: c.startDate, resultsPdf: c.resultsPdf });
+                    } else if (c.title && c.categoryYear) {
+                        const num = (String(c.title).match(/^(\d+)\./) || [])[1];
+                        const base = num && meets.find(f => !f.startDate && f.categoryYear === String(c.categoryYear) && f.title.startsWith(num + '.'));
+                        if (base) ['venue', 'date', 'fullDate', 'status'].forEach(k => { if (c[k]) base[k] = c[k]; });
+                    }
+                });
+            } catch (e) { console.warn('Cloud connection offline.'); }
+        }
+
+        // ---- Helpers ----
+        function level(m) {
+            const t = name(m);
+            if (/camp/i.test(t)) return 'camp';
+            if (/indian athletics series|south zone/i.test(t)) return 'national';
+            return 'state';
+        }
+        const LV = { state: 'State', national: 'National', camp: 'Camp' };
+        function isHeld(m) { return m.status === 'Completed' || (m.status !== 'Cancelled' && CAL.range(m).end < new Date()); }
+        function dateParts(m) {
+            const r = CAL.range(m), a = r.start, b = r.end;
+            const same = a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
+            return [same ? p2(a.getDate()) : p2(a.getDate()) + '–' + p2(b.getDate()), (same || a.getMonth() === b.getMonth() ? MON[b.getMonth()] : MON[a.getMonth()] + '–' + MON[b.getMonth()]) + ' ' + b.getFullYear()];
+        }
+        function inDays(m) {
+            let s = CAL.range(m).start, n = new Date();
+            s = new Date(s.getFullYear(), s.getMonth(), s.getDate()); n = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+            const d = Math.round((s - n) / 86400000);
+            return d < 0 ? 'On now' : d === 0 ? 'Today' : 'In ' + d + ' day' + (d === 1 ? '' : 's');
+        }
+        const dot = m => '<i style="background:' + esc(window.TAA_DCOL.of(m.venue)) + '"></i>';
+        const seasonLabel = y => y + '–' + String(+y + 1).slice(2);
+        const pdfOk = m => /^results\/[\w\-\/]+\.pdf$/i.test(m.resultsPdf || '');
+
+        // ---- Calendar files (.ics), built in the browser from the same list shown here ----
+        function icsText(list) {
+            const d8 = d => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate());
+            const cl = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+            const n = new Date(), stamp = n.getUTCFullYear() + p2(n.getUTCMonth() + 1) + p2(n.getUTCDate()) + 'T' + p2(n.getUTCHours()) + p2(n.getUTCMinutes()) + p2(n.getUTCSeconds()) + 'Z';
+            const out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Telangana Athletics Association//Calendar//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:TAA competition calendar'];
+            list.forEach(m => {
+                const r = CAL.range(m), end = new Date(r.end.getFullYear(), r.end.getMonth(), r.end.getDate() + 1);
+                const uid = d8(r.start) + '-' + name(m).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '@telanganaathletics.in';
+                out.push('BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d8(r.start), 'DTEND;VALUE=DATE:' + d8(end),
+                    'SUMMARY:' + cl(name(m)), 'LOCATION:' + cl(m.venue || ''), 'DESCRIPTION:' + cl('Dates can change. Check the latest circular at telanganaathletics.in'), 'END:VEVENT');
+            });
+            out.push('END:VCALENDAR');
+            return out.join('\r\n') + '\r\n';
+        }
+        function saveIcs(list, file) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([icsText(list)], { type: 'text/calendar;charset=utf-8' })); a.download = file;
+            document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+
+        // ---- Map ----
+        let groups = [], byName = {}, root = null;
+        function districtsOf(venue) {
+            const v = String(venue || '').toLowerCase(), out = [];
+            Object.keys(byName).forEach(n => { if (v.indexOf(n) >= 0) out.push(byName[n]); });
+            const add = n => { if (byName[n] != null && out.indexOf(byName[n]) < 0) out.push(byName[n]); };
+            if (/komurambheem|komaram/.test(v)) add('komaram bheem asifabad');
+            if (/badradri|bhadradri/.test(v)) add('bhadradri kothagudem');
+            if (/secunderabad/.test(v)) add('hyderabad');
+            return out;
+        }
+        function light(idx, on) { idx.forEach(i => { const l = root.querySelector('#l' + i); if (l) l.classList.toggle('show', on); groups[i].classList.toggle('sel', on); }); }
+        async function loadMap() {
+            try {
+                const r = await fetch('home-map.html?v=1'); if (!r.ok) throw 0;
+                document.getElementById('evMap').innerHTML = await r.text();
+                root = document.querySelector('#evMap svg');
+                groups = [].slice.call(root.querySelectorAll('.dz'));
+                groups.forEach((g, i) => { byName[g.dataset.n.toLowerCase()] = i; g.setAttribute('role', 'img'); g.setAttribute('aria-label', g.dataset.n); });
+            } catch (e) { document.querySelector('.evm').style.display = 'none'; }
+        }
+
+        // ---- Page ----
+        let lvl = 'all', tab = 'up', years = [], upcoming = [];
+        const lvlOf = m => level(m);
+        function row(m, kind, first) {
+            const d = dateParts(m), lv = level(m), held = isHeld(m), flag = m.status === 'Cancelled' || m.status === 'Postponed';
+            const cls = 'ev lv-' + lv + (flag && m.status === 'Cancelled' ? ' off' : '') + (kind === 'up' ? ' up' : kind);
+            const href = held ? (pdfOk(m) ? m.resultsPdf : 'results.html') : 'circulars.html';
+            const acts = held
+                ? '<a class="ev-act" href="' + (pdfOk(m) ? esc(m.resultsPdf) + '" target="_blank" rel="noopener' : 'results.html') + '">Results</a><a class="ev-act" href="photo-gallery.html">Photos</a>'
+                : '<a class="ev-act" href="circulars.html">Circular</a><a class="ev-act" href="login.html">Enter</a><button type="button" class="ev-act" data-ics="' + m._i + '">+ Calendar</button>';
+            const side = held ? (kind === 'dn' ? '<span class="ev-in" style="color:rgba(255,255,255,.55)">Held</span>' : '') : (flag ? '' : '<span class="ev-in">' + inDays(m) + '</span>');
+            return '<div class="' + cls + '" data-i="' + m._i + '" data-lv="' + lv + '"><a class="ev-l" href="' + href + '" aria-label="' + esc(name(m)) + '"></a>' +
+                '<span class="ev-d"><b>' + d[0] + '</b><span class="mono">' + d[1] + '</span></span>' +
+                '<span class="ev-m"><span class="ev-tg"><em class="lv-' + lv + '">' + LV[lv] + '</em>' + (flag ? '<em class="st-flag">' + esc(m.status) + '</em>' : '') + (first ? '<span class="cal-nx"><i></i>Next meet</span>' : '') + '</span>' +
+                '<span class="ev-t">' + esc(name(m)) + '</span><span class="ev-v">' + dot(m) + esc(m.venue || '') + '</span><span class="ev-acts">' + acts + '</span></span>' +
+                '<span class="ev-r">' + side + '</span><span class="ev-ar" aria-hidden="true">&rarr;</span></div>';
+        }
+        function inLevel(m) { return lvl === 'all' || level(m) === lvl; }
+        function render() {
+            const box = document.getElementById('evl'); let list, kind;
+            if (tab === 'up') { list = upcoming.filter(inLevel); kind = 'up'; }
+            else {
+                list = meets.filter(m => m.categoryYear === tab && inLevel(m)).sort((a, b) => CAL.range(a).start - CAL.range(b).start).reverse();
+                kind = (+tab === years[0] ? 'dn' : 'arc');
+            }
+            box.className = 'evl evp'; void box.offsetWidth;
+            box.innerHTML = list.length ? list.map((m, i) => row(m, m.status === 'Completed' || isHeld(m) ? (tab === 'up' ? 'dn' : kind) : 'up', tab === 'up' && i === 0 && lvl === 'all')).join('') : '<div class="ev-empty">' + (tab === 'up' ? 'No upcoming meets in this group right now.' : 'No meets in this group.') + '</div>';
+            box.querySelectorAll('[data-ics]').forEach(b => b.onclick = e => { e.preventDefault(); const m = meets[+b.dataset.ics]; saveIcs([m], 'taa-' + CAL.sortKey(m) + '.ics'); });
+            if (root) {
+                const nx = upcoming[0];
+                groups.forEach(g => g.classList.remove('on'));
+                const pin = root.querySelector('#mapPin'), pul = root.querySelector('#mapPulse'), hit = nx ? districtsOf(nx.venue) : [];
+                hit.forEach(i => groups[i].classList.add('on'));
+                if (hit.length && pin) { const b = groups[hit[0]].getBBox(); [pin, pul].forEach(c => { c.setAttribute('cx', b.x + b.width / 2); c.setAttribute('cy', b.y + b.height / 2); }); }
+                else if (pin) [pin, pul].forEach(c => { c.setAttribute('cx', -99); c.setAttribute('cy', -99); });
+                box.querySelectorAll('.ev').forEach(r => {
+                    const m = meets[+r.dataset.i], idx = districtsOf(m.venue);
+                    const on = () => { light(idx, true); r.classList.add('hot'); }, off = () => { light(idx, false); r.classList.remove('hot'); };
+                    r.addEventListener('mouseenter', on); r.addEventListener('mouseleave', off);
+                    r.addEventListener('focusin', on); r.addEventListener('focusout', off);
+                });
+            }
+        }
+        function drawTabs() {
+            const holder = document.getElementById('yrs');
+            const items = [['up', 'Upcoming', upcoming.filter(inLevel).length]].concat(years.map(y => [String(y), seasonLabel(y), meets.filter(m => m.categoryYear === String(y) && inLevel(m)).length]));
+            holder.innerHTML = items.map(t => '<label><input type="radio" name="yr" value="' + t[0] + '"' + (t[0] === tab ? ' checked' : '') + '><span><b>' + t[1] + '</b><em>' + t[2] + '</em></span></label>').join('');
+            holder.querySelectorAll('input').forEach(i => i.onchange = () => { tab = i.value; render(); });
+        }
+        function stats() {
+            const now = new Date(), cur = String(years[0] || now.getFullYear());
+            const season = meets.filter(m => m.categoryYear === cur && m.status !== 'Cancelled');
+            const hosts = {}; season.forEach(m => districtsOf(m.venue).forEach(i => hosts[i] = 1));
+            document.getElementById('sSeason').textContent = season.length;
+            document.getElementById('sSeasonL').textContent = 'Meets in ' + seasonLabel(cur);
+            document.getElementById('sUp').textContent = upcoming.length;
+            document.getElementById('sHost').textContent = root ? Object.keys(hosts).length : '–';
+            document.getElementById('sArc').textContent = meets.filter(m => isHeld(m)).length;
+            const c = { all: meets.length, state: 0, national: 0, camp: 0 }; meets.forEach(m => c[level(m)]++);
+            document.getElementById('cAll').textContent = c.all; document.getElementById('cState').textContent = c.state;
+            document.getElementById('cNat').textContent = c.national; document.getElementById('cCamp').textContent = c.camp;
+            document.getElementById('icsAll').onclick = () => saveIcs(season, 'taa-calendar-' + seasonLabel(cur) + '.ics');
+        }
+        async function start() {
+            const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+            await Promise.all([loadCloud(), loadMap()]);
+            meets.forEach((m, i) => m._i = i);
+            years = Array.from(new Set(meets.map(m => +m.categoryYear))).filter(Boolean).sort((a, b) => b - a);
+            upcoming = CAL.upcoming(meets);
+            document.querySelectorAll('input[name=lv]').forEach(i => i.onchange = () => { lvl = i.value; drawTabs(); render(); });
+            stats(); drawTabs(); render();
+        }
+        start();
+    </script>
 </body>
 </html>
