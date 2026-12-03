@@ -424,3 +424,14 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
 
 /* The header sticks to the top of the window, so its holder must not be the thing it sticks inside. */
 #navbar-container{display:contents}
+
+/* Footer wordmark: an orange glint passes across the letters, as in the design */
+.tx-fword{position:relative}
+.tx-fword:after{content:attr(data-t);position:absolute;inset:0;padding-top:.08em;text-align:center;color:transparent;-webkit-text-stroke:0;background:linear-gradient(100deg,transparent 42%,rgba(255,140,0,.95) 50%,transparent 58%) 140% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:ftshim 6s ease-in-out infinite 1.5s;pointer-events:none}
+.tx-fword:hover:after{animation:none;opacity:0}
+@keyframes ftshim{0%{background-position:140% 0}60%,100%{background-position:-60% 0}}
+@supports (animation-timeline:view()){
+.tx-fword{animation:ftwd linear both;animation-timeline:view();animation-range:entry 10% entry 90%}
+@keyframes ftwd{from{opacity:.15;letter-spacing:.12em}to{opacity:1;letter-spacing:.01em}}
+}
+@media (prefers-reduced-motion:reduce){.tx-fword:after,.tx-fword{animation:none}}
