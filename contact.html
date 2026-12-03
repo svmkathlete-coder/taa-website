@@ -272,7 +272,10 @@
                 }
 
                 // 2. Send Instant Email Alert via EmailJS
+                // The message is already saved for the admin above; the e-mail alert is a bonus, so a failure
+                // here must not tell the visitor their message was lost.
                 if (window.emailjs) {
+                  try {
                     await window.emailjs.send(
                         window.EMAIL_SERVICE_ID, 
                         window.EMAIL_TEMPLATE_ID, 
@@ -287,6 +290,9 @@
                                      `Message:\n${message}`
                         }
                     );
+                  } catch (mailErr) {
+                    console.warn("E-mail alert could not be sent (message is saved):", mailErr && (mailErr.text || mailErr));
+                  }
                 }
 
                 // Success UI

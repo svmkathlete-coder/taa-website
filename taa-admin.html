@@ -1083,14 +1083,15 @@
                     ...(academy ? { academy } : {})
                 });
 
-                if(window.emailjs) {
+                let credentialsMailed = true;
+                if(window.emailjs) { try {
                     await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
                         subject: `Your TAA Portal Credentials (${role})`,
                         name: name,
                         message: `An official account has been created for you on the TAA Portal.\n\nRole: ${role}\nDistrict: ${district}\nLogin Email: ${email}\nPassword: ${password}\n\nPlease log in at the TAA website and change your password immediately (Forgot Password on the login page).`
                     });
-                }
-                alert(`Account created successfully! Credentials have been emailed to ${email}.`);
+                } catch (mailErr) { credentialsMailed = false; console.warn('Credentials e-mail not sent:', mailErr && (mailErr.text || mailErr)); } } else { credentialsMailed = false; }
+                alert(credentialsMailed ? `Account created successfully! Credentials have been emailed to ${email}.` : `Account created successfully, but the e-mail could not be sent. Please give ${email} their login details yourself and ask them to change the password.`);
                 document.getElementById('createName').value = ''; document.getElementById('createEmail').value = ''; document.getElementById('createPass').value = '';
                 window.renderAdminUsers();
             } catch (error) {

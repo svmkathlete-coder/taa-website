@@ -326,18 +326,18 @@
                 const userRef = doc(window.db, "users", window.currentDocId);
                 await updateDoc(userRef, { mobile: newMobile, email: newEmail });
 
-                if (window.emailjs && window.EMAIL_SERVICE_ID) {
+                if (window.emailjs && window.EMAIL_SERVICE_ID) { try {
                     await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
                         subject: "Profile Updated - TAA Portal",
                         name: window.currentUser.first_name,
                         message: `Your communication preferences have been successfully updated in the TAA Cloud Database. \nNew Email: ${newEmail} \nNew Mobile: ${newMobile}`
                     });
-                }
+                } catch (mailErr) { console.warn("E-mail notice not sent (the change is saved):", mailErr && (mailErr.text || mailErr)); } }
 
                 window.currentUser.mobile = newMobile;
                 window.currentUser.email = newEmail;
 
-                alert("Preferences saved and notification sent!");
+                alert("Preferences saved.");
             } catch (err) {
                 console.error(err);
                 alert("Failed to update profile. Please try again.");
