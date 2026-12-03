@@ -6,320 +6,81 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Press coverage of the Telangana Athletics Association.">
+    <meta name="description" content="Coverage of Telangana athletics in newspapers and online.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Press Articles - Telangana Athletics Association">
-    <meta property="og:description" content="Press coverage of the Telangana Athletics Association.">
-    <title>Press Articles - Telangana Athletics Association</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="In the News - Telangana Athletics Association">
+    <meta property="og:description" content="Coverage of Telangana athletics in newspapers and online.">
+    <title>In the News - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="media.css?v=1">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        :root {
-            --primary: #0056b3;
-            --accent: #FF8C00;
-            --white: #ffffff;
-            --bg-light: #f8fafc;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body { 
-            font-family: 'Open Sans', sans-serif; 
-            background: var(--bg-light); 
-            color: var(--text-dark); 
-            line-height: 1.6;
-        }
-
-        /* --- Page Header --- */
-        .page-header {
-            background: linear-gradient(rgba(0, 26, 53, 0.8), rgba(0, 86, 179, 0.9)) center/cover;
-            padding: 80px 20px;
-            text-align: center;
-            color: var(--white);
-            border-bottom: 5px solid var(--accent);
-        }
-        .page-header h1 {
-            font-family: 'Montserrat';
-            font-weight: 800;
-            font-size: 3em;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 10px;
-        }
-        .page-header p {
-            font-size: 1.1em;
-            font-weight: 600;
-            opacity: 0.9;
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        /* --- Content Layout --- */
-        .articles-container {
-            max-width: 1300px;
-            margin: 50px auto;
-            padding: 0 20px;
-        }
-
-        /* --- Filter Dropdown --- */
-        .filter-container {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-        .year-dropdown {
-            font-family: 'Montserrat';
-            font-weight: 700;
-            font-size: 1.1em;
-            color: var(--primary);
-            padding: 12px 30px;
-            border: 2px solid var(--primary);
-            border-radius: 50px;
-            background: white;
-            cursor: pointer;
-            outline: none;
-            transition: 0.3s;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
-            appearance: none;
-            -webkit-appearance: none;
-            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%230056b3%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-13-5.4H18.4c-5%200-9.3%201.8-12.9%205.4A17.6%2017.6%200%200%200%200%2082.2c0%205%201.8%209.3%205.4%2012.9l128%20127.9c3.6%203.6%207.8%205.4%2012.8%205.4s9.2-1.8%2012.8-5.4L287%2095c3.5-3.5%205.4-7.8%205.4-12.8%200-5-1.9-9.2-5.5-12.8z%22%2F%3E%3C%2Fsvg%3E");
-            background-repeat: no-repeat;
-            background-position: right 15px top 50%;
-            background-size: 12px auto;
-            padding-right: 40px;
-        }
-        .year-dropdown:hover, .year-dropdown:focus {
-            border-color: var(--accent);
-            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.2);
-        }
-
-        /* --- Article Cards --- */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 30px;
-        }
-
-        .article-card {
-            background: white;
-            border-radius: 12px;
-            overflow: hidden;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-            display: flex;
-            flex-direction: column;
-            transition: transform 0.3s, box-shadow 0.3s;
-            border: 1px solid var(--border);
-            text-decoration: none; /* Makes the whole card clickable cleanly */
-            color: inherit;
-        }
-
-        .article-card:hover {
-            transform: translateY(-8px);
-            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
-        }
-
-        .article-img-wrapper {
-            width: 100%;
-            height: 180px;
-            overflow: hidden;
-            position: relative;
-            background: #e2e8f0;
-        }
-
-        .article-img-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s;
-        }
-
-        .article-card:hover .article-img-wrapper img {
-            transform: scale(1.05);
-        }
-
-        .publisher-badge {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            background: var(--primary);
-            color: white;
-            padding: 4px 12px;
-            border-radius: 4px;
-            font-size: 0.75em;
-            font-family: 'Montserrat';
-            font-weight: 800;
-            text-transform: uppercase;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            z-index: 2;
-        }
-
-        .article-content {
-            padding: 25px;
-            display: flex;
-            flex-direction: column;
-            flex-grow: 1;
-        }
-
-        .article-date {
-            font-size: 0.8em;
-            font-weight: 700;
-            color: var(--text-muted);
-            margin-bottom: 8px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .article-title {
-            font-family: 'Montserrat';
-            font-size: 1.15em;
-            color: var(--text-dark);
-            margin-bottom: 12px;
-            line-height: 1.4;
-            transition: 0.2s;
-        }
-
-        .article-card:hover .article-title {
-            color: var(--accent);
-        }
-
-        .article-excerpt {
-            font-size: 0.9em;
-            color: var(--text-muted);
-            margin-bottom: 20px;
-            flex-grow: 1;
-        }
-
-        .read-more {
-            font-family: 'Montserrat';
-            font-weight: 700;
-            font-size: 0.85em;
-            color: var(--primary);
-            text-transform: uppercase;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .read-more::after {
-            content: '→';
-            transition: 0.2s;
-        }
-
-        .article-card:hover .read-more::after {
-            transform: translateX(5px);
-        }
-
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
 
-    <header class="page-header">
-        <h1>In The News</h1>
-        <p>Media coverage, newspaper clippings, and feature stories about Telangana Athletics.</p>
-    </header>
-
-    <div class="articles-container">
-        <div class="filter-container">
-            <select id="articleYearFilter" class="year-dropdown" onchange="filterArticles()">
-                </select>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Media</span><i>/</i><span>In the News</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Photos and video</span><i></i><span>Statements and coverage</span></div>
+            <h1 class="evb-h" style="font-size:min(230px,17vw)">Media</h1>
+            <div class="evb-st"><div><b>4</b><span>Photo albums, videos, releases, coverage</span></div><div><b>2</b><span>Press sources: TAA and Indian Athletics</span></div><div><b>1</b><span>Season filter across every page</span></div></div>
         </div>
-
-        <div class="grid" id="articleGrid">
-            </div>
-    </div>
-
-    <script type="module">
-        import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        // --- 1. PRESERVED HARDCODED DATABASE ---
-        const localArticles = []; // no sample articles: only articles added in the admin panel are shown
-
-        // --- 2. POPULATE YEARS (2000-2100) ---
-        window.populateArticleYears = function() {
-            let options = "";
-            const currentYear = 2026; 
-            for (let yr = 2000; yr <= 2100; yr++) {
-                const selected = (yr === currentYear) ? "selected" : "";
-                options += `<option value="${yr}" ${selected}>Season: ${yr}</option>`;
-            }
-            document.getElementById('articleYearFilter').innerHTML = options;
-        }
-
-        // --- 3. FILTER & CLOUD SYNC LOGIC ---
-        window.filterArticles = async function() {
-            const selectedYear = document.getElementById('articleYearFilter').value;
-            const grid = document.getElementById('articleGrid');
-            
-            // 1. Fetch local hardcoded articles
-            let filteredArticles = localArticles.filter(article => article.categoryYear === selectedYear);
-
-            // 2. Fetch extra cloud articles from Firebase
-            try {
-                if (window.db) {
-                    const q = query(collection(window.db, "press_articles"));
-                    const snap = await getDocs(q);
-                    snap.forEach(doc => {
-                        const data = doc.data();
-                        if (data.categoryYear === selectedYear) {
-                            filteredArticles.push({
-                                title: data.title,
-                                publisher: data.publisher || "TAA Update",
-                                date: data.date,
-                                excerpt: data.excerpt || "",
-                                img: data.img || "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E",
-                                link: data.link || "#",
-                                isCloud: true
-                            });
-                        }
-                    });
-                }
-            } catch(e) { console.warn("Cloud news sync pending."); }
-
-            grid.innerHTML = '';
-
-            if (filteredArticles.length === 0) {
-                grid.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #64748b; font-weight: 700; font-size: 1.2em; padding: 40px 0;">No media coverage archived for this season yet.</p>';
-                return;
-            }
-
-            filteredArticles.forEach(article => {
-                // Add a "NEW" badge to the title if it was pulled from the cloud
-                const cloudBadge = article.isCloud ? `<span style="background:var(--accent); color:white; padding:2px 6px; border-radius:4px; font-size:0.65em; margin-left:8px; vertical-align:middle;">NEW</span>` : "";
-
-                grid.innerHTML += `
-                    <a href="${article.link}" class="article-card" target="_blank">
-                        <div class="article-img-wrapper">
-                            <span class="publisher-badge">${article.publisher}</span>
-                            <img src="${article.img}" alt="Article Thumbnail" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E'">
-                        </div>
-                        <div class="article-content">
-                            <div class="article-date">📅 ${article.date}</div>
-                            <h3 class="article-title">${article.title} ${cloudBadge}</h3>
-                            <p class="article-excerpt">${article.excerpt}</p>
-                            <div class="read-more">Read Full Article</div>
-                        </div>
-                    </a>
-                `;
-            });
-        }
-
-        // Initialize Page
-        window.onload = () => {
-            window.populateArticleYears();
-            window.filterArticles();
-        };
-
-    </script>
+    </section>
+    <div class="mx"><div class="mx-in">
+        <div class="mbar"><div class="mtabs"><a href="photo-gallery">Photo gallery</a><a href="videos">Videos</a><a href="press-releases">Press releases</a><a href="press-articles" class="on">In the news</a></div><div class="cyr" id="yrs"></div></div>
+        <div class="mpn" style="display:block"><div class="mh"><h2 class="disp">In the news</h2><p>Coverage of Telangana athletics in newspapers and online.</p></div>
+        <div class="cfl" id="pubs" style="margin:0 0 6px"></div>
+        <div class="plist" id="list"></div>
+        </div>
+    </div></div>
+    
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, getDocs, query, where;
+        try { ({ collection, getDocs, query, where } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const esc = window.taaEsc;
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        const safeUrl = u => { u = String(u || '').trim(); return /^https?:\/\//i.test(u) || /^[\w\-.\/%() ]+$/.test(u) ? u : ''; };
+        const te = s => /[\u0C00-\u0C7F]/.test(s) ? ' te' : '';
+        const yearOf = d => { const m = /(19|20)\d\d/.exec(String(d || '')); return m ? m[0] : ''; };
+        const GR = ['#0B2E6B,#0A1428', '#0A1428,#0056B3', '#14356F,#0A1428', '#0A1428,#0B2E6B'];
+        
+        const items = [];
+        try { if (window.db && getDocs) { const snap = await getDocs(collection(window.db, 'press_articles')); snap.forEach(s => { const d = s.data(); if (d && d.title) items.push({ t: d.title, p: d.publisher || 'TAA Update', x: d.excerpt || '', date: d.date || '', l: safeUrl(d.link), _y: String(d.categoryYear || yearOf(d.date)) }); }); } } catch (e) { console.warn('Cloud news sync pending.'); }
+        const st = { y: '', p: 'All' };
+        
+        function seasons(items, st, draw) {
+            const ys = [...new Set(items.map(i => i._y).filter(Boolean))].sort().reverse();
+            if (!st.y) st.y = ys[0] || 'All';
+            const box = document.getElementById('yrs');
+            const paint = () => { box.innerHTML = ys.length > 1 ? ys.concat(['All']).map(y => '<button type="button" data-y="' + y + '" class="' + (st.y === y ? 'on' : '') + '">' + (y === 'All' ? 'All' : y) + '</button>').join('') : ''; };
+            paint(); box.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.y = b.dataset.y; paint(); draw(); };
+        }
+
+        function pubs() {
+            const ps = [...new Set(items.map(i => i.p))].sort();
+            document.getElementById('pubs').innerHTML = ps.length > 1 ? ['All'].concat(ps).map(p => '<button type="button" data-p="' + esc(p) + '" class="' + (st.p === p ? 'on' : '') + '">' + (p === 'All' ? 'All publishers' : esc(p)) + '</button>').join('') : '';
+        }
+        function draw() {
+            const rows = items.filter(i => (st.y === 'All' || i._y === st.y) && (st.p === 'All' || i.p === st.p));
+            document.getElementById('list').innerHTML = rows.length ? rows.map(i => {
+                const inner = '<span class="nw-p disp">' + esc(i.p) + '</span><span class="nw-b"><span class="mono nw-d">' + esc(i.date) + '</span><b class="disp' + te(i.t) + '">' + esc(i.t) + '</b>' + (i.x ? '<span class="pr-x' + te(i.x) + '">' + esc(i.x) + '</span>' : '') + '</span>' + (i.l ? '<span class="pr-a mono">Read at ' + esc(i.p) + ' <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' : '<span></span>');
+                return i.l ? '<a class="nw" href="' + esc(i.l) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="nw">' + inner + '</div>';
+            }).join('') : '<div class="m-empty">' + (items.length ? 'No coverage for this season yet.' : 'Coverage will appear here once it is added.') + '</div>';
+        }
+        seasons(items, st, draw); pubs(); draw();
+        document.getElementById('pubs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.p = b.dataset.p; pubs(); draw(); };
+        
+    </script>
 </body>
 </html>

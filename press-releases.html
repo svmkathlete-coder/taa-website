@@ -6,305 +6,86 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Press releases from the Telangana Athletics Association.">
+    <meta name="description" content="Official statements from Telangana Athletics and Indian Athletics.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Press Releases - TAA">
-    <meta property="og:description" content="Press releases from the Telangana Athletics Association.">
-    <title>Press Releases - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="Press Releases - Telangana Athletics Association">
+    <meta property="og:description" content="Official statements from Telangana Athletics and Indian Athletics.">
+    <title>Press Releases - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="media.css?v=1">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        :root {
-            --primary: #0056b3;
-            --accent: #FF8C00;
-            --bg: #f4f7f6;
-            --text-dark: #1e293b;
-            --text-muted: #64748b;
-            --white: #ffffff;
-            --border: #e2e8f0;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Open Sans', sans-serif; background-color: var(--bg); color: var(--text-dark); line-height: 1.6; }
-
-        /* --- Hero Banner --- */
-        .hero { 
-            background: linear-gradient(135deg, #001a35 0%, #0056b3 100%); 
-            color: white; padding: 60px 20px; text-align: center; border-bottom: 5px solid var(--accent);
-        }
-        .hero-content { display: flex; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; gap: 30px; }
-        .hero-logo { width: 100px; height: 100px; background-color: #fff; border-radius: 50%; padding: 5px; object-fit: contain; }
-        .hero-text h1 { font-family: 'Montserrat'; font-size: 2.5em; text-transform: uppercase; margin: 0; }
-        .hero-text p { font-weight: 600; opacity: 0.9; margin-top: 5px; }
-
-        /* --- Main Container --- */
-        .container { max-width: 1100px; margin: -25px auto 60px; padding: 0 20px; position: relative; z-index: 10; }
-
-        /* --- Tabs & Subscribe --- */
-        .top-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px; }
-        .tabs-wrapper { 
-            display: flex; gap: 15px; background: white; padding: 10px; border-radius: 12px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05); flex-wrap: wrap; 
-        }
-        .tab-btn { 
-            padding: 12px 30px; background: transparent; border: 2px solid transparent; 
-            color: var(--text-muted); border-radius: 8px; font-family: 'Montserrat'; 
-            font-weight: 800; font-size: 0.9em; cursor: pointer; transition: 0.3s; 
-            text-transform: uppercase; letter-spacing: 1px; 
-        }
-        .tab-btn:hover { color: var(--primary); background: #f1f5f9; }
-        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(0, 86, 179, 0.3); }
-
-        .btn-subscribe {
-            background: var(--accent); color: white; border: none; padding: 12px 25px;
-            border-radius: 8px; font-family: 'Montserrat'; font-weight: 800; font-size: 0.9em;
-            cursor: pointer; text-transform: uppercase; transition: 0.3s; box-shadow: 0 4px 15px rgba(255, 140, 0, 0.3);
-        }
-        .btn-subscribe:hover { background: #e67e00; transform: translateY(-2px); }
-
-        /* --- Filter Section --- */
-        .filter-card {
-            background: var(--white); padding: 20px 25px; border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px;
-            display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;
-            border: 1px solid var(--border);
-        }
-
-        .filter-group { flex: 1; min-width: 200px; display: flex; flex-direction: column; }
-        .filter-group label { font-family: 'Montserrat'; font-size: 0.75em; font-weight: 800; color: var(--text-muted); text-transform: uppercase; margin-bottom: 5px; letter-spacing: 1px; }
-        
-        .filter-control {
-            padding: 12px 15px; border: 2px solid var(--border); border-radius: 8px;
-            font-family: 'Open Sans'; font-size: 0.9em; font-weight: 600; color: var(--text-dark);
-            outline: none; transition: 0.3s;
-        }
-        .filter-control:focus { border-color: var(--accent); }
-
-        /* --- Press Releases List --- */
-        .press-list { display: grid; grid-template-columns: 1fr; gap: 20px; }
-
-        .press-item {
-            background: var(--white); border-radius: 12px; padding: 25px;
-            display: flex; flex-direction: column; justify-content: space-between;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.03); border-top: 4px solid var(--primary);
-            transition: 0.3s;
-        }
-        .press-item:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
-        .press-item.source-afi { border-top-color: var(--accent); }
-
-        .press-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #f1f5f9; padding-bottom: 15px; }
-        .press-date { font-family: 'Montserrat'; font-size: 0.85em; font-weight: 800; color: var(--text-muted); }
-        .press-category { background: #e0f2fe; color: #0369a1; padding: 4px 10px; border-radius: 4px; font-size: 0.75em; font-weight: 800; text-transform: uppercase; }
-        .source-afi .press-category { background: #ffedd5; color: #c2410c; }
-
-        .press-title { font-family: 'Montserrat'; font-size: 1.3em; color: var(--text-dark); margin-bottom: 10px; line-height: 1.4; }
-        .press-excerpt { font-size: 0.95em; color: var(--text-muted); margin-bottom: 20px; }
-
-        .btn-read {
-            align-self: flex-start; background: transparent; color: var(--primary); text-decoration: none;
-            font-weight: 800; font-size: 0.85em; font-family: 'Montserrat'; transition: 0.3s;
-            text-transform: uppercase; letter-spacing: 1px;
-        }
-        .btn-read:hover { color: var(--accent); }
-        .source-afi .btn-read { color: var(--accent); }
-        .source-afi .btn-read:hover { color: var(--primary); }
-
-        .empty-state { text-align: center; padding: 50px; color: var(--text-muted); font-weight: 600; background: white; border-radius: 10px; border: 1px dashed #cbd5e1; }
-
-        @media (max-width: 768px) {
-            .top-controls { justify-content: center; }
-        }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
 
-    <header class="hero">
-        <div class="hero-content">
-            <img src="LOGO.jfif" alt="TAA Logo" class="hero-logo">
-            <div class="hero-text">
-                <h1>Press Releases</h1>
-                <p>Official statements and media updates from TAA & AFI.</p>
-            </div>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Media</span><i>/</i><span>Press Releases</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Photos and video</span><i></i><span>Statements and coverage</span></div>
+            <h1 class="evb-h" style="font-size:min(230px,17vw)">Media</h1>
+            <div class="evb-st"><div><b>4</b><span>Photo albums, videos, releases, coverage</span></div><div><b>2</b><span>Press sources: TAA and Indian Athletics</span></div><div><b>1</b><span>Season filter across every page</span></div></div>
         </div>
-    </header>
-
-    <div class="container">
-        
-        <div class="top-controls">
-            <div class="tabs-wrapper">
-                <button class="tab-btn active" onclick="switchSource('TAA', this)">🔵 Telangana State Press</button>
-                <button class="tab-btn" onclick="switchSource('AFI', this)">🟠 AFI National Press</button>
-            </div>
-            <button class="btn-subscribe" onclick="subscribeToPress()">✉️ Subscribe to Alerts</button>
+    </section>
+    <div class="mx"><div class="mx-in">
+        <div class="mbar"><div class="mtabs"><a href="photo-gallery">Photo gallery</a><a href="videos">Videos</a><a href="press-releases" class="on">Press releases</a><a href="press-articles">In the news</a></div><div class="cyr" id="yrs"></div></div>
+        <div class="mpn" style="display:block"><div class="mh"><h2 class="disp">Press releases</h2><p>Official statements from Telangana Athletics and Indian Athletics.</p></div>
+        <div class="pbar"><div class="csrc2" id="src"><button type="button" data-s="TAA" class="on">Telangana</button><button type="button" data-s="AFI">Indian Athletics</button></div><label class="csr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input type="search" id="q" placeholder="Search headlines or keywords" aria-label="Search press releases"></label></div><div class="cfl" id="cats" style="margin:14px 0 6px"></div>
+        <div class="plist" id="list"></div>
         </div>
-
-        <div class="filter-card">
-            <div class="filter-group" style="flex-grow: 2;">
-                <label>Search Keyword</label>
-                <input type="text" id="searchInput" class="filter-control" placeholder="Search headlines or keywords..." onkeyup="filterPress()">
-            </div>
-            <div class="filter-group">
-                <label>Category</label>
-                <select id="categoryFilter" class="filter-control" onchange="filterPress()">
-                    <option value="All">All Topics</option>
-                    <option value="Competitions">Competitions</option>
-                    <option value="Administration">Administration</option>
-                    <option value="Achievements">Athlete Achievements</option>
-                </select>
-            </div>
-            <div class="filter-group">
-                <label>Year</label>
-                <select id="yearFilter" class="filter-control" onchange="filterPress()">
-                    <option value="All">All Years</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="press-list" id="pressContainer">
-            </div>
-
-    </div>
-
-    <script type="module">
-        import { collection, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        let currentSource = 'TAA';
-
-        // Master Database (Preserved Fallback)
-        const localDatabase = []; // no sample releases: only releases added in the admin panel are shown
-
-        let liveDatabase = [...localDatabase]; // Start with local data
-
-        // Format Date Helper
-        window.formatDate = function(dateString) {
-            const options = { year: 'numeric', month: 'long', day: 'numeric' };
-            return new Date(dateString).toLocaleDateString('en-IN', options);
-        }
-
-        // Automated Year Populator
-        window.populateYears = function() {
-            const yearSelect = document.getElementById('yearFilter');
-            const currentYear = new Date().getFullYear();
-            const startYear = 2024; 
-
-            for (let year = currentYear; year >= startYear; year--) {
-                const option = document.createElement('option');
-                option.value = year.toString();
-                option.text = year.toString();
-                yearSelect.appendChild(option);
-            }
-        }
-
-        // Tab Switcher
-        window.switchSource = function(source, btnElement) {
-            currentSource = source;
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            btnElement.classList.add('active');
-            window.filterPress(); 
-        }
-
-        // Cloud Data Fetcher (Ready for the Node.js Bot)
-        window.fetchCloudReleases = async function() {
-            try {
-                if (window.db) {
-                    const q = query(collection(window.db, "press_releases"));
-                    const snap = await getDocs(q);
-                    snap.forEach(doc => {
-                        const data = doc.data();
-                        data.isCloud = true; // Flag for UI badge
-                        liveDatabase.push(data);
-                    });
-                }
-            } catch(e) {
-                console.warn("Cloud sync pending. Displaying local data.");
-            }
-            window.filterPress();
-        }
-
-        // Filter Logic
-        window.filterPress = function() {
-            const searchVal = document.getElementById('searchInput').value.toLowerCase();
-            const catVal = document.getElementById('categoryFilter').value;
-            const yearVal = document.getElementById('yearFilter').value;
-
-            const filteredData = liveDatabase.filter(item => {
-                const matchSource = item.source === currentSource;
-                const matchSearch = item.title.toLowerCase().includes(searchVal) || item.excerpt.toLowerCase().includes(searchVal);
-                const matchCat = catVal === "All" || item.category === catVal;
-                const matchYear = yearVal === "All" || item.year === yearVal;
-
-                return matchSource && matchSearch && matchCat && matchYear;
-            });
-
-            // Sort by date (newest first)
-            filteredData.sort((a, b) => new Date(b.date) - new Date(a.date));
-
-            renderPress(filteredData);
-        }
-
-        // Render Function
-        window.renderPress = function(data) {
-            const container = document.getElementById('pressContainer');
-            container.innerHTML = '';
-
-            if (data.length === 0) {
-                container.innerHTML = `<div class="empty-state">No press releases found matching your search criteria.</div>`;
-                return;
-            }
-
-            data.forEach(item => {
-                const isAFI = item.source === "AFI";
-                const botBadge = item.isCloud ? `<span style="background:#10b981; color:white; padding:2px 6px; border-radius:4px; font-size:0.65em; margin-left:8px; vertical-align:middle;">AUTO-SYNCED</span>` : "";
-                
-                const pressHTML = `
-                    <div class="press-item ${isAFI ? 'source-afi' : ''}">
-                        <div class="press-header">
-                            <span class="press-date">📅 ${window.formatDate(item.date)}</span>
-                            <span class="press-category">${item.category}</span>
-                        </div>
-                        <h3 class="press-title">${item.title} ${botBadge}</h3>
-                        <p class="press-excerpt">${item.excerpt}</p>
-                        <a href="${item.link}" class="btn-read" ${isAFI ? 'target="_blank"' : ''}>Read Full Release ➞</a>
-                    </div>
-                `;
-                container.innerHTML += pressHTML;
-            });
-        }
-
-        // EmailJS Subscription Logic
-        window.subscribeToPress = async function() {
-            const email = prompt("Enter your email address to receive TAA & AFI press alerts:");
-            if (!email) return;
-
-            try {
-                if (window.emailjs) {
-                    await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
-                        subject: "New Press Alert Subscription",
-                        name: "Media Team",
-                        message: `User with email ${email} has subscribed to the Press Release alerts.`
-                    });
-                    alert("Successfully subscribed to Press Alerts!");
-                } else {
-                    alert("Email system is currently offline.");
-                }
-            } catch (error) {
-                alert("Failed to subscribe. Please try again later.");
-            }
-        }
-
-        // Initialize
-        window.onload = () => {
-            window.populateYears();
-            window.fetchCloudReleases(); // Fetches cloud data, which calls filterPress() automatically
-        };
-    </script>
+    </div></div>
+    
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, getDocs, query, where;
+        try { ({ collection, getDocs, query, where } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const esc = window.taaEsc;
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        const safeUrl = u => { u = String(u || '').trim(); return /^https?:\/\//i.test(u) || /^[\w\-.\/%() ]+$/.test(u) ? u : ''; };
+        const te = s => /[\u0C00-\u0C7F]/.test(s) ? ' te' : '';
+        const yearOf = d => { const m = /(19|20)\d\d/.exec(String(d || '')); return m ? m[0] : ''; };
+        const GR = ['#0B2E6B,#0A1428', '#0A1428,#0056B3', '#14356F,#0A1428', '#0A1428,#0B2E6B'];
+        
+        const items = [];
+        try { if (window.db && getDocs) { const snap = await getDocs(collection(window.db, 'press_releases')); snap.forEach(s => { const d = s.data(); if (d && d.title) items.push({ t: d.title, x: d.excerpt || '', c: d.category || 'General', s: d.source === 'AFI' ? 'AFI' : 'TAA', date: d.date || '', l: safeUrl(d.link), _y: String(d.year || yearOf(d.date)) }); }); } } catch (e) { console.warn('Cloud sync pending.'); }
+        const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const fd = s => { const d = new Date(s); return isNaN(d) ? String(s || '') : String(d.getDate()).padStart(2, '0') + ' ' + MON[d.getMonth()] + ' ' + d.getFullYear(); };
+        const st = { y: '', s: 'TAA', c: 'All', q: '' };
+        
+        function seasons(items, st, draw) {
+            const ys = [...new Set(items.map(i => i._y).filter(Boolean))].sort().reverse();
+            if (!st.y) st.y = ys[0] || 'All';
+            const box = document.getElementById('yrs');
+            const paint = () => { box.innerHTML = ys.length > 1 ? ys.concat(['All']).map(y => '<button type="button" data-y="' + y + '" class="' + (st.y === y ? 'on' : '') + '">' + (y === 'All' ? 'All' : y) + '</button>').join('') : ''; };
+            paint(); box.onclick = e => { const b = e.target.closest('button'); if (!b) return; st.y = b.dataset.y; paint(); draw(); };
+        }
+
+        function cats() {
+            const cs = [...new Set(items.filter(i => i.s === st.s).map(i => i.c))].sort();
+            document.getElementById('cats').innerHTML = cs.length ? ['All'].concat(cs).map(c => '<button type="button" data-c="' + esc(c) + '" class="' + (st.c === c ? 'on' : '') + '">' + (c === 'All' ? 'All topics' : esc(c)) + '</button>').join('') : '';
+        }
+        function draw() {
+            const q = st.q.toLowerCase();
+            const rows = items.filter(i => i.s === st.s && (st.c === 'All' || i.c === st.c) && (st.y === 'All' || i._y === st.y) && (!q || (i.t + ' ' + i.x).toLowerCase().includes(q))).sort((a, b) => new Date(b.date) - new Date(a.date));
+            document.getElementById('list').innerHTML = rows.length ? rows.map(i => {
+                const inner = '<span class="pr-d mono">' + esc(fd(i.date)) + '</span><span class="pr-b"><span class="pr-t mono"><em>' + esc(i.c) + '</em></span><b class="disp' + te(i.t) + '">' + esc(i.t) + '</b>' + (i.x ? '<span class="pr-x' + te(i.x) + '">' + esc(i.x) + '</span>' : '') + '</span>' + (i.l ? '<span class="pr-a mono">Read <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>' : '<span></span>');
+                return i.l ? '<a class="pr ' + (i.s === 'AFI' ? 'afi' : 'taa') + '" href="' + esc(i.l) + '"' + (/^https?:/i.test(i.l) ? ' target="_blank" rel="noopener"' : '') + '>' + inner + '</a>' : '<div class="pr ' + (i.s === 'AFI' ? 'afi' : 'taa') + '">' + inner + '</div>';
+            }).join('') : '<div class="m-empty">' + (items.length ? 'No press releases match your search.' : 'Press releases will appear here once they are published.') + '</div>';
+        }
+        seasons(items, st, draw); cats(); draw();
+        document.getElementById('src').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.s = b.dataset.s; st.c = 'All'; document.querySelectorAll('#src button').forEach(x => x.classList.toggle('on', x === b)); cats(); draw(); };
+        document.getElementById('cats').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.c = b.dataset.c; cats(); draw(); };
+        document.getElementById('q').oninput = e => { st.q = e.target.value.trim(); draw(); };
+        
+    </script>
 </body>
 </html>
