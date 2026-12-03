@@ -137,3 +137,9 @@
 @media (max-width:760px){.asx{padding:36px 20px 56px}.asg{grid-template-columns:minmax(0,1fr)}.asd{position:static;min-height:0}.asl{max-height:420px}.dp h3{font-size:42px}}
 
 .xc-t{margin-top:8px;font-size:14px;line-height:1.4;color:#5b6577}
+
+/* leadership portraits: portrait frame, faces kept in view */
+.xc-p{height:auto;aspect-ratio:4/5}
+.xc-p img{object-position:50% 12%}
+.xc-p b{font-size:150px}
+@media (max-width:760px){.xc-p{height:auto;aspect-ratio:4/5}.xc-p b{font-size:130px}}
