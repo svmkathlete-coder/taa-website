@@ -6,164 +6,65 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Office bearers and executive body of the Telangana Athletics Association.">
+    <meta name="description" content="The office bearers and elected executive body of the Telangana Athletics Association.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Executive Body - TAA">
-    <meta property="og:description" content="Office bearers and executive body of the Telangana Athletics Association.">
-    <title>Executive Body - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --primary: #0056b3;
-            --dark-blue: #001a35;
-            --accent: #FF8C00;
-            --text-dark: #1e293b;
-            --text-muted: #64748b;
-            --white: #ffffff;
-            --bg-light: #f4f7f6;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Open Sans', sans-serif; background-color: var(--bg-light); color: var(--text-dark); line-height: 1.8; }
-
-        /* --- Hero Banner --- */
-        .hero { 
-            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--primary) 100%); 
-            color: white; padding: 60px 20px; text-align: center; 
-        }
-        .hero-content { display: flex; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; gap: 40px; }
-        .hero-logo { width: 100px; height: 100px; background-color: #fff; border-radius: 50%; padding: 5px; object-fit: contain; }
-        .hero-text h1 { font-family: 'Montserrat'; font-size: 2.5em; text-transform: uppercase; margin: 0; letter-spacing: -1px; }
-
-        /* --- Main Container --- */
-        .container { max-width: 1100px; margin: 40px auto; padding: 0 20px; }
-        
-        .section-title { font-family: 'Montserrat'; color: var(--dark-blue); text-align: center; margin-bottom: 50px; font-size: 2.2em; text-transform: uppercase; }
-        .section-title span { border-bottom: 4px solid var(--accent); padding-bottom: 10px; }
-
-        /* --- Leadership Cards --- */
-        .office-bearers-list { list-style: none; padding: 0; }
-        .office-bearer { 
-            display: flex; align-items: center; margin-bottom: 30px; background-color: var(--white); 
-            padding: 35px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
-            transition: all 0.3s ease; border: 1px solid rgba(0,0,0,0.03);
-        }
-        .office-bearer:hover { transform: translateY(-8px); box-shadow: 0 15px 40px rgba(0, 86, 179, 0.1); border-color: var(--primary); }
-        
-        .office-bearer img { 
-            width: 160px; height: 160px; object-fit: cover; border-radius: 50%; 
-            margin-right: 40px; border: 6px solid #f0f4f8; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        }
-
-        .info .title { color: var(--accent); font-size: 0.85em; text-transform: uppercase; font-weight: 800; letter-spacing: 2px; display: block; margin-bottom: 5px; }
-        .info .name { color: var(--primary); font-size: 1.8em; font-family: 'Montserrat'; font-weight: 800; display: block; margin-bottom: 10px; line-height: 1.2; }
-        .info p { color: var(--text-muted); font-weight: 600; font-size: 1.05em; }
-
-        /* Mobile Responsiveness */
-        @media (max-width: 768px) {
-            .office-bearer { flex-direction: column; text-align: center; padding: 30px; }
-            .office-bearer img { margin-right: 0; margin-bottom: 25px; width: 140px; height: 140px; }
-            .hero-content { flex-direction: column; gap: 20px; }
-            .hero-text h1 { font-size: 2em; }
-        }
-    </style>
+    <meta property="og:title" content="Executive Body - Telangana Athletics Association">
+    <meta property="og:description" content="The office bearers and elected executive body of the Telangana Athletics Association.">
+    <title>Executive Body - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="about.css?v=2">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script type="module" src="firebase-init.js"></script>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
 
-    <header class="hero">
-        <div class="hero-content">
-            <img src="LOGO.jfif" alt="TAA Logo" class="hero-logo">
-            <div class="hero-text">
-                <h1>Executive Body</h1>
-            </div>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><a href="about">About</a><i>/</i><span>Executive body</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Leadership</span><i></i><span>Elected 2023–27</span></div>
+            <h1 class="evb-h" style="font-size:min(150px,15vw)">Executive body</h1>
+            <div class="evb-st"><div><b>36</b><span>Members of the body</span></div><div><b>2023–27</b><span>Term</span></div><div><b>2015</b><span>First elected body</span></div></div>
         </div>
-    </header>
+    </section>
+    <div class="sub"><a class="" href="about"><span>History and constitution</span></a><a class="on" href="executive-body"><span>Executive body</span></a><a class="" href="member-associations"><span>Member associations</span></a><a class="" href="contact"><span>Contact</span></a></div>
 
-    <div class="container">
-        <h2 class="section-title"><span>Leadership Team</span></h2>
-        
-        <ul class="office-bearers-list">
-            <li class="office-bearer">
-                <img src="president.jpg" alt="President" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E'">
-                <div class="info">
-                    <span class="title">President</span>
-                    <span class="name" id="presName">B.E. Stanley Jones</span>
-                    <p>Treasurer, Athletics Federation of India (AFI)</p>
-                </div>
-            </li>
+    <section class="ab-sec"><div class="ab-in"><div class="ab-l">Office bearers</div><h2 class="ab-h">Leadership team</h2><div class="xg"><div class="xc"><div class="xc-p" style="background:#FFB85C"><b>SJ</b><img src="president.jpg" alt="" onerror="this.remove()"></div><div class="xc-b"><div class="xc-r">President</div><h3 id="presName">B.E. Stanley Jones</h3></div></div><div class="xc" id="wpCard" hidden><div class="xc-p" style="background:#7FCB6E"><b id="wpIni"></b></div><div class="xc-b"><div class="xc-r">Working President</div><h3 id="wpName"></h3></div></div><div class="xc"><div class="xc-p" style="background:#4CCBE6"><b>KS</b><img src="secretary.jpeg" alt="" onerror="this.remove()"></div><div class="xc-b"><div class="xc-r">General Secretary</div><h3 id="secName">K. Sarangapani</h3></div></div><div class="xc"><div class="xc-p" style="background:#C98BE0"><b>RK</b></div><div class="xc-b"><div class="xc-r">Treasurer</div><h3 id="treasName">Prof. Rajesh Kumar</h3></div></div></div></div></section>
 
-            <li class="office-bearer" id="wpCard" style="display:none;">
-                <img src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E" alt="Working President">
-                <div class="info">
-                    <span class="title">Working President</span>
-                    <span class="name" id="wpName"></span>
-                    <p>Telangana Athletics Association</p>
-                </div>
-            </li>
+    <section class="ab-sec dk xgx"><div class="ab-in"><div class="ab-l">Elected body 2023–2027</div><h2 class="ab-h" style="color:#fff">The full body</h2>
+        <div class="xf"><label><input type="radio" name="xg" checked id="xgall"><span>Everyone</span></label><label><input type="radio" name="xg" id="xgvp"><span>Vice presidents</span></label><label><input type="radio" name="xg" id="xgsec"><span>Secretaries</span></label><label><input type="radio" name="xg" id="xgmc"><span>Managing committee</span></label><label><input type="radio" name="xg" id="xgas"><span>Associates</span></label></div>
+        <div class="gp ch"><h3 >Chairman<em>1</em></h3><div class="gl"><div class="gr"><span class="gn">E. Varada Rajeshwar Rao</span><span class="gt">Chairman</span></div></div></div><div class="gp vp"><h3 >Vice presidents<em>5</em></h3><div class="gl"><div class="gr"><span class="gn">N. Mahipal</span><span class="gt">Sr. Vice President</span></div><div class="gr"><span class="gn">K. Mahidhar</span><span class="gt">Vice President</span></div><div class="gr"><span class="gn">N. Ratnakar</span><span class="gt">Vice President</span></div><div class="gr"><span class="gn">J.J. Shobha</span><span class="gt">Vice President</span></div><div class="gr"><span class="gn">P. Shankar</span><span class="gt">Vice President</span></div></div></div><div class="gp sec"><h3 >Secretaries<em>5</em></h3><div class="gl"><div class="gr"><span class="gn">P. Venkateshwar Reddy</span><span class="gt">Jt. Secretary-Cum-Org. Secretary</span></div><div class="gr"><span class="gn">B. Nagamani</span><span class="gt">Joint Secretary</span></div><div class="gr"><span class="gn">A. Kalpana Reddy</span><span class="gt">Joint Secretary</span></div><div class="gr"><span class="gn">Abdul Nazeeb Qureshi</span><span class="gt">Joint Secretary</span></div><div class="gr"><span class="gn">G. Manoj Kumar</span><span class="gt">Joint Secretary</span></div></div></div><div class="gp mc"><h3 >Managing committee<em>6</em></h3><div class="gl"><div class="gr"><span class="gn">V. Yugender Reddy</span><span class="gt">Managing Committee Member</span></div><div class="gr"><span class="gn">Rajeshekar</span><span class="gt">Managing Committee Member</span></div><div class="gr"><span class="gn">M. Satish</span><span class="gt">Managing Committee Member</span></div><div class="gr"><span class="gn">Shambhulingam</span><span class="gt">Managing Committee Member</span></div><div class="gr"><span class="gn">E. Maraiah</span><span class="gt">Managing Committee Member</span></div><div class="gr"><span class="gn">A. Madhusudhan</span><span class="gt">Managing Committee Member</span></div></div></div><div class="gp as"><h3 >Associates<em>16</em></h3><div class="gl"><div class="gr"><span class="gn">N. Ramesh</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">Tony Martin</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">B.C. Bhaskar Reddy</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">Jaweed Ali</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">M. Kumar Yadav</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">R. Prabhu Kumar Goud</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">T. Manohar Rao</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">Ch. Rama Rao</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">K. Ravi</span><span class="gt">Associate Vice President</span></div><div class="gr"><span class="gn">Dr. S. Swamulu</span><span class="gt">Associate Jt. Secretary</span></div><div class="gr"><span class="gn">G. Venkateshwarlu</span><span class="gt">Associate Jt. Secretary</span></div><div class="gr"><span class="gn">Shafeeq Ahmed</span><span class="gt">Associate Jt. Secretary</span></div><div class="gr"><span class="gn">K. Gopal</span><span class="gt">Associate Jt. Secretary</span></div><div class="gr"><span class="gn">P. Sammaiah</span><span class="gt">Associate Jt. Secretary</span></div><div class="gr"><span class="gn">K.P. Anil Kumar</span><span class="gt">Associate Jt. Secretary</span></div><div class="gr"><span class="gn">K. Venkateswamy</span><span class="gt">Associate Jt. Secretary</span></div></div></div>
+    </div></section>
 
-            <li class="office-bearer">
-                <img src="secretary.jpeg" alt="Secretary" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E'">
-                <div class="info">
-                    <span class="title">General Secretary</span>
-                    <span class="name" id="secName">K. Sarangapani</span>
-                    <p>Executive Committee Member, Athletics Federation of India (AFI)</p>
-                </div>
-            </li>
-
-            <li class="office-bearer">
-                <img src="treasurer.jpeg" alt="Treasurer" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E'">
-                <div class="info">
-                    <span class="title">Treasurer</span>
-                    <span class="name" id="treasName">Dr. Rajesh Kumar</span>
-                    <p>Director of Physical Education, Osmania University</p>
-                </div>
-            </li>
-        </ul>
-    </div>
-
-    <script type="module" src="firebase-init.js"></script>
-
-    <script type="module">
-        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        window.onload = async () => {
-            try {
-                if (window.db) {
-                    const docRef = doc(window.db, "site_settings", "executive_body");
-                    const docSnap = await getDoc(docRef);
-
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        
-                        // Update Names dynamically if provided in Admin Panel
-                        if (data.president && data.president.trim() !== "") {
-                            document.getElementById('presName').innerText = data.president;
-                        }
-                        if (data.general_secretary && data.general_secretary.trim() !== "") {
-                            document.getElementById('secName').innerText = data.general_secretary;
-                        }
-                        if (data.treasurer && data.treasurer.trim() !== "") {
-                            document.getElementById('treasName').innerText = data.treasurer;
-                        }
-                        
-                        // Handle Working President (Activate card if data exists)
-                        if (data.working_president && data.working_president.trim() !== "") {
-                            document.getElementById('wpName').innerText = data.working_president;
-                            document.getElementById('wpCard').style.display = 'flex';
-                        }
-                    }
-                }
-            } catch (error) {
-                console.warn("Cloud connection issue. Loading static fallback data.");
-            }
-        };
-    </script>
+    <section class="ab-sec"><div class="ab-in"><div class="ab-l">First elected body</div><h2 class="ab-h">Where it started</h2>
+        <div class="pst"><div><div class="mono">President</div><h4>Sabyasachi Ghosh IAS</h4><span class="s">2015 to 2018</span></div><div><div class="mono">Secretary</div><h4>K. Ranga Rao</h4><span class="s">2015 to 2018</span></div><div><div class="mono">Treasurer</div><h4>B.E. Stanley Jones</h4><span class="s">2015 to 2018</span></div></div>
+        <div class="note">The first elected body took charge on 1 Jun 2015</div>
+    </div></section>
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        let doc, getDoc;
+        try { ({ doc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        const ini = n => String(n).replace(/^(dr|prof|mr|mrs|ms)\.?\s+/i, '').split(/\s+/).filter(Boolean).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+        try {
+            if (window.db && getDoc) {
+                const snap = await getDoc(doc(window.db, 'site_settings', 'executive_body'));
+                if (snap.exists()) {
+                    const d = snap.data(), set = (id, v, i) => { if (v && String(v).trim()) { document.getElementById(id).textContent = v; return true; } };
+                    set('presName', d.president); set('secName', d.general_secretary); set('treasName', d.treasurer);
+                    if (set('wpName', d.working_president)) { document.getElementById('wpIni').textContent = ini(d.working_president); document.getElementById('wpCard').hidden = false; }
+                }
+            }
+        } catch (e) { console.warn('Cloud connection issue. Showing the built-in names.'); }
+    </script>
 </body>
 </html>
