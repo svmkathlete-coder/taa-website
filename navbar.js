@@ -16,7 +16,7 @@ window.taaListed = (status) => !['Pending', 'Rejected', 'Suspended'].includes(st
     // Stylesheet goes in straight away so the page never flashes unstyled.
     if (!document.querySelector('link[data-taa-css]')) {
         const l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = 'taa.css?v=1'; l.setAttribute('data-taa-css', '');
+        l.rel = 'stylesheet'; l.href = 'taa.css?v=2'; l.setAttribute('data-taa-css', '');
         document.head.appendChild(l);
     }
 
