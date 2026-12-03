@@ -12,11 +12,13 @@ window.taaSafeUrl = (u) => {
 };
 window.taaListed = (status) => !['Pending', 'Rejected', 'Suspended'].includes(status);
 
+// Links to TAA's own channels. Leave a value empty to hide that button or icon everywhere.
+window.TAA_LINKS = window.TAA_LINKS || { whatsapp: '', instagram: '', facebook: '' };
 (function () {
     // Stylesheet goes in straight away so the page never flashes unstyled.
     if (!document.querySelector('link[data-taa-css]')) {
         const l = document.createElement('link');
-        l.rel = 'stylesheet'; l.href = 'taa.css?v=2'; l.setAttribute('data-taa-css', '');
+        l.rel = 'stylesheet'; l.href = 'taa.css?v=4'; l.setAttribute('data-taa-css', '');
         document.head.appendChild(l);
     }
 
@@ -59,6 +61,14 @@ window.taaListed = (status) => !['Pending', 'Rejected', 'Suspended'].includes(st
         </div></nav>
     </header>`;
 
+    const L = window.TAA_LINKS || {}, okLink = (u) => /^https:\/\//.test(u || '');
+    const ico = {
+        instagram: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg>',
+        facebook: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M14 21v-8h3l.5-3.5H14V7.7c0-1 .4-1.7 1.8-1.7h1.8V3.2C17 3.1 16 3 14.9 3 12.5 3 10.5 4.4 10.5 7.2V9.5H7.5V13h3v8"/></svg>',
+        whatsapp: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1.2-4.2A8 8 0 1 1 8.3 18.9z"/><path d="M9 9c.3 2.6 2.4 4.7 5 5l1.2-1.2-1.8-1-.8.6c-.9-.4-1.6-1.1-2-2l.6-.8-1-1.8z" fill="currentColor" stroke="none"/></svg>'
+    };
+    const socials = [['whatsapp', 'TAA on WhatsApp'], ['instagram', 'TAA on Instagram'], ['facebook', 'TAA on Facebook']]
+        .filter(([k]) => okLink(L[k])).map(([k, t]) => `<a href="${L[k]}" target="_blank" rel="noopener" aria-label="${t}" title="${t}">${ico[k]}</a>`).join('');
     const footerHTML = `
     <div class="tx-footer" role="contentinfo"><div class="tx-wrap">
         <div class="tx-fgrid">
@@ -76,7 +86,7 @@ window.taaListed = (status) => !['Pending', 'Rejected', 'Suspended'].includes(st
             <div><h3>TAA</h3><a href="about">About</a><a href="executive-body">Executive body</a><a href="contact">Contact</a><a href="privacy">Privacy and terms</a></div>
         </div>
         <div class="tx-fword" aria-hidden="true">Telangana Athletics</div>
-        <div class="tx-fbase"><span>&copy; ${new Date().getFullYear()} Telangana Athletics Association</span><span class="tx-flegal"><a href="privacy">Privacy and terms</a><span>telanganaathletics.in</span></span><a href="#top" class="tx-ftop" aria-label="Back to top"><span>Back to top</span><i aria-hidden="true">&uarr;</i></a></div>
+        <div class="tx-fbase"><span>&copy; ${new Date().getFullYear()} Telangana Athletics Association</span><span class="tx-flegal">${socials ? `<span class="tx-fsoc">${socials}</span>` : ""}<a href="privacy">Privacy and terms</a><span>telanganaathletics.in</span></span><a href="#top" class="tx-ftop" aria-label="Back to top"><span>Back to top</span><i aria-hidden="true">&uarr;</i></a></div>
     </div></div>`;
 
     function mountHeader() {

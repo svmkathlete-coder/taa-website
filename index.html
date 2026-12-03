@@ -13,7 +13,7 @@
     <meta property="og:title" content="Home - Telangana Athletics Association">
     <meta property="og:description" content="Official website of the Telangana Athletics Association: competitions, results, rankings, circulars, athlete registration and district associations.">
     <title>Home - Telangana Athletics Association</title>
-    <link rel="stylesheet" href="taa.css?v=2">
+    <link rel="stylesheet" href="taa.css?v=4">
     <link rel="stylesheet" href="home-map.css?v=2">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
@@ -45,6 +45,7 @@
 
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
+    <script src="district-colors.js"></script>
     <script src="navbar.js"></script>
     <script src="home-map.js?v=2" defer></script>
 
@@ -56,13 +57,9 @@
     <header class="hm-hero">
         <div class="tx-wrap hm-hero-grid">
           <div class="hm-hero-main">
-            <div class="hm-kicker">State governing body &middot; Track and field &middot; Telangana</div>
+            <div class="hm-eyb"><span>State governing body</span><i></i><span>Track &amp; field</span><i></i><span>Telangana</span></div>
             <h1 class="hm-h1" aria-label="Run the state."><span class="w" aria-hidden="true"><span>Run</span></span> <span class="w" aria-hidden="true"><span>the</span></span> <span class="w" aria-hidden="true"><span>state.</span></span></h1>
             <div class="hm-hero-foot">
-                <div>
-                    <p class="hm-lead">Calendar, results and registration for every athlete, coach and official in Telangana, from the 33 districts up.</p>
-                    <div class="hm-cta"><a class="tx-btn" href="join">Join TAA</a><a class="tx-btn line" href="events">Events calendar</a></div>
-                </div>
                 <div class="hm-count" id="countBlock" hidden>
                     <div id="countLabel">Next meet</div>
                     <div class="hm-cells" id="countCells">
@@ -87,13 +84,16 @@
         <div class="tx-wrap">
             <div class="hm-head tx-rv" data-reveal>
                 <h2 class="hm-h2">Calendar</h2>
-                <a class="hm-more" href="events">Full season calendar &rarr;</a>
-            </div>
-            <div class="hm-tabs" id="calTabs" role="tablist" aria-label="Calendar view" hidden>
-                <button type="button" role="tab" id="tabU" aria-selected="true" aria-controls="board">Upcoming <em id="nU">0</em></button>
-                <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="board"><span id="sLbl">Season</span> <em id="nS">0</em></button>
+                <div class="hm-tabs" id="calTabs" role="tablist" aria-label="Calendar view" hidden>
+                    <button type="button" role="tab" id="tabU" aria-selected="true" aria-controls="board">Upcoming <em id="nU">0</em></button>
+                    <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="board"><span id="sLbl">Season</span> <em id="nS">0</em></button>
+                </div>
             </div>
             <div class="hm-board" id="board" role="tabpanel"></div>
+            <div class="hm-calfoot" id="calFoot" hidden>
+                <span>Dates can change &middot; always check the latest circular</span>
+                <button type="button" class="tx-btn line" id="icsAll">Download full calendar</button>
+            </div>
         </div>
     </section>
 
@@ -109,12 +109,11 @@
             <div class="tx-rv" data-reveal>
                 <div class="hm-eyebrow">Join TAA</div>
                 <h2 class="hm-h2" style="white-space:nowrap">Three ways in</h2>
-                <p>Register once. TAA checks your documents and approves your profile, usually within 7 to 15 days.</p>
             </div>
             <div class="hm-way-list">
-                <a class="hm-way tx-rv" data-reveal href="join"><span class="n">01</span><span><h3>Athletes</h3><span class="s">Compete for your district and the state. Date of birth is verified once, then locked.</span></span><span class="a">&rarr;</span></a>
-                <a class="hm-way tx-rv" data-reveal href="join"><span class="n">02</span><span><h3>Coaches</h3><span class="s">Get on the state register and stay linked to your athletes.</span></span><span class="a">&rarr;</span></a>
-                <a class="hm-way tx-rv" data-reveal href="join"><span class="n">03</span><span><h3>Technical officials</h3><span class="s">Register your qualifications and be considered for state and national meets.</span></span><span class="a">&rarr;</span></a>
+                <a class="hm-way tx-rv" data-reveal href="join"><span class="n">01</span><span><h3>Athletes</h3><span class="s">Wear your district&rsquo;s colours.</span></span><span class="a">&rarr;</span></a>
+                <a class="hm-way tx-rv" data-reveal href="join"><span class="n">02</span><span><h3>Coaches</h3><span class="s">Get on the state register.</span></span><span class="a">&rarr;</span></a>
+                <a class="hm-way tx-rv" data-reveal href="join"><span class="n">03</span><span><h3>Technical officials</h3><span class="s">Officiate state and national meets.</span></span><span class="a">&rarr;</span></a>
             </div>
         </div>
     </section>
@@ -159,6 +158,21 @@
         </div>
     </section>
 
+    <section class="hm-nl" id="newsletter" hidden>
+        <div class="tx-wrap hm-nl-in">
+            <div>
+                <div class="k">Stay in the loop</div>
+                <h2>News that comes to you</h2>
+                <p>Circulars, meet dates and results on WhatsApp. Sent only when there is something to say. Leave whenever you like.</p>
+            </div>
+            <div>
+                <a class="hm-nl-b" id="nlGo" href="#" target="_blank" rel="noopener">Follow on WhatsApp <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a>
+                <div class="hm-nl-c"><span>Circulars</span><span>Results</span><span>Events</span><span>Education</span></div>
+                <p class="hm-nl-n">Same list as the circulars. Your number is never shown to anyone.</p>
+            </div>
+        </div>
+    </section>
+
     <div id="footer-container"></div>
 
     <script>
@@ -176,34 +190,77 @@
         var meets = all.slice();
         var upcoming = [];
 
+        function dow(d) { return ['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]; }
+        function dayLabel(m) { var r = CAL.range(m).start; return [String(r.getDate()).padStart(2, '0'), DAYS.m[r.getMonth()] + ' ' + r.getFullYear() + '<br>' + dow(r)]; }
+        function dot(m) { return '<i style="background:' + esc(window.TAA_DCOL ? window.TAA_DCOL.of(m.venue) : '#FFB85C') + '"></i>'; }
+        function inDays(m) {
+            var s = CAL.range(m).start, n = new Date(); s = new Date(s.getFullYear(), s.getMonth(), s.getDate()); n = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+            var d = Math.round((s - n) / 86400000);
+            return d <= 0 ? (d === 0 ? 'Today' : 'On now') : 'In ' + d + ' day' + (d === 1 ? '' : 's');
+        }
+        // Calendar files (.ics): one meet, or a whole list. Built in the browser from the same list shown on the page.
+        function icsText(list) {
+            var p2 = function (n) { return String(n).padStart(2, '0'); };
+            var d8 = function (d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()); };
+            var cl = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
+            var now = new Date(), stamp = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
+            var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Telangana Athletics Association//Calendar//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:TAA competition calendar'];
+            list.forEach(function (m) {
+                var r = CAL.range(m), end = new Date(r.end.getFullYear(), r.end.getMonth(), r.end.getDate() + 1);
+                var uid = d8(r.start) + '-' + plain(m.fullTitle || m.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '@telanganaathletics.in';
+                out.push('BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d8(r.start), 'DTEND;VALUE=DATE:' + d8(end),
+                    'SUMMARY:' + cl(plain(m.fullTitle || m.title)), 'LOCATION:' + cl(m.venue || ''), 'DESCRIPTION:' + cl('Dates can change. Check the latest circular at telanganaathletics.in'), 'END:VEVENT');
+            });
+            out.push('END:VCALENDAR');
+            return out.join('\r\n') + '\r\n';
+        }
+        function saveIcs(list, name) {
+            var blob = new Blob([icsText(list)], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+            a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+            setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+
+        var seasonList = [], season0 = 0;
         function renderBoard() {
             var tidy = CAL.tidy(meets); // numbered for display; origTitle keeps the key
             upcoming = CAL.upcoming(tidy);
-            var now = new Date(), y0 = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
-            var season = tidy.filter(function (m) { var a = CAL.range(m).start; return m.status !== 'Cancelled' && a >= new Date(y0, 3, 1) && a < new Date(y0 + 1, 3, 1); })
+            var now = new Date(), y0 = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1; season0 = y0;
+            seasonList = tidy.filter(function (m) { var a = CAL.range(m).start; return m.status !== 'Cancelled' && a >= new Date(y0, 3, 1) && a < new Date(y0 + 1, 3, 1); })
                 .sort(function (a, b) { return CAL.range(a).start - CAL.range(b).start; });
             var board = document.getElementById('board'), tabs = document.getElementById('calTabs');
-            var mode = 'u';
-            function rows(list, first) {
-                if (!list.length) return '<div class="hm-empty">The next season’s calendar will be published here soon.</div>';
-                return list.map(function (m, i) {
-                    var done = m.status === 'Completed' || CAL.range(m).end < new Date();
-                    return '<a class="hm-row tx-rv' + (done ? ' done' : '') + '" data-reveal href="events"><span class="d">' + esc(label(m)) + '</span><span class="t">' + esc(plain(m.fullTitle || m.title)) + '</span><span class="v">' + esc(m.venue || '') + '</span><span class="g">' + (first && i === 0 ? 'NEXT &rarr;' : done ? 'DONE' : '&rarr;') + '</span></a>';
-                }).join('');
+            function upRows() {
+                if (!upcoming.length) return '<div class="hm-empty">The next season’s calendar will be published here soon.</div>';
+                return '<div class="hm-up">' + upcoming.map(function (m, i) {
+                    var d = dayLabel(m);
+                    return '<div class="hm-cr' + (i === 0 ? ' first' : '') + '"><a class="hm-crl" href="events" aria-label="' + esc(plain(m.fullTitle || m.title)) + '"></a>' +
+                        '<span class="cd"><b>' + d[0] + '</b><span>' + d[1] + '</span></span>' +
+                        '<span class="cm"><span class="ct">' + esc(plain(m.fullTitle || m.title)) + '</span><span class="cv">' + dot(m) + esc(m.venue || '') + '</span></span>' +
+                        '<span class="cx">' + (i === 0 ? '<span class="nx"><i></i>Next meet</span>' : '') + '<span class="ci">' + inDays(m) + '</span></span>' +
+                        '<span class="cg"><button type="button" class="cadd" data-i="' + i + '">+ Add to calendar</button><span class="car" aria-hidden="true">&rarr;</span></span></div>';
+                }).join('') + '</div>';
+            }
+            function seasonRows() {
+                if (!seasonList.length) return '<div class="hm-empty">The season’s calendar will be published here soon.</div>';
+                return '<div class="hm-sea">' + seasonList.map(function (m) {
+                    return '<a class="hm-sr" href="events"><span class="sd">' + esc(label(m)) + '</span><span class="st">' + esc(plain(m.fullTitle || m.title)) + '</span><span class="sv">' + dot(m) + esc(m.venue || '') + '</span></a>';
+                }).join('') + '</div>';
             }
             function show(k) {
-                mode = k;
-                board.innerHTML = k === 'u' ? rows(upcoming, true) : rows(season, false);
+                board.innerHTML = k === 'u' ? upRows() : seasonRows();
                 document.getElementById('tabU').setAttribute('aria-selected', k === 'u');
                 document.getElementById('tabS').setAttribute('aria-selected', k === 's');
-                board.querySelectorAll('.tx-rv').forEach(function (n) { n.classList.add('in'); });
+                if (k === 'u') board.querySelectorAll('.cadd').forEach(function (b) {
+                    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); var m = upcoming[+b.dataset.i]; saveIcs([m], 'taa-' + CAL.sortKey(m) + '.ics'); };
+                });
             }
             document.getElementById('nU').textContent = upcoming.length;
-            document.getElementById('nS').textContent = season.length;
+            document.getElementById('nS').textContent = seasonList.length;
             document.getElementById('sLbl').textContent = 'Season ' + y0 + '–' + String(y0 + 1).slice(2);
-            tabs.hidden = !(upcoming.length || season.length);
+            tabs.hidden = !(upcoming.length || seasonList.length);
+            document.getElementById('calFoot').hidden = !seasonList.length;
             document.getElementById('tabU').onclick = function () { show('u'); };
             document.getElementById('tabS').onclick = function () { show('s'); };
+            document.getElementById('icsAll').onclick = function () { saveIcs(seasonList, 'taa-calendar-' + y0 + '-' + String(y0 + 1).slice(2) + '.ics'); };
             show('u');
             startCountdown();
         }
@@ -254,9 +311,10 @@
         }
 
         // Districts
+        (function () { var L = window.TAA_LINKS || {}, sec = document.getElementById('newsletter'); if (L.whatsapp && /^https:\/\//.test(L.whatsapp)) { document.getElementById('nlGo').href = L.whatsapp; sec.hidden = false; } })();
         var ACAD = [['BSC (ARTL)','Boys Sports Company (Artillery Centre), Hyderabad'],['RSH Warangal','Regional Sports Hostel, Warangal'],['RSS Adilabad','Regional Sports School, Adilabad'],['RSS Karimnagar','Regional Sports School, Karimnagar'],['SAI STC Gachibowli','Sports Authority of India Sports Training Centre, Gachibowli, Hyderabad'],['SATS Khammam','Sports Authority of Telangana State Sports Hostel, Khammam'],['TSS Hakimpet','Telangana Sports School, Hakimpet, Hyderabad'],['TSS Hanumakonda','Telangana Sports School, Hanumakonda']];
         document.getElementById('academies').innerHTML = ACAD.map(function (a) { return '<div><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div>'; }).join('');
-        document.getElementById('districts').innerHTML = (window.TAA_DISTRICTS || []).map(function (d) { return '<div>' + esc(d) + '</div>'; }).join('');
+        document.getElementById('districts').innerHTML = (window.TAA_DISTRICTS || []).map(function (d) { return '<div class="dch">' + esc(d) + '</div>'; }).join('');
     })();
     </script>
 
