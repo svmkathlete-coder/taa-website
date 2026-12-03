@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <title>Add Another Role - TAA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <script type="module" src="firebase-init.js"></script>
+    <script type="module" src="auth.js"></script>
+    <style>
+        :root { --primary: #0056b3; --accent: #FF8C00; --white: #fff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Open Sans', sans-serif; background: #f4f7f6; color: #333; line-height: 1.6; min-height: 100vh; }
+        .bar { background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.08); padding: 10px 20px; display: flex; align-items: center; gap: 12px; }
+        .bar img { width: 46px; height: 46px; }
+        .bar b { font-family: 'Montserrat'; color: var(--primary); }
+        .wrap { max-width: 760px; margin: 28px auto; padding: 0 16px 60px; }
+        .card { background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 30px; }
+        h1 { font-family: 'Montserrat'; font-size: 1.4em; color: #0f172a; margin-bottom: 6px; }
+        h3 { font-family: 'Montserrat'; font-size: 1em; color: var(--primary); margin: 22px 0 10px; }
+        p.lead { color: #64748b; font-size: 0.92em; margin-bottom: 18px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .span2 { grid-column: span 2; }
+        label { display: block; font-weight: 700; font-size: 0.75em; color: #475569; margin-bottom: 6px; text-transform: uppercase; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.95em; font-weight: 600; color: #1e293b; outline: none; background: #fff; }
+        input:focus, select:focus { border-color: var(--primary); }
+        .help { font-size: 0.78em; color: #64748b; margin-top: 4px; font-weight: 400; text-transform: none; }
+        .btn { display: inline-block; background: var(--primary); color: #fff; border: none; padding: 14px 26px; border-radius: 8px; font-weight: 800; font-family: 'Montserrat'; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; font-size: 0.9em; margin-top: 22px; }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .btn.light { background: #e2e8f0; color: #334155; margin-left: 8px; }
+        .err { background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 8px; font-size: 0.85em; font-weight: 700; margin-top: 16px; display: none; }
+        .ok { text-align: center; padding: 10px 0; }
+        .ok .tick { width: 60px; height: 60px; border-radius: 50%; background: #dcfce7; color: #16a34a; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; }
+        .roles { display: flex; gap: 10px; flex-wrap: wrap; margin: 6px 0 4px; }
+        .chip { padding: 6px 12px; border-radius: 20px; font-size: 0.78em; font-weight: 800; }
+        .chip.have { background: #dcfce7; color: #166534; } .chip.wait { background: #fef3c7; color: #92400e; }
+        .check { display: flex; gap: 12px; align-items: flex-start; font-size: 0.88em; margin-top: 18px; }
+        .check input { width: 20px; height: 20px; margin-top: 3px; flex-shrink: 0; }
+        .hide { display: none; }
+        @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .span2 { grid-column: span 1; } .card { padding: 22px 18px; } }
+    </style>
+</head>
+<body>
+<div class="bar"><a href="/"><img src="LOGO.jfif" alt="TAA"></a><b>Telangana Athletics Association</b></div>
+
+<div class="wrap"><div class="card" id="card">
+    <div id="loading"><h1>One moment</h1><p class="lead">Loading your account...</p></div>
+
+    <div id="main" class="hide">
+        <h1>Add another role</h1>
+        <p class="lead">Use one account for every role you hold. AFI gives a separate ID for each role, so you enter the ID for the new role below. TAA checks it before the role is switched on.</p>
+        <div class="roles" id="haveRoles"></div>
+
+        <form id="form" autocomplete="off">
+            <h3>1. Which role do you want to add?</h3>
+            <select id="roleSel" required></select>
+
+            <div id="coachFields" class="hide">
+                <h3>2. Coaching details</h3>
+                <div class="grid">
+                    <div><label for="c_afi">AFI Coach ID*</label><input id="c_afi" style="text-transform: uppercase;" placeholder="Your AFI ID as a coach"></div>
+                    <div><label for="c_level">Coaching level*</label>
+                        <select id="c_level"><option value="">Select level</option>
+                            <option>World Athletics Level 1</option><option>World Athletics Level 2</option><option>World Athletics Level 3</option>
+                            <option>Pre-Level 1 (AFI Level 1)</option><option>NIS Diploma (Full Time)</option><option>NIS Certificate Course</option>
+                            <option>B.P.Ed / M.P.Ed</option><option>International Participation</option><option>National Participation</option><option>PET Teacher</option>
+                        </select></div>
+                    <div><label for="c_exp">Coaching experience (years)*</label><input id="c_exp" type="number" min="0" max="80"></div>
+                    <div><label for="c_spec">Primary specialization*</label><input id="c_spec" placeholder="e.g. Sprints, Jumps" maxlength="60"></div>
+                    <div class="span2"><label for="c_place">Place of coaching*</label><input id="c_place" placeholder="Stadium or academy name" maxlength="100"></div>
+                    <div class="span2"><label for="c_cert">Certificate*</label><input id="c_cert" type="file" accept="image/*,application/pdf"><div class="help">A clear photo or PDF of your coaching certificate. Up to 10 MB.</div></div>
+                </div>
+            </div>
+
+            <div id="officialFields" class="hide">
+                <h3>2. Official details</h3>
+                <div class="grid">
+                    <div class="span2"><label for="o_afi">AFI Official ID*</label><input id="o_afi" style="text-transform: uppercase;" placeholder="Your AFI ID as an official"></div>
+                    <div><label for="o_type">Official type*</label>
+                        <select id="o_type"><option value="">Select type</option>
+                            <option>International Technical Official</option><option>National Technical Official</option>
+                            <option>State Technical Official</option><option>District Technical Official</option></select></div>
+                    <div><label for="o_level">Level*</label><select id="o_level"><option value="">Select level</option></select></div>
+                    <div><label for="o_exam">Exam date*</label><input id="o_exam" type="date"></div>
+                    <div><label for="o_spec">Primary specialty*</label>
+                        <select id="o_spec"><option value="">Select specialty</option>
+                            <option>Starter</option><option>Photo Finish Judge</option><option>Technical Manager</option><option>Jury of Appeal</option>
+                            <option>Track Judge</option><option>Field Judge</option><option>Anti-Doping Official</option><option>Call Room Manager</option>
+                            <option>Competition Director</option><option>Race Walk Judge</option></select></div>
+                    <div><label for="o_cert">Certificate*</label><input id="o_cert" type="file" accept="image/*,application/pdf"></div>
+                    <div><label for="o_id">ID proof*</label><input id="o_id" type="file" accept="image/*,application/pdf"></div>
+                </div>
+            </div>
+
+            <div id="common" class="hide">
+                <h3>3. Confirm it is you</h3>
+                <div class="grid">
+                    <div class="span2"><label for="aadhaar">Aadhaar number*</label><input id="aadhaar" maxlength="12" inputmode="numeric" autocomplete="off" placeholder="12 digit number">
+                        <div class="help">Used once to make sure one person is not registered twice in the same role. The number itself is never saved.</div></div>
+                </div>
+                <label class="check"><input type="checkbox" id="truth"><span>The details I have given are true, and TAA may check them with AFI.</span></label>
+            </div>
+
+            <div id="err" class="err"></div>
+            <button class="btn hide" id="go" type="submit">Submit for approval</button>
+            <a class="btn light" id="back" href="login.html">Back</a>
+        </form>
+    </div>
+
+    <div id="done" class="hide ok"><div class="tick">&#10003;</div><h1>Sent for approval</h1>
+        <p class="lead" id="doneText"></p><a class="btn" id="dashLink" href="login.html">Back to my dashboard</a></div>
+
+    <div id="none" class="hide"><h1>Nothing more to add</h1><p class="lead">Your account already holds every role that can be added here.</p><a class="btn" id="dashLink2" href="login.html">Back to my dashboard</a></div>
+</div></div>
+
+<script type="module">
+    import { doc, setDoc, deleteDoc, getDocs, collection, query, where }
+        from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+    import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+    import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
+
+    const $ = id => document.getElementById(id);
+    const LEVELS = {
+        "International Technical Official": ["WA Referee Bronze", "WA Referee Silver", "WA Race Walk Judge Bronze", "WA Race Walk Judge Silver", "WA Competition Director"],
+        "National Technical Official": ["NTO", "Level 1 (TOECS Level 1)", "National Race Walk Judge"],
+        "State Technical Official": ["FSTO", "FTO"],
+        "District Technical Official": ["DTO"]
+    };
+    // Roles that can be added on this page (the Athlete role is added in the next release).
+    const ADDABLE = ["Coach", "Official"];
+    const HASH_PREFIX = { Coach: "COACH|", Official: "OFFICIAL|", Athlete: "" };   // same fingerprints as the registration pages
+
+    async function sha256Hex(text) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    const show = id => ['loading', 'main', 'done', 'none'].forEach(s => $(s).classList.toggle('hide', s !== id));
+    const fail = m => { $('err').textContent = m; $('err').style.display = 'block'; };
+
+    window.TAA_AUTH.guard(["Athlete", "Coach", "Official"], async (profile) => {
+        const home = window.TAA_AUTH.dashboardFor(profile.role);
+        ['back', 'dashLink', 'dashLink2'].forEach(i => $(i).setAttribute('href', home));
+
+        if (!['Approved', 'Verified'].includes(profile.status)) {
+            $('none').querySelector('h1').textContent = 'Not available yet';
+            $('none').querySelector('p').textContent = 'You can add another role once TAA has approved your registration for your current role.';
+            show('none'); return;
+        }
+        let added = [];
+        try {
+            const snap = await getDocs(query(collection(window.db, "role_profiles"), where("uid", "==", profile.uid)));
+            added = snap.docs.map(d => d.data());
+        } catch (e) { console.warn('Could not read added roles', e); }
+
+        const held = [profile.role, ...added.map(a => a.role)];
+        $('haveRoles').innerHTML = '';
+        held.forEach((r, i) => {
+            const st = i === 0 ? profile.status : (added[i - 1].status || 'Pending');
+            const ok = ['Approved', 'Verified'].includes(st);
+            const c = document.createElement('span'); c.className = 'chip ' + (ok ? 'have' : 'wait');
+            c.textContent = r + (ok ? '' : ' (waiting for approval)'); $('haveRoles').appendChild(c);
+        });
+
+        const options = ADDABLE.filter(r => !held.includes(r));
+        if (!options.length) { show('none'); return; }
+        $('roleSel').innerHTML = '<option value="">Choose a role</option>' + options.map(r => `<option value="${r}">${r}</option>`).join('');
+        show('main');
+
+        $('o_type').addEventListener('change', function () {
+            $('o_level').innerHTML = '<option value="">Select level</option>' + (LEVELS[this.value] || []).map(l => `<option>${l}</option>`).join('');
+        });
+        $('roleSel').addEventListener('change', function () {
+            $('coachFields').classList.toggle('hide', this.value !== 'Coach');
+            $('officialFields').classList.toggle('hide', this.value !== 'Official');
+            $('common').classList.toggle('hide', !this.value);
+            $('go').classList.toggle('hide', !this.value);
+            $('err').style.display = 'none';
+        });
+
+        $('form').addEventListener('submit', async ev => {
+            ev.preventDefault(); $('err').style.display = 'none';
+            const role = $('roleSel').value; if (!role) return fail('Please choose a role.');
+            const val = id => $(id).value.trim();
+            let afi, extra = {}, files = [];
+            if (role === 'Coach') {
+                afi = val('c_afi').toUpperCase();
+                extra = { level: val('c_level'), experience: Number(val('c_exp')), specialty: val('c_spec'), coaching_place: val('c_place') };
+                if (!afi || !extra.level || val('c_exp') === '' || !extra.specialty || !extra.coaching_place) return fail('Please fill in every coaching detail.');
+                if (!$('c_cert').files[0]) return fail('Please attach your certificate.');
+                files = [['certificate_url', $('c_cert').files[0], 'coach-certificate']];
+            } else {
+                afi = val('o_afi').toUpperCase();
+                extra = { official_type: val('o_type'), level: val('o_level'), exam_date: val('o_exam'), specialty: val('o_spec') };
+                if (!afi || !extra.official_type || !extra.level || !extra.exam_date || !extra.specialty) return fail('Please fill in every official detail.');
+                if (!$('o_cert').files[0] || !$('o_id').files[0]) return fail('Please attach your certificate and ID proof.');
+                files = [['certificate_url', $('o_cert').files[0], 'official-certificate'], ['id_proof_url', $('o_id').files[0], 'official-id-proof']];
+            }
+            if (afi.length < 3 || afi.length > 40 || /[\/\s]/.test(afi)) return fail('Please check the AFI ID. It should have no spaces or slashes.');
+            for (const f of files) { if (f[1].size >= 10 * 1024 * 1024) return fail('Each file must be smaller than 10 MB.'); }
+            const aad = val('aadhaar');
+            if (!isValidAadhaar(aad)) return fail('Please check the Aadhaar number. It must be 12 digits exactly as printed on the card.');
+            if (profile.aadhaar_last4 && aadhaarLast4(aad) !== profile.aadhaar_last4) return fail('This Aadhaar number does not match the one on your account. Please enter your own number.');
+            if (!$('truth').checked) return fail('Please tick the confirmation box.');
+
+            const btn = $('go'); btn.disabled = true; btn.textContent = 'Submitting...';
+            const uid = profile.uid, claimed = [];
+            const aadHash = await sha256Hex(HASH_PREFIX[role] + aad);
+            try {
+                try { await setDoc(doc(window.db, "afi_uid_index", afi), { claimedAt: new Date().toISOString(), claimedBy: uid }); claimed.push(["afi_uid_index", afi]); }
+                catch (e) { throw new Error("This AFI ID is already registered. Please check it, or contact the TAA office."); }
+                try { await setDoc(doc(window.db, "aadhaar_index", aadHash), { claimedAt: new Date().toISOString(), claimedBy: uid }); claimed.push(["aadhaar_index", aadHash]); }
+                catch (e) { throw new Error("This Aadhaar number is already registered as " + (role === 'Coach' ? 'a coach' : 'an official') + ". Please contact the TAA office."); }
+
+                btn.textContent = 'Uploading documents...';
+                const data = { uid, role, status: 'Pending', afi_uid: afi, createdAt: new Date().toISOString(), ...extra };
+                for (const [field, file, label] of files) {
+                    const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+                    const r = ref(window.storage, `users/${uid}/${label}.${ext}`);
+                    await uploadBytes(r, file); data[field] = await getDownloadURL(r);
+                }
+                btn.textContent = 'Saving...';
+                await setDoc(doc(window.db, "role_profiles", uid + "_" + role), data);
+
+                $('doneText').textContent = 'Your ' + role.toLowerCase() + ' role has been sent to TAA for checking. You will get an e-mail when it is approved, and then you can switch to it from your dashboard.';
+                show('done');
+            } catch (err) {
+                console.error(err);
+                for (const [c, id] of claimed) { try { await deleteDoc(doc(window.db, c, id)); } catch (_) {} }
+                fail(err && err.message && !/permission|insufficient/i.test(err.message) ? err.message : 'Could not save this role. Please try again, or contact the TAA office.');
+                btn.disabled = false; btn.textContent = 'Submit for approval';
+            }
+        });
+    });
+</script>
+</body>
+</html>
