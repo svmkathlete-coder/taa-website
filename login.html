@@ -7,108 +7,72 @@
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="description" content="Sign in to the Telangana Athletics Association portal.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Secure Login - TAA">
+    <meta property="og:title" content="Sign in - Telangana Athletics Association">
     <meta property="og:description" content="Sign in to the Telangana Athletics Association portal.">
-    <title>Secure Login - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-
+    <title>Sign in - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="login.css?v=1">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
     <script type="module" src="auth.js"></script>
-
-    <style>
-        :root { --primary: #0056b3; --accent: #FF8C00; --bg: #f8fafc; --text: #334155; --white: #ffffff; }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-
-        body {
-            font-family: 'Open Sans', sans-serif;
-            background: linear-gradient(135deg, rgba(0,26,53,0.95), rgba(0,86,179,0.9));
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .login-page-container { flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
-        .login-wrapper { background: white; padding: 40px; border-radius: 16px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); width: 100%; max-width: 420px; text-align: center; position: relative; overflow: hidden; }
-        .logo { width: 70px; margin-bottom: 15px; }
-        h2 { font-family: 'Montserrat'; color: #0f172a; font-size: 1.4em; margin-bottom: 5px; text-transform: uppercase; }
-        p.subtitle { color: #64748b; font-size: 0.85em; margin-bottom: 25px; line-height: 1.4; }
-
-        .form-group { text-align: left; margin-bottom: 18px; }
-        .form-group label { display: block; font-weight: 700; font-size: 0.75em; color: #475569; margin-bottom: 6px; text-transform: uppercase; }
-        .form-control { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-family: 'Open Sans'; font-size: 0.95em; outline: none; transition: 0.2s; font-weight: 600; color: #1e293b; }
-        .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,86,179,0.1); }
-
-        .password-wrapper { position: relative; display: flex; align-items: center; }
-        .toggle-password-btn { position: absolute; right: 10px; background: none; border: none; color: #94a3b8; cursor: pointer; display: flex; align-items: center; }
-        .toggle-password-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
-
-        .btn-primary { width: 100%; background: var(--primary); color: white; border: none; padding: 14px; border-radius: 8px; font-weight: 800; font-family: 'Montserrat'; cursor: pointer; transition: 0.2s; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; }
-        .btn-primary:hover { background: #004494; transform: translateY(-2px); }
-        .btn-primary:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
-
-        .links-grid { display: flex; justify-content: space-between; margin-top: 20px; font-size: 0.8em; font-weight: 700; }
-        .links-grid a { color: var(--primary); text-decoration: none; }
-
-        .error-msg { color: #ef4444; font-size: 0.8em; margin-top: 15px; font-weight: 700; display: none; background: #fee2e2; padding: 10px; border-radius: 6px; }
-        .info-msg { color: #0369a1; font-size: 0.8em; margin-top: 15px; font-weight: 700; display: none; background: #e0f2fe; padding: 10px; border-radius: 6px; }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
 
-    <div class="login-page-container">
-        <div class="login-wrapper">
-            <img src="LOGO.jfif" alt="TAA Logo" class="logo">
-
-            <h2>Secure Portal</h2>
-            <p class="subtitle">Unified Login for Athletics Community</p>
-
-            <form id="loginForm">
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="emailInput" class="form-control" placeholder="you@example.com" autocomplete="username" required>
-                </div>
-
-                <div class="form-group">
-                    <label>Password</label>
-                    <div class="password-wrapper">
-                        <input type="password" id="passwordInput" class="form-control" placeholder="••••••••" autocomplete="current-password" required>
-                        <button type="button" class="toggle-password-btn" onclick="togglePassword()">
-                            <svg id="eyeIcon" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        </button>
+    <main class="lx" id="top">
+    <div class="lx-in">
+        <div class="lg">
+            <aside class="lp">
+                <svg class="lns" viewBox="0 0 600 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="rotate(-12 300 350)" stroke="rgba(255,255,255,.16)" stroke-width="3" fill="none"><path d="M-100 150H700M-100 250H700M-100 350H700M-100 450H700M-100 550H700"/></g><circle cx="430" cy="300" r="12" fill="#FF8C00"/></svg>
+                <div class="lp-l">Member portal</div>
+                <h1>Welcome back</h1>
+                <p>Sign in to follow your registration, update your profile and take part in TAA competitions.</p>
+                <ul>
+                    <li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>See where your registration stands</li>
+                    <li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Update your events and details</li>
+                    <li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Download your TAA ID</li>
+                    <li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Coaches confirm their athletes here</li>
+                </ul>
+            </aside>
+            <div class="lf">
+                <form class="fm" id="loginForm">
+                    <h2>Sign in</h2>
+                    <p class="fs">One login for athletes, coaches, officials and district secretaries.</p>
+                    <div id="loginError" class="er" role="alert"></div>
+                    <div id="loginInfo" class="ok" role="status"></div>
+                    <div class="ff">
+                        <label class="fld"><span>Email address <i>*</i></span><input type="email" id="emailInput" placeholder="you@example.com" autocomplete="username" required></label>
+                        <label class="fld"><span>Password <i>*</i></span><div class="pw"><input type="password" id="passwordInput" placeholder="Your password" autocomplete="current-password" required><button type="button" class="pwt" onclick="togglePassword()" aria-label="Show or hide password"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
                     </div>
-                </div>
-
-                <div id="loginError" class="error-msg"></div>
-                <div id="loginInfo" class="info-msg"></div>
-                <button id="loginBtn" type="submit" class="btn-primary">Login</button>
-
-                <div class="links-grid">
-                    <a href="#" onclick="window.toggleReset(event)">Forgot Password?</a>
-                    <a href="join">New here? Join TAA</a>
-                </div>
-            </form>
-
-            <form id="resetForm" style="display:none; text-align:left; margin-top:20px; border-top: 1px solid #e2e8f0; padding-top:20px;">
-                <p class="subtitle" style="margin-bottom:15px;">Enter your account email and we'll send you a secure link to reset your password.</p>
-                <div class="form-group">
-                    <label>Email Address</label>
-                    <input type="email" id="resetEmailInput" class="form-control" placeholder="you@example.com" required>
-                </div>
-                <div id="resetError" class="error-msg"></div>
-                <div id="resetInfo" class="info-msg"></div>
-                <button id="resetBtn" type="submit" class="btn-primary">Send Reset Link</button>
-                <div class="links-grid" style="justify-content:center; margin-top:15px;">
-                    <a href="#" onclick="window.toggleReset(event)">← Back to Login</a>
-                </div>
-            </form>
+                    <div class="fr"><a class="fl2" href="#" onclick="window.toggleReset(event)">Forgot password?</a></div>
+                    <button id="loginBtn" type="submit" class="lbtn">Sign in</button>
+                    <div class="nw">New here? <a href="join">Join TAA</a></div>
+                </form>
+                <form class="fm" id="resetForm" style="display:none">
+                    <h2>Reset password</h2>
+                    <p class="fs">Enter your account email. We will send a secure link to choose a new password.</p>
+                    <div id="resetError" class="er" role="alert"></div>
+                    <div id="resetInfo" class="ok" role="status"></div>
+                    <div class="ff"><label class="fld"><span>Email address <i>*</i></span><input type="email" id="resetEmailInput" placeholder="you@example.com" required></label></div>
+                    <button id="resetBtn" type="submit" class="lbtn">Send reset link</button>
+                    <a class="fl2 bk3" href="#" onclick="window.toggleReset(event)">&larr; Back to sign in</a>
+                </form>
+            </div>
+        </div>
+        <div class="hp">
+            <div class="hc"><div class="fl">Registration pending?</div><h3>You can still sign in</h3><p>Sign in at any time to see where your registration stands.</p></div>
+            <div class="hc"><div class="fl">Parent or guardian?</div><h3>Manage your child’s profile</h3><p>Use the email you gave at registration to sign in and see your child’s documents and consent.</p></div>
+            <div class="hc"><div class="fl">Cannot sign in?</div><h3>Ask TAA for help</h3><p>If you no longer have access to your email, contact TAA with your AFI ID.</p><a class="hl" href="contact">Contact TAA &rarr;</a></div>
         </div>
     </div>
+    </main>
 
+    <div id="footer-container"></div>
     <script type="module">
         window.togglePassword = function() {
             const p = document.getElementById('passwordInput');
@@ -122,6 +86,7 @@
             const showingReset = resetForm.style.display === 'none';
             loginForm.style.display = showingReset ? 'none' : 'block';
             resetForm.style.display = showingReset ? 'block' : 'none';
+            (showingReset ? document.getElementById('resetEmailInput') : document.getElementById('emailInput')).focus();
         };
 
         document.getElementById('resetForm').addEventListener('submit', async function(e) {
@@ -147,7 +112,7 @@
                 errorBox.style.display = 'block';
             } finally {
                 btn.disabled = false;
-                btn.innerText = "Send Reset Link";
+                btn.innerText = "Send reset link";
             }
         });
 
@@ -172,14 +137,14 @@
                     infoBox.innerText = "Your registration is awaiting TAA admin approval. You'll be notified by email once verified.";
                     infoBox.style.display = 'block';
                     btn.disabled = false;
-                    btn.innerText = "Login";
+                    btn.innerText = "Sign in";
                     return;
                 }
                 if (profile.status === "Rejected" || profile.status === "Suspended") {
                     errorBox.innerText = "Your account is not active. Please contact the TAA office.";
                     errorBox.style.display = 'block';
                     btn.disabled = false;
-                    btn.innerText = "Login";
+                    btn.innerText = "Sign in";
                     return;
                 }
 
@@ -189,11 +154,9 @@
                 errorBox.innerText = window.TAA_AUTH.friendlyError(err);
                 errorBox.style.display = 'block';
                 btn.disabled = false;
-                btn.innerText = "Login";
+                btn.innerText = "Sign in";
             }
         });
     </script>
-
-    <div id="footer-container"></div>
 </body>
 </html>

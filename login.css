@@ -1,0 +1,44 @@
+/* Sign-in page. Drawn from the approved Login design; sign-in behaviour is unchanged (script in login.html, auth.js). */
+.lx{background:var(--tx-ground);color:var(--tx-ink);padding:56px 64px 90px}
+.lx-in{max-width:1440px;margin:0 auto}
+.lg{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);min-height:640px;border:2px solid var(--tx-ink)}
+.lp{position:relative;background:var(--tx-ink);color:#fff;padding:54px 50px;overflow:hidden;isolation:isolate;border-top:8px solid var(--tx-orange)}
+.lns{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.lp-l{font:400 12px var(--tx-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx-soft)}
+.lp h1{margin:14px 0 16px;font-family:var(--tx-disp);font-size:118px;font-weight:900;line-height:.82;text-transform:uppercase}
+.lp p{margin:0 0 30px;font-size:20px;line-height:1.5;color:rgba(255,255,255,.85);max-width:480px}
+.lp ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.lp li{display:flex;gap:12px;align-items:center;font-size:18px}
+.lp li svg{flex:none;background:#4CCBE6;color:var(--tx-ink);padding:4px;width:24px;height:24px}
+.lf{background:#fff;padding:54px 56px;display:grid;align-content:center}
+.fm h2{margin:0 0 8px;font-family:var(--tx-disp);font-size:78px;font-weight:900;line-height:.9;text-transform:uppercase}
+.fs{margin:0 0 26px;font-size:17px;color:var(--tx-body)}
+.ff{display:grid;gap:18px;margin-bottom:18px}
+.fld{display:grid;gap:7px}
+.fld>span{font:500 11px var(--tx-mono);text-transform:uppercase;letter-spacing:.1em;color:#5A6682}
+.fld>span i{font-style:normal;color:#C2410C}
+.fld input{height:48px;border:2px solid var(--tx-ink);background:#fff;padding:0 14px;font:500 16px var(--tx-sans);color:var(--tx-ink);outline:0;border-radius:0;transition:border-color .2s,box-shadow .2s;width:100%;box-sizing:border-box}
+.fld input:focus{border-color:var(--tx-orange);box-shadow:0 0 0 4px rgba(255,140,0,.2)}
+.pw{position:relative}
+.pw input{padding-right:50px}
+.pwt{position:absolute;right:4px;top:4px;width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:#5A6682;cursor:pointer}
+.pwt:hover{color:var(--tx-ink)}
+.er,.ok{display:none;padding:12px 16px;margin-bottom:18px;font:400 13px/1.5 var(--tx-mono)}
+.er{background:#FEE9E5;border-left:6px solid #C2410C;color:#7A2410}
+.ok{background:#E8F7FB;border-left:6px solid #4CCBE6;color:var(--tx-ink)}
+.fr{display:flex;justify-content:flex-end;margin-bottom:22px}
+.fl2{font:400 12px var(--tx-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx-blue2);border-bottom:2px solid var(--tx-orange);padding-bottom:3px;text-decoration:none}
+.bk3{display:inline-block;margin-top:20px}
+.lbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--tx-orange);color:var(--tx-ink);font:600 17px var(--tx-sans);letter-spacing:.06em;text-transform:uppercase;padding:15px 22px;border:0;border-radius:2px;cursor:pointer;transition:background .15s}
+.lbtn:hover{background:var(--tx-orange2)}
+.lbtn:disabled{background:#C9D1DE;cursor:not-allowed}
+.nw{margin-top:22px;font-size:16px;color:var(--tx-body)}
+.nw a{color:var(--tx-blue2);font-weight:700;border-bottom:2px solid var(--tx-orange);text-decoration:none}
+.hp{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.hc{background:#fff;border:2px solid var(--tx-ink);padding:26px 28px}
+.hc .fl{font:400 12px var(--tx-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx-blue2)}
+.hc h3{margin:10px 0 10px;font-family:var(--tx-disp);font-size:40px;font-weight:900;line-height:.95;text-transform:uppercase}
+.hc p{margin:0 0 14px;font-size:16px;line-height:1.5;color:var(--tx-body)}
+.hl{display:inline-flex;gap:9px;align-items:center;font:400 12px var(--tx-mono);letter-spacing:.14em;text-transform:uppercase;border-bottom:2px solid var(--tx-orange);padding-bottom:4px;color:var(--tx-ink);text-decoration:none}
+@media (max-width:1000px){.lg{grid-template-columns:minmax(0,1fr)}.lp h1{font-size:84px}.hp{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.lx{padding:28px 20px 60px}.lp,.lf{padding:34px 24px}.lp h1{font-size:64px}.fm h2{font-size:56px}}
