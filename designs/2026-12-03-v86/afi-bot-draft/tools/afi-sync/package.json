@@ -1,0 +1,8 @@
+{
+  "name": "taa-afi-sync",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": { "test": "node test/parse.test.mjs", "sync": "node sync.mjs" },
+  "dependencies": { "cheerio": "1.0.0", "firebase-admin": "12.7.0" }
+}

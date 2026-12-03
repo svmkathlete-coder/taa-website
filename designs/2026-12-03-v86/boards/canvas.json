@@ -1,0 +1,668 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-02T13:20:00Z"
+ },
+ "title": "TAA Design Directions",
+ "launch": {
+  "view": "focused",
+  "file": "Main.dc.html"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 2800,
+   "title": "TAA home, timing board with district map",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Own.dc.html": {
+   "x": 1560,
+   "y": 0,
+   "w": 1440,
+   "h": 3200,
+   "title": "TAA home, own identity (district map)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Events.dc.html": {
+   "x": 0,
+   "y": 3000,
+   "w": 1440,
+   "h": 2900,
+   "title": "TAA Events page (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "About.dc.html": {
+   "x": 0,
+   "y": 6000,
+   "w": 1440,
+   "h": 2800,
+   "title": "TAA About (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Executive.dc.html": {
+   "x": 0,
+   "y": 9000,
+   "w": 1440,
+   "h": 2800,
+   "title": "TAA Executive body (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Associations.dc.html": {
+   "x": 0,
+   "y": 12000,
+   "w": 1440,
+   "h": 2800,
+   "title": "TAA Member associations (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Contact.dc.html": {
+   "x": 0,
+   "y": 15000,
+   "w": 1440,
+   "h": 2800,
+   "title": "TAA Contact (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Results.dc.html": {
+   "x": 0,
+   "y": 18000,
+   "w": 1440,
+   "h": 2800,
+   "title": "TAA Results (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Rankings.dc.html": {
+   "x": 0,
+   "y": 21000,
+   "w": 1440,
+   "h": 3200,
+   "title": "TAA Rankings (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Circulars.dc.html": {
+   "x": 0,
+   "y": 25000,
+   "w": 1440,
+   "h": 2600,
+   "title": "TAA Circulars (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Media.dc.html": {
+   "x": 0,
+   "y": 28500,
+   "w": 1440,
+   "h": 2600,
+   "title": "TAA Media (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Profiles.dc.html": {
+   "x": 0,
+   "y": 32000,
+   "w": 1440,
+   "h": 2400,
+   "title": "TAA Profiles directory (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Profile.dc.html": {
+   "x": 0,
+   "y": 35500,
+   "w": 1440,
+   "h": 2600,
+   "title": "TAA Profile page (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Education.dc.html": {
+   "x": 0,
+   "y": 39000,
+   "w": 1440,
+   "h": 2600,
+   "title": "TAA Education (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Join.dc.html": {
+   "x": 0,
+   "y": 42500,
+   "w": 1440,
+   "h": 3600,
+   "title": "Join TAA (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Login.dc.html": {
+   "x": 0,
+   "y": 46500,
+   "w": 1440,
+   "h": 1800,
+   "title": "Sign in (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Coaches.dc.html": {
+   "x": 0,
+   "y": 50000,
+   "w": 1440,
+   "h": 3700,
+   "title": "TAA Find a coach (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Downloads.dc.html": {
+   "x": 0,
+   "y": 54500,
+   "w": 1440,
+   "h": 3600,
+   "title": "TAA Downloads (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Safeguarding.dc.html": {
+   "x": 0,
+   "y": 59000,
+   "w": 1440,
+   "h": 3700,
+   "title": "TAA Safeguarding (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Honours.dc.html": {
+   "x": 0,
+   "y": 63500,
+   "w": 1440,
+   "h": 3100,
+   "title": "TAA Honours (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Kids.dc.html": {
+   "x": 0,
+   "y": 67500,
+   "w": 1440,
+   "h": 3200,
+   "title": "TAA Kids and schools (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Volunteering.dc.html": {
+   "x": 0,
+   "y": 71500,
+   "w": 1440,
+   "h": 3800,
+   "title": "TAA Volunteering (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Transfer.dc.html": {
+   "x": 0,
+   "y": 76000,
+   "w": 1440,
+   "h": 3600,
+   "title": "TAA District transfer (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Live.dc.html": {
+   "x": 0,
+   "y": 80000,
+   "w": 1440,
+   "h": 4000,
+   "title": "TAA Live meet (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Submit.dc.html": {
+   "x": 0,
+   "y": 85000,
+   "w": 1440,
+   "h": 3300,
+   "title": "TAA Send results (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAthlete.dc.html": {
+   "x": 0,
+   "y": 90000,
+   "w": 1440,
+   "h": 1500,
+   "title": "TAA Athlete dashboard (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashDistrict.dc.html": {
+   "x": 0,
+   "y": 95000,
+   "w": 1440,
+   "h": 2600,
+   "title": "TAA District dashboard (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashCoach.dc.html": {
+   "x": 0,
+   "y": 100000,
+   "w": 1440,
+   "h": 1700,
+   "title": "TAA Coach dashboard (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashOfficial.dc.html": {
+   "x": 0,
+   "y": 105000,
+   "w": 1440,
+   "h": 1500,
+   "title": "TAA Official dashboard (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashTC.dc.html": {
+   "x": 0,
+   "y": 110000,
+   "w": 1440,
+   "h": 1800,
+   "title": "TAA Technical Chairman dashboard (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAdminPeople.dc.html": {
+   "x": 0,
+   "y": 115000,
+   "w": 1440,
+   "h": 1500,
+   "title": "TAA Admin: people (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAdminMeets.dc.html": {
+   "x": 0,
+   "y": 120000,
+   "w": 1440,
+   "h": 1800,
+   "title": "TAA Admin: meets (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAdminSite.dc.html": {
+   "x": 0,
+   "y": 125000,
+   "w": 1440,
+   "h": 1800,
+   "title": "TAA Admin: site and office (preview)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MainM.dc.html": {
+   "x": 0,
+   "y": 130000,
+   "w": 390,
+   "h": 9311,
+   "title": "TAA Home, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LiveM.dc.html": {
+   "x": 470,
+   "y": 130000,
+   "w": 390,
+   "h": 6765,
+   "title": "TAA Live meet, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ResultsM.dc.html": {
+   "x": 940,
+   "y": 130000,
+   "w": 390,
+   "h": 8437,
+   "title": "TAA Results, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "EventsM.dc.html": {
+   "x": 1410,
+   "y": 130000,
+   "w": 390,
+   "h": 5640,
+   "title": "TAA Events, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "JoinM.dc.html": {
+   "x": 1880,
+   "y": 130000,
+   "w": 390,
+   "h": 8821,
+   "title": "TAA Join, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AboutM.dc.html": {
+   "x": 2350,
+   "y": 130000,
+   "w": 390,
+   "h": 7773,
+   "title": "TAA About, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "AssociationsM.dc.html": {
+   "x": 0,
+   "y": 140000,
+   "w": 390,
+   "h": 4989,
+   "title": "TAA Associations, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CircularsM.dc.html": {
+   "x": 470,
+   "y": 140000,
+   "w": 390,
+   "h": 7155,
+   "title": "TAA Circulars, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "CoachesM.dc.html": {
+   "x": 940,
+   "y": 140000,
+   "w": 390,
+   "h": 8453,
+   "title": "TAA Coaches, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ContactM.dc.html": {
+   "x": 1410,
+   "y": 140000,
+   "w": 390,
+   "h": 4971,
+   "title": "TAA Contact, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DownloadsM.dc.html": {
+   "x": 1880,
+   "y": 140000,
+   "w": 390,
+   "h": 7821,
+   "title": "TAA Downloads, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "EducationM.dc.html": {
+   "x": 2350,
+   "y": 140000,
+   "w": 390,
+   "h": 8781,
+   "title": "TAA Education, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ExecutiveM.dc.html": {
+   "x": 0,
+   "y": 150000,
+   "w": 390,
+   "h": 9135,
+   "title": "TAA Executive, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "HonoursM.dc.html": {
+   "x": 470,
+   "y": 150000,
+   "w": 390,
+   "h": 5004,
+   "title": "TAA Honours, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "KidsM.dc.html": {
+   "x": 940,
+   "y": 150000,
+   "w": 390,
+   "h": 5525,
+   "title": "TAA Kids, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "LoginM.dc.html": {
+   "x": 1410,
+   "y": 150000,
+   "w": 390,
+   "h": 4460,
+   "title": "TAA Login, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "MediaM.dc.html": {
+   "x": 1880,
+   "y": 150000,
+   "w": 390,
+   "h": 5606,
+   "title": "TAA Media, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ProfileM.dc.html": {
+   "x": 2350,
+   "y": 150000,
+   "w": 390,
+   "h": 5080,
+   "title": "TAA Profile, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "ProfilesM.dc.html": {
+   "x": 0,
+   "y": 160000,
+   "w": 390,
+   "h": 9442,
+   "title": "TAA Profiles, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "RankingsM.dc.html": {
+   "x": 470,
+   "y": 160000,
+   "w": 390,
+   "h": 8986,
+   "title": "TAA Rankings, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SafeguardingM.dc.html": {
+   "x": 940,
+   "y": 160000,
+   "w": 390,
+   "h": 7023,
+   "title": "TAA Safeguarding, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "SubmitM.dc.html": {
+   "x": 1410,
+   "y": 160000,
+   "w": 390,
+   "h": 5521,
+   "title": "TAA Submit, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "TransferM.dc.html": {
+   "x": 1880,
+   "y": 160000,
+   "w": 390,
+   "h": 5753,
+   "title": "TAA Transfer, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "VolunteeringM.dc.html": {
+   "x": 2350,
+   "y": 160000,
+   "w": 390,
+   "h": 6434,
+   "title": "TAA Volunteering, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAthleteM.dc.html": {
+   "x": 0,
+   "y": 170000,
+   "w": 390,
+   "h": 2982,
+   "title": "TAA Athlete dashboard, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashDistrictM.dc.html": {
+   "x": 470,
+   "y": 170000,
+   "w": 390,
+   "h": 3748,
+   "title": "TAA District dashboard, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashCoachM.dc.html": {
+   "x": 940,
+   "y": 170000,
+   "w": 390,
+   "h": 1907,
+   "title": "TAA Coach dashboard, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashOfficialM.dc.html": {
+   "x": 1410,
+   "y": 170000,
+   "w": 390,
+   "h": 1659,
+   "title": "TAA Official dashboard, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashTCM.dc.html": {
+   "x": 1880,
+   "y": 170000,
+   "w": 390,
+   "h": 2274,
+   "title": "TAA Technical Chairman dashboard, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAdminPeopleM.dc.html": {
+   "x": 2350,
+   "y": 170000,
+   "w": 390,
+   "h": 1672,
+   "title": "TAA Admin: people, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAdminMeetsM.dc.html": {
+   "x": 2820,
+   "y": 170000,
+   "w": 390,
+   "h": 2280,
+   "title": "TAA Admin: meets, phone",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "DashAdminSiteM.dc.html": {
+   "x": 3290,
+   "y": 170000,
+   "w": 390,
+   "h": 1854,
+   "title": "TAA Admin: site, phone",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Own.dc.html",
+  "Events.dc.html",
+  "About.dc.html",
+  "Executive.dc.html",
+  "Associations.dc.html",
+  "Contact.dc.html",
+  "Results.dc.html",
+  "Rankings.dc.html",
+  "Circulars.dc.html",
+  "Media.dc.html",
+  "Profiles.dc.html",
+  "Profile.dc.html",
+  "Education.dc.html",
+  "Join.dc.html",
+  "Login.dc.html",
+  "Coaches.dc.html",
+  "Downloads.dc.html",
+  "Safeguarding.dc.html",
+  "Honours.dc.html",
+  "Kids.dc.html",
+  "Volunteering.dc.html",
+  "Transfer.dc.html",
+  "Live.dc.html",
+  "Submit.dc.html",
+  "DashAthlete.dc.html",
+  "DashDistrict.dc.html",
+  "DashCoach.dc.html",
+  "DashOfficial.dc.html",
+  "DashTC.dc.html",
+  "DashAdminPeople.dc.html",
+  "DashAdminMeets.dc.html",
+  "DashAdminSite.dc.html",
+  "MainM.dc.html",
+  "LiveM.dc.html",
+  "ResultsM.dc.html",
+  "EventsM.dc.html",
+  "JoinM.dc.html",
+  "AboutM.dc.html",
+  "AssociationsM.dc.html",
+  "CircularsM.dc.html",
+  "CoachesM.dc.html",
+  "ContactM.dc.html",
+  "DownloadsM.dc.html",
+  "EducationM.dc.html",
+  "ExecutiveM.dc.html",
+  "HonoursM.dc.html",
+  "KidsM.dc.html",
+  "LoginM.dc.html",
+  "MediaM.dc.html",
+  "ProfileM.dc.html",
+  "ProfilesM.dc.html",
+  "RankingsM.dc.html",
+  "SafeguardingM.dc.html",
+  "SubmitM.dc.html",
+  "TransferM.dc.html",
+  "VolunteeringM.dc.html",
+  "DashAthleteM.dc.html",
+  "DashDistrictM.dc.html",
+  "DashCoachM.dc.html",
+  "DashOfficialM.dc.html",
+  "DashTCM.dc.html",
+  "DashAdminPeopleM.dc.html",
+  "DashAdminMeetsM.dc.html",
+  "DashAdminSiteM.dc.html"
+ ],
+ "notes": {}
+}

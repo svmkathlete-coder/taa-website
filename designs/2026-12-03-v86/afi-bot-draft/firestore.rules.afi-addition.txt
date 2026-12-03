@@ -1,0 +1,5 @@
+    // ADD inside "match /databases/{database}/documents { ... }" next to circulars / press_releases:
+    // AFI nightly check. The bot writes with a service account (bypasses rules).
+    // Only Admin can read or change these from the website.
+    match /afi_pending/{docId}      { allow read, write: if isAdmin(); }
+    match /afi_sync_status/{docId}  { allow read: if isAdmin(); allow write: if false; }

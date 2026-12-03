@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TAA palette and motion</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>body{margin:0;font-family:'Inter',system-ui,sans-serif}</style>
+</helmet>
+<div style="width:900px;height:1180px;box-sizing:border-box;padding:56px;background:#FBFAF7;color:#0E1A3A;display:flex;flex-direction:column;gap:36px">
+  <div>
+    <div style="font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#0056B3">Palette</div>
+    <h1 style="margin:8px 0 0;font-family:'Sora',sans-serif;font-weight:800;font-size:44px;letter-spacing:-.03em">Blue and orange, with neutrals doing the quiet work</h1>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+    <div><div style="height:96px;border-radius:16px;background:#071633"></div><div style="font-weight:600;margin-top:8px">Night</div><div style="font-size:13px;color:#4B5877">#071633 · hero, footer</div></div>
+    <div><div style="height:96px;border-radius:16px;background:#0056B3"></div><div style="font-weight:600;margin-top:8px">TAA blue</div><div style="font-size:13px;color:#4B5877">#0056B3 · links, tiles</div></div>
+    <div><div style="height:96px;border-radius:16px;background:#FF8C00"></div><div style="font-weight:600;margin-top:8px">TAA orange</div><div style="font-size:13px;color:#4B5877">#FF8C00 · actions only</div></div>
+    <div><div style="height:96px;border-radius:16px;background:#FFB85C"></div><div style="font-weight:600;margin-top:8px">Soft orange</div><div style="font-size:13px;color:#4B5877">#FFB85C · labels on dark</div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+    <div><div style="height:64px;border-radius:16px;background:#F4F6FB;border:1px solid rgba(14,26,58,.1)"></div><div style="font-size:13px;margin-top:8px">#F4F6FB · page ground</div></div>
+    <div><div style="height:64px;border-radius:16px;background:#E8F0FB"></div><div style="font-size:13px;margin-top:8px">#E8F0FB · blue tint</div></div>
+    <div><div style="height:64px;border-radius:16px;background:#4B5877"></div><div style="font-size:13px;margin-top:8px">#4B5877 · body grey</div></div>
+    <div><div style="height:64px;border-radius:16px;background:linear-gradient(90deg,#FF8C00,#FFB300)"></div><div style="font-size:13px;margin-top:8px">Orange to gold · B only</div></div>
+  </div>
+  <div style="background:#fff;border:1px solid rgba(14,26,58,.08);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:10px">
+    <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:20px">Two colours, or more?</div>
+    <p style="margin:0;line-height:1.6;color:#4B5877">Direction A uses only blue and orange plus neutrals: it looks like one confident brand. Direction B adds a gold and medal tones, so results and rankings feel like sport. The logo already carries red and green, so I would leave those to the logo itself.</p>
+  </div>
+  <div style="background:#071633;color:#fff;border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:12px">
+    <div style="font-family:'Sora',sans-serif;font-weight:700;font-size:20px">Motion planned for the real site</div>
+    <ul style="margin:0;padding-left:20px;line-height:1.8;color:rgba(255,255,255,.8)">
+      <li>Page-to-page transitions instead of white flashes</li>
+      <li>Content that rises into place as you scroll</li>
+      <li>Moving track lanes behind the hero</li>
+      <li>Hover and focus feedback on every card and button</li>
+      <li>Counters and result bars that fill in</li>
+      <li>Reduced motion respected for anyone who turns animation off</li>
+    </ul>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":900,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
