@@ -6,221 +6,88 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Directory of registered athletes, coaches and officials of the Telangana Athletics Association.">
+    <meta name="description" content="Verified Telangana athletes, coaches and technical officials registered with the Telangana Athletics Association.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Athlete Directory - TAA">
-    <meta property="og:description" content="Directory of registered athletes, coaches and officials of the Telangana Athletics Association.">
-    <title>Athlete Directory - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="Profiles - Telangana Athletics Association">
+    <meta property="og:description" content="Verified Telangana athletes, coaches and technical officials registered with the Telangana Athletics Association.">
+    <title>Profiles - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="profiles.css?v=3">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        :root {
-            --primary: #0056b3;
-            --accent: #FF8C00;
-            --white: #ffffff;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Open Sans', sans-serif; background: #f4f7f6; color: #333; }
-
-        /* --- Standard TAA Navigation Styles for navbar.js --- */
-        .navbar { background: var(--white); box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 9999; padding: 5px 0; }
-        .nav-container { max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
-        .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-        .nav-logo img { width: 55px; height: 55px; }
-        .logo-text { display: flex; flex-direction: column; }
-        .main-title { color: var(--primary); font-weight: 800; font-size: 1.1em; line-height: 1; font-family: 'Montserrat'; }
-        .sub-title { color: #64748b; font-weight: 600; font-size: 0.75em; letter-spacing: 1px; }
-
-        .nav-menu { display: flex; list-style: none; gap: 15px; align-items: center; }
-        .nav-menu li { position: relative; }
-        .nav-menu a { text-decoration: none; color: #1a1a1a; font-weight: 700; font-size: 0.82em; font-family: 'Montserrat'; text-transform: uppercase; padding: 10px 5px; }
-        .nav-menu a:hover, .nav-menu a.active { color: var(--accent); }
-
-        .dropdown-content { display: none; position: absolute; background-color: var(--white); min-width: 200px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); top: 100%; left: 0; border-top: 3px solid var(--accent); }
-        .nav-menu li:hover .dropdown-content { display: block; }
-        .dropdown-content a { color: #333; padding: 12px 16px; display: block; text-transform: none; font-size: 0.85em; border-bottom: 1px solid #eee; }
-
-        .ors-btn { background: var(--primary) !important; color: white !important; padding: 10px 22px !important; border-radius: 50px; margin-left: 10px; }
-
-        /* --- Header --- */
-        .sub-header { background: white; border-bottom: 2px solid #eee; padding: 25px 0; text-align: center; }
-        .role-btn { padding: 10px 28px; margin: 0 8px; border-radius: 50px; border: 1px solid #ddd; cursor: pointer; font-family: 'Montserrat'; font-weight: 800; font-size: 0.85em; background: white; transition: 0.3s; }
-        .role-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
-
-        /* --- Search Row --- */
-        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
-        .search-row { display: grid; grid-template-columns: 2fr 1fr auto; gap: 15px; margin-bottom: 30px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-        input, select { padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family: inherit; }
-        .search-btn { background: var(--primary); color: white; border: none; padding: 0 30px; border-radius: 8px; font-weight: 800; cursor: pointer; font-family: 'Montserrat'; }
-
-        /* --- Grid --- */
-        .profile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 25px; }
-        .profile-card { background: white; border-radius: 16px; padding: 40px 20px; text-align: center; text-decoration: none; color: inherit; border: 1px solid transparent; transition: 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
-        .profile-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
-        
-        .avatar { width: 85px; height: 85px; background: #f1f5f9; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 2.5em; color: var(--primary); font-weight: 800; }
-        .profile-card h3 { font-family: 'Montserrat'; font-size: 1em; text-transform: uppercase; color: var(--primary); margin-bottom: 5px; }
-        .profile-card p { font-size: 0.8em; color: #64748b; font-weight: 700; text-transform: uppercase; }
-        .uid-tag { color: var(--accent); font-size: 0.7em; font-weight: 800; display: block; margin-top: 12px; }
-        
-        .loading-state { text-align: center; padding: 40px; color: #64748b; font-weight: 600; grid-column: 1 / -1; }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
+    <script src="district-colors.js"></script>
 
-    <div class="sub-header">
-        <button class="role-btn active" onclick="window.setRole('Athlete', this)">Athletes</button>
-        <button class="role-btn" onclick="window.setRole('Coach', this)">Coaches</button>
-        <button class="role-btn" onclick="window.setRole('Official', this)">Officials</button>
-    </div>
-
-    <div class="container">
-        <div class="search-row">
-            <input type="text" id="searchInput" placeholder="Search by name..." onkeyup="window.loadProfiles()">
-            <select id="distFilter" onchange="window.loadProfiles()">
-                <option value="">All Districts</option>
-                <option value="Adilabad">Adilabad</option>
-                <option value="Bhadradri Kothagudem">Bhadradri Kothagudem</option>
-                <option value="Hanumakonda">Hanumakonda</option>
-                <option value="Hyderabad">Hyderabad</option>
-                <option value="Jagtial">Jagtial</option>
-                <option value="Jangaon">Jangaon</option>
-                <option value="Jayashankar Bhupalpally">Jayashankar Bhupalpally</option>
-                <option value="Jogulamba Gadwal">Jogulamba Gadwal</option>
-                <option value="Kamareddy">Kamareddy</option>
-                <option value="Karimnagar">Karimnagar</option>
-                <option value="Khammam">Khammam</option>
-                <option value="Kumuram Bheem Asifabad">Kumuram Bheem Asifabad</option>
-                <option value="Mahabubabad">Mahabubabad</option>
-                <option value="Mahabubnagar">Mahabubnagar</option>
-                <option value="Mancherial">Mancherial</option>
-                <option value="Medak">Medak</option>
-                <option value="Medchal-Malkajgiri">Medchal-Malkajgiri</option>
-                <option value="Mulugu">Mulugu</option>
-                <option value="Nagarkurnool">Nagarkurnool</option>
-                <option value="Nalgonda">Nalgonda</option>
-                <option value="Narayanpet">Narayanpet</option>
-                <option value="Nirmal">Nirmal</option>
-                <option value="Nizamabad">Nizamabad</option>
-                <option value="Peddapalli">Peddapalli</option>
-                <option value="Rajanna Sircilla">Rajanna Sircilla</option>
-                <option value="Rangareddy">Rangareddy</option>
-                <option value="Sangareddy">Sangareddy</option>
-                <option value="Siddipet">Siddipet</option>
-                <option value="Suryapet">Suryapet</option>
-                <option value="Vikarabad">Vikarabad</option>
-                <option value="Wanaparthy">Wanaparthy</option>
-                <option value="Warangal">Warangal</option>
-                <option value="Yadadri Bhuvanagiri">Yadadri Bhuvanagiri</option>
-            </select>
-            <button class="search-btn" onclick="window.loadProfiles()">SEARCH</button>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Profiles</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Verified members</span><i></i><span>Athletes, coaches, officials</span></div>
+            <h1 class="evb-h" style="font-size:min(230px,17vw)">Profiles</h1>
+            <div class="evb-st"><div><b id="stN">0</b><span>Members listed</span></div><div><b>33</b><span>Districts</span></div><div><b>100%</b><span>Verified by TAA before listing</span></div></div>
         </div>
-        <div class="profile-grid" id="profileGrid">
-            <div class="loading-state">Fetching verified profiles from TAA Cloud...</div>
+    </section>
+    <div class="px"><div class="px-in">
+        <div class="pbar">
+            <div class="ptabs" id="tabs"><button type="button" data-r="Athlete" class="on">Athletes</button><button type="button" data-r="Coach">Coaches</button><button type="button" data-r="Official">Officials</button></div>
+            <div class="pfind"><label class="csr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input type="search" id="q" placeholder="Search by name" aria-label="Search by name"></label><div class="sel"><select id="dist" aria-label="District"><option value="">All districts</option></select></div></div>
         </div>
-    </div>
-
-    <script type="module">
-        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        // Global State Variables
-        window.currentRole = 'Athlete';
-        window.allProfiles = []; // Will hold the cloud data
-
-        // --- 1. FALLBACK SAMPLE DATA ---
-        const sampleFallback = []; // no sample profiles: the directory shows registered members only
-
-        // --- 2. FETCH CLOUD DATA ---
-        async function fetchProfilesFromCloud() {
-            try {
-                if (window.db) {
-                    // public_profiles is the world-readable, safe-to-show subset —
-                    // the private `users` collection is locked to its owner/Admin
-                    // by the Firestore rules, so a directory page must read this
-                    // collection instead.
-                    const snap = await getDocs(collection(window.db, "public_profiles"));
-                    const fetched = [];
-
-                    snap.forEach(doc => {
-                        const d = doc.data();
-                        if (!window.taaListed(d.status)) return; // pending / rejected / suspended members are not shown
-                        fetched.push({
-                            uid: d.afi_uid || "PENDING",
-                            name: d.full_name || "Unknown",
-                            dist: d.district || "Unassigned",
-                            role: d.role || "Athlete"
-                        });
-                    });
-
-                    if (fetched.length > 0) {
-                        window.allProfiles = fetched;
-                    } else {
-                        window.allProfiles = sampleFallback; // Use sample if DB is empty
-                    }
-                } else {
-                    window.allProfiles = sampleFallback; // Use sample if offline
-                }
-            } catch (error) {
-                console.warn("Cloud connection failed, loading local samples.");
-                window.allProfiles = sampleFallback;
-            }
-
-            window.loadProfiles();
-        }
-
-        // --- 3. UI CONTROLS ---
-        window.setRole = function(role, btn) {
-            document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            window.currentRole = role;
-            window.loadProfiles();
-        }
-
-        window.maskUID = function(uid) {
-            if (!uid || uid === "PENDING") return "UID PENDING";
-            return uid.length > 7 ? uid.substring(0, 7) + "******" : uid;
-        }
-
-        // --- 4. RENDER & FILTER LOGIC ---
-        window.loadProfiles = function() {
-            const container = document.getElementById('profileGrid');
-            const search = document.getElementById('searchInput').value.toLowerCase();
-            const dist = document.getElementById('distFilter').value;
-            
-            const filtered = window.allProfiles.filter(u => 
-                u.role === window.currentRole && 
-                u.name.toLowerCase().includes(search) &&
-                (dist === "" || u.dist === dist)
-            );
-
-            if (filtered.length === 0) {
-                container.innerHTML = `<div class="loading-state">No ${window.currentRole.toLowerCase()}s found matching your criteria.</div>`;
-                return;
-            }
-
-            container.innerHTML = filtered.map(u => `
-                <a href="profile-view?uid=${encodeURIComponent(u.uid)}" class="profile-card">
-                    <div class="avatar">${window.taaEsc(u.name.charAt(0))}</div>
-                    <h3>${window.taaEsc(u.name)}</h3>
-                    <p>${window.taaEsc(u.dist)}</p>
-                    <span class="uid-tag">${window.taaEsc(window.maskUID(u.uid))}</span>
-                </a>
-            `).join('');
-        }
-
-        // Initialize on page load
-        window.onload = () => {
-            fetchProfilesFromCloud();
-        };
-    </script>
+        <div class="pcount" id="cnt"></div>
+        <div class="pgrid" id="grid"></div>
+    </div></div>
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, getDocs;
+        try { ({ collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const esc = window.taaEsc;
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        const dcol = n => (window.TAA_DCOL ? window.TAA_DCOL.of(n) : '#FFB85C');
+        const BG = ['#0B2E6B', '#0A1428', '#14356F', '#0056B3'];
+
+        // public_profiles is the world-readable, safe-to-show subset (the private users collection is never read here).
+        const P = [];
+        try {
+            if (window.db && getDocs) {
+                const snap = await getDocs(collection(window.db, 'public_profiles'));
+                snap.forEach(s => {
+                    const d = s.data();
+                    if (!window.taaListed(d.status)) return; // pending, rejected or suspended members are not shown
+                    const evs = Array.isArray(d.events) && d.events.length ? d.events.map(e => typeof e === 'string' ? e : (e && e.event) || '').filter(Boolean).join(', ') : (d.event || '');
+                    const role = d.role || 'Athlete';
+                    P.push({ uid: d.afi_uid || 'PENDING', name: d.full_name || 'Unknown', dist: d.district || 'Unassigned', role,
+                        line: role === 'Athlete' ? evs : role === 'Coach' ? [d.specialty, d.level].filter(Boolean).join(' · ') : [d.official_type, d.level].filter(Boolean).join(' · ') });
+                });
+            }
+        } catch (e) { console.warn('Cloud connection failed. No members listed.'); }
+        P.sort((a, b) => a.name.localeCompare(b.name));
+        document.getElementById('stN').textContent = P.length;
+        const sel = document.getElementById('dist');
+        [...new Set(P.map(p => p.dist))].sort().forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; sel.appendChild(o); });
+
+        const st = { r: 'Athlete', q: '', d: '' };
+        const mask = u => !u || u === 'PENDING' ? 'UID pending' : (u.length > 7 ? u.slice(0, 7) + '******' : u);
+        const ini = n => (String(n).trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+        function draw() {
+            const rows = P.filter(p => p.role === st.r && p.name.toLowerCase().includes(st.q) && (!st.d || p.dist === st.d));
+            document.getElementById('cnt').textContent = rows.length + ' ' + st.r.toLowerCase() + (rows.length === 1 ? '' : 's');
+            document.getElementById('grid').innerHTML = rows.length ? rows.map((p, i) =>
+                '<a class="pc" href="profile-view?uid=' + encodeURIComponent(p.uid) + '"><span class="pc-m" style="background:' + BG[i % BG.length] + '">' + esc(ini(p.name)) + '</span><span class="pc-b"><b>' + esc(p.name) + '</b><span class="pc-d"><i style="background:' + dcol(p.dist) + '"></i>' + esc(p.dist) + '</span>' + (p.line ? '<span class="pc-l">' + esc(p.line) + '</span>' : '') + '</span><span class="pc-f"><span class="pc-t">' + esc(p.role) + '</span><span class="pc-u">' + esc(mask(p.uid)) + '</span></span><span class="pc-go"><span>View profile</span><span>&rarr;</span></span></a>').join('')
+                : '<div class="p-empty">' + (P.length ? 'No ' + st.r.toLowerCase() + 's found matching your search.' : 'Verified members will be listed here once they register.') + '</div>';
+        }
+        draw();
+        document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.r = b.dataset.r; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+        document.getElementById('q').oninput = e => { st.q = e.target.value.trim().toLowerCase(); draw(); };
+        sel.onchange = () => { st.d = sel.value; draw(); };
+    </script>
 </body>
-</html>
+</html>

@@ -6,209 +6,93 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Athlete, coach or official profile on the Telangana Athletics Association website.">
+    <meta name="description" content="A verified member profile from the Telangana Athletics Association.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Athlete Profile - TAA">
-    <meta property="og:description" content="Athlete, coach or official profile on the Telangana Athletics Association website.">
-    <title>Athlete Profile - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="Profile - Telangana Athletics Association">
+    <meta property="og:description" content="A verified member profile from the Telangana Athletics Association.">
+    <title>Profile - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="profiles.css?v=3">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        :root { --primary: #0056b3; --accent: #FF8C00; --bg: #f4f7f6; }
-        body { font-family: 'Open Sans', sans-serif; background: var(--bg); margin: 0; color: #333; }
-        
-        .profile-header { background: linear-gradient(135deg, var(--primary), #001a35); color: white; padding: 60px 20px; text-align: center; }
-        .profile-avatar { width: 120px; height: 120px; background: white; border-radius: 50%; margin: 0 auto 15px; display: flex; align-items: center; justify-content: center; font-size: 3.5em; color: var(--primary); font-weight: 800; border: 5px solid rgba(255,255,255,0.1); text-transform: uppercase; }
-        .profile-header h1 { font-family: 'Montserrat'; margin: 0; text-transform: uppercase; letter-spacing: 1px; }
-        .event-tag { display: inline-block; background: var(--accent); color: white; padding: 5px 15px; border-radius: 50px; font-size: 0.85em; font-weight: 800; margin-top: 10px; }
-
-        .container { max-width: 1000px; margin: -40px auto 60px; padding: 0 20px; }
-        .card { background: white; border-radius: 15px; padding: 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); margin-bottom: 30px; }
-        
-        h2 { font-family: 'Montserrat'; color: var(--primary); border-bottom: 2px solid #f1f5f9; padding-bottom: 10px; margin-top: 0; font-size: 1.2em; }
-
-        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; margin-top: 20px; }
-        .info-item label { display: block; font-family: 'Montserrat'; font-weight: 800; color: #64748b; font-size: 0.7em; text-transform: uppercase; margin-bottom: 5px; }
-        .info-item span { font-size: 1em; font-weight: 600; color: #1e293b; }
-
-        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-top: 20px; }
-        .stat-box { background: #f8fafc; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; text-align: center; }
-        .stat-box .val { display: block; font-size: 1.5em; font-weight: 800; color: var(--primary); font-family: 'Montserrat'; }
-        .stat-box .lbl { font-size: 0.7em; font-weight: 800; color: #64748b; text-transform: uppercase; }
-
-        .table-wrapper { overflow-x: auto; margin-top: 15px; }
-        table { width: 100%; border-collapse: collapse; min-width: 650px; }
-        th { text-align: left; background: #f8fafc; padding: 12px; font-family: 'Montserrat'; font-size: 0.7em; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
-        td { padding: 15px 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.85em; font-weight: 600; }
-        
-        .pos-badge { background: var(--primary); color: white; padding: 4px 10px; border-radius: 4px; font-size: 0.8em; font-weight: 800; }
-
-        .back-btn { display: inline-block; margin-bottom: 20px; color: white; text-decoration: none; font-weight: 700; font-size: 0.9em; transition: 0.2s; cursor: pointer; }
-        .back-btn:hover { opacity: 0.8; text-decoration: underline; }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
+    <script src="district-colors.js"></script>
 
-    <div id="profilePage">
-        <div style="text-align:center; padding:100px;">
-            <h2 style="color:var(--text-muted);">Fetching Profile Data...</h2>
-        </div>
-    </div>
-
-    <script type="module">
-        import { collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        window.onload = async function() {
-            const urlParams = new URLSearchParams(window.location.search);
-            // Support both 'id' (from home page) and 'uid' (from profiles grid)
-            const uidParam = urlParams.get('id') || urlParams.get('uid'); 
-            const from = urlParams.get('from');
-            const ref = urlParams.get('ref');
-            
-            // --- SMART BACK BUTTON LOGIC ---
-            let backUrl = "profiles";
-            let backText = "← Back to Directory";
-            
-            if (from === "home") {
-                backUrl = "/";
-                backText = "← Back to Home";
-            } else if (ref === "rankings") {
-                backUrl = "rankings";
-                backText = "← Back to Rankings";
-            }
-
-            let user = null;
-
-            // --- 1. FETCH FROM CLOUD DATABASE ---
-            // public_profiles is the world-readable, safe-to-show subset. This page
-            // is public, so it must never query the private `users` collection (which
-            // is locked to its owner/Admin anyway, and holds sensitive fields like DOB,
-            // father's name, and blood group that don't belong on a public page).
-            if (uidParam) {
-                try {
-                    if (window.db) {
-                        const q = query(collection(window.db, "public_profiles"), where("afi_uid", "==", uidParam.toUpperCase()));
-                        const snap = await getDocs(q);
-
-                        const listed = snap.docs.filter(d => window.taaListed(d.data().status));
-                        if (listed.length) {
-                            const data = listed[0].data();
-                            user = {
-                                uid: data.afi_uid || "PENDING",
-                                name: data.full_name || "Unknown",
-                                role: data.role || "Athlete",
-                                dist: data.district || "N/A",
-                                event: data.event || data.specialty || "Athletics",
-                                coachingPlace: data.coaching_place || "N/A",
-                                level: data.level || "N/A",
-                                pb: data.pb || "N/A",
-                                sb: data.sb || "N/A",
-                                rank: data.rank || "Unranked",
-                                history: []
-                            };
-                            // Competition history comes from the published meet results (results_records).
-                            const rs = await getDocs(query(collection(window.db, "results_records"), where("afi_uid", "==", user.uid)));
-                            const recs = []; rs.forEach(d => recs.push(d.data()));
-                            recs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
-                            user.history = recs.map(r => ({ date: r.date.split('-').reverse().join('-'), meet: r.competition_name, venue: r.venue || '', event: r.event, perf: r.mark, pos: r.position || '-' }));
-                            // Personal best and this season's best, per event, from the same records
-                            const bestOf = (list) => { const by = new Map(); list.forEach(r => { const c = by.get(r.event); if (!c || (r.kind === 'time' ? r.value < c.value : r.value > c.value)) by.set(r.event, r); }); return [...by.values()].map(r => `${r.event}: ${r.mark}`).join(' · '); };
-                            if (recs.length) { user.pb = bestOf(recs); const yr = String(new Date().getFullYear()); user.sb = bestOf(recs.filter(r => String(r.date).slice(0, 4) === yr)) || 'N/A'; }
-                        }
-                    }
-                } catch (error) {
-                    console.warn("Cloud fetch error:", error);
-                }
-            }
-
-            const display = document.getElementById('profilePage');
-            
-            // --- 3. ERROR HANDLING ---
-            if (!user) {
-                display.innerHTML = `
-                    <div style='text-align:center; padding:100px;'>
-                        <h1 style="font-family: 'Montserrat'; color: var(--primary); margin-bottom: 20px;">Profile Not Found</h1>
-                        <p style="color: #64748b; margin-bottom: 20px;">This UID may be incorrect or the profile is pending verification.</p>
-                        <a href='${backUrl}' style="color: var(--accent); font-weight: 700; text-decoration: none; font-size: 1.1em;">${backText}</a>
-                    </div>`;
-                return;
-            }
-
-            // Safe Masking (Accounts for shorter "PENDING" strings)
-            const maskedUID = user.uid.length > 7 ? user.uid.substring(0, 7) + "****" : user.uid;
-            const initial = user.name ? user.name.charAt(0) : "A";
-
-            // --- 4. RENDER UI ---
-            display.innerHTML = `
-                <div class="profile-header">
-                    <div class="container" style="margin:0 auto; text-align:left;">
-                        <a href="${backUrl}" class="back-btn">${backText}</a>
-                    </div>
-                    <div class="profile-avatar">${esc(initial)}</div>
-                    <h1>${esc(user.name)}</h1>
-                    <div class="event-tag">${esc(user.event || user.role)}</div>
-                </div>
-
-                <div class="container">
-                    <div class="card">
-                        <h2>Personal Details</h2>
-                        <div class="info-grid">
-                            <div class="info-item"><label>Full Name</label><span>${esc(user.name)}</span></div>
-                            <div class="info-item"><label>AFI UID (Masked)</label><span>${esc(maskedUID)}</span></div>
-                            <div class="info-item"><label>Role</label><span>${esc(user.role)}</span></div>
-                            <div class="info-item"><label>District Affiliation</label><span>${esc(user.dist)}</span></div>
-                            ${user.role === "Coach" || user.role === "Official" ? `<div class="info-item"><label>Level</label><span>${esc(user.level || "N/A")}</span></div>` : ''}
-                            ${user.role === "Coach" ? `<div class="info-item"><label>Coaching Base</label><span>${esc(user.coachingPlace || "N/A")}</span></div>` : ''}
-                        </div>
-                    </div>
-
-                    <div class="card">
-                        <h2>Performance Highlights</h2>
-                        <div class="stats-row">
-                            <div class="stat-box"><span class="val" style="font-size:1em;">${esc(user.pb || 'N/A')}</span><span class="lbl">Personal Best</span></div>
-                            <div class="stat-box"><span class="val" style="font-size:1em;">${esc(user.sb || 'N/A')}</span><span class="lbl">Seasonal Best</span></div>
-                                                    </div>
-                    </div>
-
-                    <div class="card">
-                        <h2>Competition History</h2>
-                        <div class="table-wrapper">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Date</th>
-                                        <th>Competition Name</th>
-                                        <th>Event</th>
-                                        <th>Performance</th>
-                                        <th>Position</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${(user.history && user.history.length > 0) ? user.history.map(h => `
-                                        <tr>
-                                            <td style="color:#64748b; font-size:0.85em;">${h.date}</td>
-                                            <td>${esc(h.meet)}<div style="font-size:0.8em; color:#64748b;">${esc(h.venue)}</div></td>
-                                            <td>${esc(h.event)}</td>
-                                            <td style="color:var(--primary); font-weight:800;">${esc(h.perf)}</td>
-                                            <td><span class="pos-badge">${esc(h.pos)}</span></td>
-                                        </tr>
-                                    `).join('') : '<tr><td colspan="5" style="text-align:center; padding: 30px; color:#64748b;">No verified competition records found in the database.</td></tr>'}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            `;
-        }
-    </script>
+    <main id="top"><div id="profilePage"><div class="pnf"><p>Loading profile</p></div></div></main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, query, where, getDocs;
+        try { ({ collection, query, where, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const { compareValues } = await import('./results-utils.js');
+        const esc = window.taaEsc;
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        const dcol = n => (window.TAA_DCOL ? window.TAA_DCOL.of(n) : '#FFB85C');
+        const q = new URLSearchParams(location.search);
+        const uidParam = q.get('id') || q.get('uid'), from = q.get('from'), ref = q.get('ref');
+        let backUrl = 'profiles', backText = 'Back to profiles';
+        if (from === 'home') { backUrl = './'; backText = 'Back to home'; } else if (ref === 'rankings') { backUrl = 'rankings'; backText = 'Back to rankings'; }
+
+        // public_profiles is the world-readable, safe-to-show subset. This page is public, so it never reads the private users collection.
+        let user = null, recs = [];
+        try {
+            if (uidParam && window.db && getDocs) {
+                const snap = await getDocs(query(collection(window.db, 'public_profiles'), where('afi_uid', '==', uidParam.toUpperCase())));
+                const listed = snap.docs.filter(d => window.taaListed(d.data().status));
+                if (listed.length) {
+                    const d = listed[0].data();
+                    user = { uid: d.afi_uid || 'PENDING', name: d.full_name || 'Unknown', role: d.role || 'Athlete', dist: d.district || 'N/A', event: d.event || d.specialty || '', events: Array.isArray(d.events) ? d.events.map(e => typeof e === 'string' ? e : (e && e.event) || '').filter(Boolean) : [], base: d.coaching_place || '', level: d.level || '', otype: d.official_type || '', academy: d.academy || '' };
+                    const rs = await getDocs(query(collection(window.db, 'results_records'), where('afi_uid', '==', user.uid)));
+                    rs.forEach(s => recs.push(s.data()));
+                    recs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+                }
+            }
+        } catch (e) { console.warn('Cloud fetch error:', e); }
+
+        const box = document.getElementById('profilePage');
+        if (!user) {
+            box.innerHTML = '<div class="pnf"><h1>Profile not found</h1><p>This ID may be incorrect, or the profile is waiting to be verified.</p><a href="' + backUrl + '">&larr; ' + backText + '</a></div>';
+        } else {
+            document.title = user.name + ' - Telangana Athletics Association';
+            const ini = String(user.name).trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() || '?';
+            const mask = user.uid.length > 7 ? user.uid.slice(0, 7) + '****' : user.uid;
+            const ymd = d => String(d || '').split('-').reverse().join(' / ');
+            const yr = String(new Date().getFullYear());
+            const best = list => { const m = new Map(); list.forEach(r => { const c = m.get(r.event); if (!c || compareValues(r.kind, r.value, c.value) < 0) m.set(r.event, r); }); return m; };
+            const pb = best(recs), sb = best(recs.filter(r => String(r.date).slice(0, 4) === yr));
+            const mk = r => r ? esc(r.mark) + (r.kind === 'distance' && !/m$/i.test(r.mark) ? ' m' : '') : '-';
+            const isA = user.role === 'Athlete';
+            const tags = (isA ? (user.events.length ? user.events : (user.event ? [user.event] : [])) : [user.event].filter(Boolean)).slice(0, 4);
+            const medals = recs.filter(r => r.position >= 1 && r.position <= 3 && r.isFinal !== false).length;
+            const pe = [...pb.keys()][0], stats = isA && recs.length ? [[mk(pb.get(pe)), 'Personal best, ' + esc(pe)], [mk(sb.get(pe)), 'Season best, ' + esc(pe)], [recs.length, 'Results on record'], [medals, 'Medals on record']] : [[esc(user.role), 'Role'], [esc(user.dist), 'District'], [esc(user.level || 'N/A'), 'Level']];
+            const det = [['Full name', user.name], ['AFI UID (masked)', mask], ['Role', user.role], ['District', user.dist]];
+            if (user.academy) det.push(['Academy', user.academy]);
+            if (user.level) det.push(['Level', user.level]);
+            if (user.otype) det.push(['Official type', user.otype]);
+            if (user.base) det.push(['Coaching base', user.base]);
+            const bestTbl = pb.size ? '<div class="tw"><table><thead><tr><th>Event</th><th>Personal best</th><th>Season best</th><th>Where</th></tr></thead><tbody>' + [...pb.values()].map(r => '<tr><td>' + esc(r.event) + '</td><td><b>' + mk(r) + '</b></td><td>' + mk(sb.get(r.event)) + '</td><td>' + esc(r.venue || '') + (r.venue ? ', ' : '') + esc(ymd(r.date)) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="sk-p">No verified results on record yet.</p>';
+            const seasons = [...new Set(recs.map(r => String(r.date).slice(0, 4)))].sort().reverse();
+            box.innerHTML = '<section class="evb"><div class="evb-in"><div class="evb-crumb"><a href="index.html">Home</a><i>/</i><a href="profiles">Profiles</a><i>/</i><span>' + esc(user.name) + '</span></div>' +
+                '<div class="hr"><span class="hr-m">' + esc(ini) + '</span><div><div class="hr-t"><span class="tg">Verified</span>' + tags.map(t => '<span class="tg">' + esc(t) + '</span>').join('') + '</div><h1 class="evb-h" style="font-size:min(128px,12vw);margin:0">' + esc(user.name) + '</h1><div class="hr-s">' + esc(user.dist) + ' · ' + esc(user.role) + '</div></div></div>' +
+                '<div class="evb-st">' + stats.map(s => '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>').join('') + '</div></div></section>' +
+                '<div class="dbody"><div class="dmain"><div class="atabs" id="at"><button type="button" data-t="o" class="on">Overview</button><button type="button" data-t="r">Results</button></div>' +
+                '<div id="to"><section class="dc"><div class="dc-l">Details</div><div class="dgrid">' + det.map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div></section>' + (isA ? '<section class="dc"><div class="dc-l">Events and bests</div>' + bestTbl + '</section>' : '') + '</div>' +
+                '<div id="tr" hidden><div class="cfl2" id="sn"><span>Season</span><button type="button" data-y="All" class="on">All</button>' + seasons.map(y => '<button type="button" data-y="' + y + '">' + y + '</button>').join('') + '</div><section class="dc"><div class="dc-l">Competition history</div><div class="tw" id="hist"></div></section></div></div>' +
+                '<aside class="dside"><div class="sc dkc"><div class="sc-l">Verified by TAA</div><p>This member was checked by the Telangana Athletics Association before being listed. Only public details are shown.</p><a href="' + backUrl + '">&larr; ' + backText + '</a></div><div class="sc"><div class="sc-l">Share this profile</div><p>Send the link to a coach, selector or friend.</p><button type="button" class="chip" id="shr">Copy link</button></div></aside></div>';
+            const hist = y => { const rows = recs.filter(r => y === 'All' || String(r.date).slice(0, 4) === y); document.getElementById('hist').innerHTML = rows.length ? '<table><thead><tr><th>Date</th><th>Competition</th><th>Event</th><th>Mark</th><th>Place</th></tr></thead><tbody>' + rows.map(r => '<tr><td>' + esc(ymd(r.date)) + '</td><td>' + esc(r.competition_name) + (r.venue ? '<div class="sm">' + esc(r.venue) + '</div>' : '') + '</td><td>' + esc(r.event) + '</td><td><b>' + mk(r) + '</b></td><td>' + esc(r.position || '-') + '</td></tr>').join('') + '</tbody></table>' : '<p class="sk-p">No verified competition records found.</p>'; };
+            hist('All');
+            document.getElementById('at').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#at button').forEach(x => x.classList.toggle('on', x === b)); document.getElementById('to').hidden = b.dataset.t !== 'o'; document.getElementById('tr').hidden = b.dataset.t !== 'r'; };
+            document.getElementById('sn').onclick = e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('#sn button').forEach(x => x.classList.toggle('on', x === b)); hist(b.dataset.y); };
+            document.getElementById('shr').onclick = async function () { try { await navigator.clipboard.writeText(location.href); this.textContent = 'Link copied'; } catch (e) { this.textContent = location.href; } };
+        }
+    </script>
 </body>
-</html>
+</html>
