@@ -244,7 +244,7 @@
                                 title: data.title,
                                 date: data.date,
                                 level: data.level || "State",
-                                img: data.img || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%23e2e8f0'/%3E%3C/svg%3E",
+                                img: data.img || "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E",
                                 photosCount: data.photosCount || 0,
                                 isCloud: true
                             });
@@ -269,7 +269,7 @@
                 grid.innerHTML += `
                     <div class="album-card" onclick="alert('Opening ${album.title} gallery view...')">
                         <div class="album-img-wrapper">
-                            <img src="${album.img}" alt="${album.title}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%23e2e8f0'/%3E%3C/svg%3E'">
+                            <img src="${album.img}" alt="${album.title}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E'">
                         </div>
                         <div class="album-info">
                             <h3>${album.title} ${badge}</h3>

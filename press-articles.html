@@ -275,7 +275,7 @@
                                 publisher: data.publisher || "TAA Update",
                                 date: data.date,
                                 excerpt: data.excerpt || "",
-                                img: data.img || "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%23e2e8f0'/%3E%3C/svg%3E",
+                                img: data.img || "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E",
                                 link: data.link || "#",
                                 isCloud: true
                             });
@@ -299,7 +299,7 @@
                     <a href="${article.link}" class="article-card" target="_blank">
                         <div class="article-img-wrapper">
                             <span class="publisher-badge">${article.publisher}</span>
-                            <img src="${article.img}" alt="Article Thumbnail" onerror="this.src='data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Crect width='160' height='160' fill='%23e2e8f0'/%3E%3C/svg%3E'">
+                            <img src="${article.img}" alt="Article Thumbnail" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E'">
                         </div>
                         <div class="article-content">
                             <div class="article-date">📅 ${article.date}</div>
