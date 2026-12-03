@@ -16,9 +16,4 @@
 .hm-map .f-mahabubnagar path{fill:#9F8CF0}.hm-map .f-medak path{fill:#6FA8F5}.hm-map .f-nalgonda path{fill:#7FCB6E}
 .hm-map .f-nizamabad path{fill:#EF8FBE}.hm-map .f-rangareddy path{fill:#4CCBE6}.hm-map .f-warangal path{fill:#C98BE0}.hm-map .f-hyderabad path{fill:#F2F2F2}
 .hm-map-note{margin:14px 0 0;font:500 12px/1.5 var(--tx-mono);letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72);min-height:18px}
-.hm-chips{display:none;flex-wrap:wrap;gap:8px;margin-top:14px}
-.hm-chips .h{width:100%;font:500 12px/1 var(--tx-mono);letter-spacing:.14em;color:var(--tx-soft)}
-.hm-chips button{font:500 14px/1 var(--tx-sans,inherit);padding:10px 12px;min-height:44px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
-.hm-chips button[aria-pressed=true]{background:#FF8C00;border-color:#FF8C00;color:#0A1428;font-weight:600}
-@media (hover:none),(max-width:760px){.hm-chips{display:flex}}
 @media (prefers-reduced-motion:reduce){.hm-map .dz{animation:none;opacity:1;transform:none}.hm-map .pulse{animation:none}}

@@ -6,17 +6,17 @@
     if (!box) return;
     var esc = window.taaEsc || function (s) { return String(s); };
     fetch('home-map.html?v=1').then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (svg) {
-        box.innerHTML = svg + '<p class="hm-map-note" id="hmMapNote" aria-live="polite"></p><div class="hm-chips" id="hmChips"></div>';
-        var root = box.querySelector('svg'), note = document.getElementById('hmMapNote'), chips = document.getElementById('hmChips');
+        box.innerHTML = svg + '<p class="hm-map-note" id="hmMapNote" aria-live="polite"></p>';
+        var root = box.querySelector('svg'), note = document.getElementById('hmMapNote');
         var groups = [].slice.call(root.querySelectorAll('.dz'));
         var byName = {}; groups.forEach(function (g, i) { g.setAttribute('tabindex', '0'); g.setAttribute('role', 'img'); g.setAttribute('aria-label', g.dataset.n); byName[g.dataset.n.toLowerCase()] = i; });
         function label(i) { return root.querySelector('#l' + i); }
         function show(i, on) { var l = label(i); if (l) l.classList.toggle('show', on); groups[i].classList.toggle('sel', on); }
         var picked = -1;
         function pick(i) {
-            if (picked >= 0) { show(picked, false); var b0 = chips.querySelector('[data-i="' + picked + '"]'); if (b0) b0.setAttribute('aria-pressed', 'false'); }
+            if (picked >= 0) show(picked, false);
             picked = (i === picked) ? -1 : i;
-            if (picked >= 0) { show(picked, true); var b1 = chips.querySelector('[data-i="' + picked + '"]'); if (b1) b1.setAttribute('aria-pressed', 'true'); }
+            if (picked >= 0) show(picked, true);
         }
         groups.forEach(function (g, i) {
             g.addEventListener('mouseenter', function () { if (picked < 0) show(i, true); });
@@ -26,8 +26,9 @@
             g.addEventListener('click', function () { if (picked >= 0 && picked !== i) { pick(picked); } show(i, false); pick(i); });
             g.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); g.click(); } });
         });
-        chips.innerHTML = '<span class="h">TAP A DISTRICT</span>' + groups.map(function (g, i) { return '<button type="button" data-i="' + i + '" aria-pressed="false">' + esc(g.dataset.n) + '</button>'; }).join('');
-        chips.addEventListener('click', function (e) { var b = e.target.closest('button[data-i]'); if (b) pick(+b.dataset.i); });
+
+        // Tapping anywhere else on the map area clears the selection.
+        box.addEventListener('click', function (e) { if (picked >= 0 && !e.target.closest('.dz')) pick(picked); });
 
         // The district hosting the next meet on the TAA calendar is orange with a pin.
         var cal = window.TAA_CALENDAR || [], CAL = window.TAA_CAL;
