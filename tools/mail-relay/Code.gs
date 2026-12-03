@@ -12,6 +12,8 @@ var CFG = {
   PROJECT: 'taa-portal-v3',
   API_KEY: 'AIzaSyAfCxCbBdEXGZYWpmDN-8Q7-LxyrWJqqZE',          // public web key of the Firebase project (also in the website code)
   FROM_NAME: 'Telangana Athletics Association',
+  FROM_EMAIL: 'no-reply@telanganaathletics.in',                 // used when a Brevo key is set (the domain must be authenticated in Brevo)
+  DAILY_LIMIT_BREVO: 280,                                         // Brevo free plan allows 300 a day; keep a margin
   REPLY_TO: 'telanganaathletics@gmail.com',
   SITE: 'https://telanganaathletics.in',
   PER_PERSON_PER_HOUR: 20,
@@ -26,7 +28,6 @@ function doPost(e) {
     var kind = String(req.kind || '');
     var who = verify_(String(req.idToken || ''));
     if (!who) return out_({ ok: false, error: 'not signed in' });
-    if (MailApp.getRemainingDailyQuota() <= CFG.KEEP_DAILY_QUOTA) return out_({ ok: false, error: 'daily limit reached' });
     if (!allow_('rate:' + who.uid, CFG.PER_PERSON_PER_HOUR, 3600)) return out_({ ok: false, error: 'too many requests' });
 
     var me = getDoc_('users/' + who.uid, req.idToken);
@@ -60,7 +61,7 @@ function doPost(e) {
     } else {
       return out_({ ok: false, error: 'unknown message' });
     }
-    MailApp.sendEmail({ to: msg.to, subject: msg.subject, body: msg.body + signature_(), name: CFG.FROM_NAME, replyTo: CFG.REPLY_TO });
+    if (!deliver_(msg)) { enqueue_(msg); return out_({ ok: true, queued: true }); }   // over today's limit: sent tomorrow, never lost
     return out_({ ok: true });
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
@@ -127,4 +128,51 @@ function once_(key, seconds) {
   if (t && now - t < seconds * 1000) return false;
   p.setProperty(key, String(now));
   return true;
+}
+
+/* ---------- sending, daily limit and waiting line ---------- */
+function hasBrevo_() { return !!PropertiesService.getScriptProperties().getProperty('BREVO_KEY'); }
+function today_() { return Utilities.formatDate(new Date(), 'Asia/Kolkata', 'yyyy-MM-dd'); }
+function capacityLeft_() {
+  if (hasBrevo_()) return CFG.DAILY_LIMIT_BREVO - Number(PropertiesService.getScriptProperties().getProperty('sent:' + today_()) || 0);
+  return MailApp.getRemainingDailyQuota() - CFG.KEEP_DAILY_QUOTA;
+}
+// Sends one message if today's limit allows. Returns false when the limit is used up (the caller queues it).
+function deliver_(msg) {
+  if (capacityLeft_() <= 0) return false;
+  var p = PropertiesService.getScriptProperties();
+  if (hasBrevo_()) {
+    var r = UrlFetchApp.fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'post', contentType: 'application/json', headers: { 'api-key': p.getProperty('BREVO_KEY') }, muteHttpExceptions: true,
+      payload: JSON.stringify({ sender: { name: CFG.FROM_NAME, email: CFG.FROM_EMAIL }, to: [{ email: msg.to }], replyTo: { email: CFG.REPLY_TO },
+                                subject: msg.subject, textContent: msg.body + signature_() })
+    });
+    var code = r.getResponseCode();
+    if (code === 429) return false;
+    if (code < 200 || code >= 300) throw new Error('mail provider answered ' + code + ': ' + r.getContentText().slice(0, 120));
+    p.setProperty('sent:' + today_(), String(Number(p.getProperty('sent:' + today_()) || 0) + 1));
+  } else {
+    MailApp.sendEmail({ to: msg.to, subject: msg.subject, body: msg.body + signature_(), name: CFG.FROM_NAME, replyTo: CFG.REPLY_TO });
+  }
+  return true;
+}
+function enqueue_(msg) {
+  PropertiesService.getScriptProperties().setProperty('q:' + Date.now() + ':' + Math.floor(Math.random() * 1e6), JSON.stringify(msg));
+}
+// Run by an hourly timer (see setup): sends waiting messages, oldest first, while today's limit allows.
+function drainQueue() {
+  var p = PropertiesService.getScriptProperties(), all = p.getProperties();
+  Object.keys(all).filter(function (k) { return k.indexOf('q:') === 0; }).sort().forEach(function (k) {
+    if (capacityLeft_() <= 0) return;
+    try { if (deliver_(JSON.parse(all[k]))) p.deleteProperty(k); } catch (e) { /* keep it and try again next hour */ }
+  });
+  // tidy old daily counters
+  Object.keys(all).filter(function (k) { return k.indexOf('sent:') === 0 && k !== 'sent:' + today_(); }).forEach(function (k) { p.deleteProperty(k); });
+}
+// Run this ONCE by hand after deploying: it sets the hourly timer and asks Google for the permissions it needs.
+function setup() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'drainQueue') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('drainQueue').timeBased().everyHours(1).create();
+  MailApp.getRemainingDailyQuota();
+  UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/', { muteHttpExceptions: true });
 }
