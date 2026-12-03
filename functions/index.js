@@ -87,6 +87,13 @@ exports.drainMailQueue = functions.region('asia-south1').runWith({ secrets: ['BR
     }
   });
 
+// Every week: a harmless read with the Brevo key, so Brevo never treats the key as unused (it deletes keys unused for 90 days).
+exports.keepKeyAlive = functions.region('asia-south1').runWith({ secrets: ['BREVO_KEY'], maxInstances: 1, timeoutSeconds: 30 })
+  .pubsub.schedule('every monday 06:00').timeZone('Asia/Kolkata').onRun(async () => {
+    const r = await fetch('https://api.brevo.com/v3/smtp/blockedContacts?limit=1', { headers: { 'api-key': process.env.BREVO_KEY, accept: 'application/json' } });
+    if (!r.ok) functions.logger.error('Brevo key check failed with status ' + r.status + ' - the key may have expired or been deleted');
+  });
+
 /* ---------- helpers ---------- */
 function approved(u) {
   const ok = u.status === 'Approved' || u.status === 'Verified';
