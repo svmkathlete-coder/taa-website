@@ -6,348 +6,151 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="Telangana athletics rankings: athlete performances by event and age group, and district standings.">
+    <meta name="description" content="Official athlete and district rankings from published Telangana Athletics Association meet results.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Global Rankings &amp; Leaderboards - TAA">
-    <meta property="og:description" content="Telangana athletics rankings: athlete performances by event and age group, and district standings.">
-    <title>Global Rankings & Leaderboards - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="Rankings - Telangana Athletics Association">
+    <meta property="og:description" content="Official athlete and district rankings from published Telangana Athletics Association meet results.">
+    <title>Rankings - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="rankings.css?v=3">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        :root {
-            --primary: #0056b3;
-            --accent: #FF8C00;
-            --white: #ffffff;
-            --bg-light: #f8fafc;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --gold: #fbbf24;
-            --silver: #cbd5e1;
-            --bronze: #b45309;
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        
-        body { 
-            font-family: 'Open Sans', sans-serif; 
-            background: var(--bg-light); 
-            color: var(--text-dark); 
-            line-height: 1.6;
-        }
-
-        /* --- Page Header --- */
-        .page-header {
-            background: linear-gradient(rgba(0, 26, 53, 0.85), rgba(0, 86, 179, 0.9)) center/cover;
-            padding: 80px 20px;
-            text-align: center;
-            color: var(--white);
-            border-bottom: 5px solid var(--accent);
-        }
-        .page-header h1 { font-family: 'Montserrat'; font-weight: 900; font-size: 3.2em; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-        .page-header p { font-size: 1.1em; font-weight: 600; opacity: 0.9; max-width: 700px; margin: 0 auto; }
-
-        /* --- Main Container --- */
-        .rankings-container { max-width: 1300px; margin: -40px auto 50px; padding: 0 20px; position: relative; z-index: 10; }
-
-        /* --- Tabs --- */
-        .tabs-wrapper { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; background: white; padding: 15px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); flex-wrap: wrap; }
-        .tab-btn { padding: 12px 30px; background: transparent; border: 2px solid transparent; color: var(--text-muted); border-radius: 8px; font-family: 'Montserrat'; font-weight: 800; font-size: 0.9em; cursor: pointer; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px; }
-        .tab-btn:hover { color: var(--primary); background: #f1f5f9; }
-        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(0, 86, 179, 0.3); }
-        .tab-content { display: none; animation: fadeIn 0.4s ease; }
-        .tab-content.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* --- Leaderboard Card & Table --- */
-        .leaderboard-card { background: white; border-radius: 16px; box-shadow: 0 15px 35px rgba(0,0,0,0.05); overflow: hidden; border: 1px solid var(--border); }
-        .leaderboard-header { background: #f8fafc; padding: 20px 30px; border-bottom: 2px solid var(--border); display: flex; flex-direction: column; gap: 15px; }
-        .leaderboard-header h2 { font-family: 'Montserrat'; color: var(--primary); font-size: 1.4em; }
-
-        /* --- Powerful Filter Row with Labels --- */
-        .filter-row { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; background: white; padding: 20px; border-radius: 8px; border: 1px solid var(--border); }
-        .filter-group { display: flex; flex-direction: column; gap: 8px; flex-grow: 1; }
-        .filter-group label { font-size: 0.7em; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
-        
-        .filter-input, .filter-select { padding: 10px 15px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: 'Montserrat'; font-weight: 700; color: var(--primary); outline: none; width: 100%; font-size: 0.85em; }
-        .filter-input { font-family: 'Open Sans'; color: var(--text-dark); font-weight: 600; min-width: 220px; }
-        .filter-input::placeholder { color: #94a3b8; font-weight: 400; }
-        .filter-input:focus, .filter-select:focus { border-color: var(--accent); }
-        
-        .btn-search { background: var(--primary); color: white; border: none; padding: 12px 25px; border-radius: 6px; font-weight: 800; font-family: 'Montserrat'; cursor: pointer; transition: 0.2s; text-transform: uppercase; white-space: nowrap; font-size: 0.85em; box-shadow: 0 4px 10px rgba(0, 86, 179, 0.2); height: 43px; }
-        .btn-search:hover { background: #004494; transform: translateY(-2px); }
-
-        .table-responsive { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; min-width: 900px; }
-        th { text-align: left; padding: 18px 20px; background: white; color: var(--text-muted); font-size: 0.75em; text-transform: uppercase; letter-spacing: 1px; border-bottom: 2px solid var(--border); }
-        td { padding: 18px 20px; border-bottom: 1px solid #f1f5f9; font-size: 0.95em; vertical-align: middle; font-weight: 600; color: var(--text-dark); }
-        tr:hover td { background: #f8fafc; }
-
-        /* CLICKABLE ROW STYLE */
-        .clickable-row { cursor: pointer; transition: background 0.2s; }
-        .clickable-row:hover td { background: #e0f2fe; }
-
-        /* --- Top 3 Styling --- */
-        .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 35px; height: 35px; border-radius: 50%; font-family: 'Montserrat'; font-weight: 900; font-size: 1.1em; background: #e2e8f0; color: #475569; }
-        tr.rank-1 .rank-badge { background: var(--gold); color: white; box-shadow: 0 0 15px rgba(251, 191, 36, 0.5); }
-        tr.rank-2 .rank-badge { background: var(--silver); color: #334155; }
-        tr.rank-3 .rank-badge { background: var(--bronze); color: white; }
-
-        .score-highlight { font-family: 'Montserrat'; font-size: 1.2em; font-weight: 900; color: var(--accent); }
-        .points-highlight { font-family: 'Montserrat'; font-size: 1.1em; font-weight: 800; color: var(--primary); }
-
-        .uid-text { font-family: monospace; color: var(--text-muted); font-size: 0.85em; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
-        .badge { padding: 4px 10px; border-radius: 50px; font-size: 0.75em; font-weight: 800; text-transform: uppercase; }
-        .bg-blue { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-        .bg-green { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
-        .meas-tag { font-size: 0.65em; vertical-align: top; margin-left: 2px; color: #64748b; background: #e2e8f0; padding: 2px 4px; border-radius: 3px; }
-        
-        .empty-state { text-align: center; padding: 50px; color: var(--text-muted); font-weight: 700; font-size: 1.1em; }
-        .event-group-header { background: #f1f5f9; text-align: center; font-family: 'Montserrat'; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 2px; font-size: 0.85em; }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
+    <script src="district-colors.js"></script>
 
-    <header class="page-header">
-        <h1>Global Leaderboards</h1>
-        <p>Official performance rankings compiled from verified Meet Results uploaded by TAA Administration.</p>
-    </header>
-
-    <div class="rankings-container">
-        
-        <div class="tabs-wrapper">
-            <button class="tab-btn active" onclick="window.switchLeaderboard('athletes', this)">🏃 Top Athletes</button>
-            <button class="tab-btn" onclick="window.switchLeaderboard('districts', this)">📍 Top Districts</button>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Rankings</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span id="rkSeason">Season</span><i></i><span>Official marks only</span></div>
+            <h1 class="evb-h" style="font-size:min(230px,17vw)">Rankings</h1>
+            <div class="evb-st"><div><b>2026</b><span>State records start</span></div><div><b>5</b><span>Age groups</span></div><div><b id="stEv">0</b><span>Events ranked</span></div><div><b>3</b><span>Rankings: athletes, districts, coaches</span></div></div>
         </div>
+    </section>
 
-        <div id="tab-athletes" class="tab-content active">
-            <div class="leaderboard-card">
-                <div class="leaderboard-header">
-                    <h2>Top Ranked Athletes</h2>
-                    
-                    <div class="filter-row">
-                        <div class="filter-group" style="flex-grow: 2;">
-                            <label>Search Athlete</label>
-                            <input type="text" id="searchString" class="filter-input" placeholder="Name or AFI UID...">
-                        </div>
-                        
-                        <div class="filter-group">
-                            <label>Gender</label>
-                            <select id="rankGender" class="filter-select" onchange="window.updateEventDropdown()">
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
-                            </select>
-                        </div>
-                        
-                        <div class="filter-group">
-                            <label>Age Group</label>
-                            <select id="rankAge" class="filter-select" onchange="window.updateEventDropdown()">
-                                <option value="Open">Open (all ages)</option>
-                                <option value="Seniors">Seniors</option>
-                                <option value="U-20">Under 20</option>
-                                <option value="U-18">Under 18</option>
-                                <option value="U-16">Under 16</option>
-                                <option value="U-14">Under 14</option>
-                            </select>
-                        </div>
-                        
-                        <div class="filter-group">
-                            <label>Event</label>
-                            <select id="rankEvent" class="filter-select">
-                                <option value="All">All Events</option>
-                            </select>
-                        </div>
-                        
-                        <div class="filter-group">
-                            <label>Measurement</label>
-                            <select id="rankMeas" class="filter-select">
-                                <option value="All">All Timing</option>
-                                <option value="Electronic">Electronic (FAT)</option>
-                                <option value="Hand">Hand (HT)</option>
-                            </select>
-                        </div>
-                        
-                        <div class="filter-group">
-                            <label>Season</label>
-                            <select id="rankSeason" class="filter-select" onchange="window.updateEventDropdown()">
-                                <option value="All">All time</option>
-                            </select>
-                        </div>
+    <div class="rk"><div class="rk-in">
+        <div class="rtabs" id="tabs"><button type="button" data-v="a" class="on">Athletes</button><button type="button" data-v="d">Districts</button><button type="button" data-v="c">Coaches</button><button type="button" data-v="s">Qualifying standards</button></div>
 
-                        <div class="filter-group" style="flex-grow: 0;">
-                            <button class="btn-search" onclick="window.generateAthleteRankings()">🔍 Search</button>
-                        </div>
-                    </div>
+        <div class="view on" id="va">
+            <div class="fb">
+                <div class="fb-r">
+                    <div class="gt" id="gt"><button type="button" data-g="Male" class="on">Men</button><button type="button" data-g="Female">Women</button></div>
+                    <div class="ch ag" id="ag"><span class="ch-l">Age group</span><button type="button" data-a="Open" class="on">All ages</button><button type="button" data-a="U-14">U14</button><button type="button" data-a="U-16">U16</button><button type="button" data-a="U-18">U18</button><button type="button" data-a="U-20">U20</button><button type="button" data-a="Seniors">Seniors</button></div>
+                    <div class="ch ag" id="se"><span class="ch-l">Season</span></div>
+                    <div class="ch ag" id="tm"><span class="ch-l">Timing</span><button type="button" data-t="All" class="on">All</button><button type="button" data-t="Electronic">FAT</button><button type="button" data-t="Hand">Hand</button></div>
                 </div>
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th style="width: 70px;">Rank</th>
-                                <th>Athlete Name & District</th>
-                                <th>Competition Name</th>
-                                <th>Venue & Date</th>
-                                <th>Performance (PB/SB)</th>
-                                <th>Position</th>
-                            </tr>
-                        </thead>
-                        <tbody id="athletesLeaderboardBody">
-                            </tbody>
-                    </table>
-                </div>
+                <div class="fb-r"><div class="ch evs" id="evs" style="width:100%"></div></div>
             </div>
-            <p style="text-align:center; margin-top:15px; font-size:0.8em; color:var(--text-muted); font-weight:600;">Rankings use each athlete's best recorded mark: lowest time or longest distance. Marks come from official results published by TAA.</p>
-        </div>
-
-        <div id="tab-districts" class="tab-content">
-            <div class="leaderboard-card">
-                <div class="leaderboard-header">
-                    <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                        <h2>District Medal Table</h2>
-                        <div class="filter-group" style="max-width: 200px;">
-                            <select class="filter-select" id="districtSeason" onchange="window.generateDistrictRankings()">
-                                <option value="All">All time</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-                <div class="table-responsive">
-                    <table>
-                        <thead><tr><th style="width: 80px;">Rank</th><th>District Name</th><th>Gold 🥇</th><th>Silver 🥈</th><th>Bronze 🥉</th><th>Total Medals</th></tr></thead>
-                        <tbody id="districtsLeaderboardBody"></tbody>
-                    </table>
-                </div>
+            <div class="rgd"><div id="panel"></div>
+                <aside class="rsd">
+                    <div class="sc"><div class="sc-l">Find an athlete</div><label class="sc-in"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input type="search" id="aq" placeholder="Name or athlete ID" aria-label="Find an athlete"></label><p>Type to narrow the list below to one athlete.</p></div>
+                    <div class="sc dkc"><div class="sc-l">Take it with you</div><p>Download the list you are looking at as a spreadsheet file.</p><button type="button" class="chip" id="csv">Download CSV</button></div>
+                </aside>
             </div>
         </div>
 
-    </div>
+        <div class="view" id="vd"><div class="vw">
+            <div class="ph-l">Telangana state meets</div><h2 style="font-family:var(--tx-disp);text-transform:uppercase;font-size:72px;font-weight:900;line-height:.9;margin:6px 0 20px">District ranking</h2>
+            <div class="ch ag" id="dag"><span class="ch-l">Age group</span><button type="button" data-a="Open" class="on">Overall</button><button type="button" data-a="U-14">U14</button><button type="button" data-a="U-16">U16</button><button type="button" data-a="U-18">U18</button><button type="button" data-a="U-20">U20</button><button type="button" data-a="Seniors">Seniors</button></div>
+            <p class="vp">Medals won in finals at TAA state meets, with the most gold first. A points table will be added once the points scale is confirmed.</p>
+            <div id="dtab"></div>
+        </div></div>
 
-    <script type="module">
-        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-        import { compareValues, bestPerAthleteEvent, medalTable } from "./results-utils.js";
-
-        const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        window.allResults = [];
-
-        window.switchLeaderboard = function(tabId, btnElement) {
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
-            btnElement.classList.add('active');
-            document.getElementById('tab-' + tabId).classList.add('active');
-        }
-
-        const seasonOf = (r) => String(r.date || '').slice(0, 4);
-        // Records that match the gender, age group and season currently chosen.
-        const scoped = () => {
-            const g = document.getElementById('rankGender').value, age = document.getElementById('rankAge').value, season = document.getElementById('rankSeason').value;
-            return window.allResults.filter(r => r.gender === g && (age === 'Open' || r.ageCategory === age) && (season === 'All' || seasonOf(r) === season));
-        };
-
-        // The event list only offers events that have results for the current filters.
-        window.updateEventDropdown = function() {
-            const dd = document.getElementById('rankEvent'), keep = dd.value;
-            const events = [...new Set(scoped().map(r => r.event))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-            dd.innerHTML = '<option value="All">All Events</option>' + events.map(ev => `<option value="${esc(ev)}" ${ev === keep ? 'selected' : ''}>${esc(ev)}</option>`).join('');
-        };
-
-        const fillSeasons = () => {
-            const years = [...new Set(window.allResults.map(seasonOf).filter(Boolean))].sort().reverse();
-            ['rankSeason', 'districtSeason'].forEach(id => {
-                const el = document.getElementById(id);
-                el.innerHTML = '<option value="All">All time</option>' + years.map(y => `<option value="${y}">${y} season</option>`).join('');
-            });
-        };
-
-        window.generateAthleteRankings = function() {
-            const searchStr = document.getElementById('searchString').value.trim().toLowerCase();
-            const eventFilter = document.getElementById('rankEvent').value, measFilter = document.getElementById('rankMeas').value;
-            const tbody = document.getElementById('athletesLeaderboardBody');
-
-            let pool = scoped().filter(r => (eventFilter === 'All' || r.event === eventFilter)
-                && (measFilter === 'All' || r.kind !== 'time' || r.measurement === measFilter)
-                && (!searchStr || String(r.name).toLowerCase().includes(searchStr) || String(r.afi_uid).toLowerCase().includes(searchStr)));
-            const rows = bestPerAthleteEvent(pool).sort((a, b) => a.event.localeCompare(b.event, undefined, { numeric: true }) || compareValues(a.kind, a.value, b.value) || String(a.name).localeCompare(String(b.name)));
-
-            if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${window.allResults.length ? 'No results match these filters.' : 'Rankings will appear here once meet results have been published.'}</td></tr>`;
-                return;
-            }
-
-            let html = '', curEvent = null, rank = 0, shown = 0, prev = null;
-            rows.forEach(r => {
-                if (r.event !== curEvent) {
-                    curEvent = r.event; shown = 0; rank = 0; prev = null;
-                    if (eventFilter === 'All') html += `<tr><td colspan="6" class="event-group-header">${esc(r.event)}</td></tr>`;
-                }
-                shown++;
-                if (prev === null || r.value !== prev) rank = shown; // equal marks share a rank
-                prev = r.value;
-                const meas = r.kind === 'time' && r.measurement ? `<span class="meas-tag" title="${r.measurement === 'Electronic' ? 'Electronic timing' : 'Hand timing'}">${r.measurement === 'Electronic' ? 'FAT' : 'HT'}</span>` : '';
-                const unit = r.kind === 'distance' && !/m$/i.test(r.mark) ? 'm' : '';
-                html += `<tr class="${rank <= 3 ? `rank-${rank}` : ''} clickable-row" onclick="window.location.href='profile-view?uid=${encodeURIComponent(r.afi_uid)}&ref=rankings'" title="View public profile">
-                    <td><span class="rank-badge">${rank}</span></td>
-                    <td>
-                        <div style="font-weight: 800; color: var(--primary);">${esc(r.name)}</div>
-                        <div style="font-size:0.8em; color:#64748b; font-weight:700; text-transform:uppercase;">${esc(r.afi_uid)} • 📍 ${esc(r.district || 'N/A')}</div>
-                    </td>
-                    <td>
-                        <div style="font-weight:700; color:var(--text-dark);">${esc(r.competition_name)}</div>
-                        <span class="badge" style="background:#f1f5f9; color:#64748b; padding: 2px 6px; font-size:0.7em;">${esc(r.ageCategory || '')} ${esc(r.gender)} • ${esc(r.event)}</span>
-                    </td>
-                    <td>
-                        <div style="font-size:0.9em; font-weight:700;">${esc(r.venue || '')}</div>
-                        <div style="font-size:0.8em; color:#64748b;">📅 ${esc(r.date.split('-').reverse().join('-'))}</div>
-                    </td>
-                    <td class="score-highlight">${esc(r.mark)}${unit}${meas}</td>
-                    <td>${r.position ? `<span class="badge bg-blue">${r.position}</span>` : '-'}</td>
-                </tr>`;
-            });
-            tbody.innerHTML = html;
-        }
-
-        window.generateDistrictRankings = function() {
-            const tbody = document.getElementById('districtsLeaderboardBody'), season = document.getElementById('districtSeason').value;
-            const data = medalTable(window.allResults.filter(r => season === 'All' || seasonOf(r) === season));
-            if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="empty-state">The medal table will appear once final results have been published.</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = data.map((d, i) => {
-                const rank = i + 1;
-                return `<tr class="${rank <= 3 ? `rank-${rank}` : ''}">
-                    <td><span class="rank-badge">${rank}</span></td>
-                    <td style="font-weight: 800; font-size: 1.1em; color: var(--primary);">${esc(d.name)}</td>
-                    <td style="font-weight: 800;">${d.gold}</td>
-                    <td style="font-weight: 800;">${d.silver}</td>
-                    <td style="font-weight: 800;">${d.bronze}</td>
-                    <td class="score-highlight">${d.gold + d.silver + d.bronze}</td>
-                </tr>`;
-            }).join('');
-        }
-
-        window.onload = async () => {
-            try {
-                if (window.db) {
-                    const snap = await getDocs(collection(window.db, "results_records"));
-                    window.allResults = [];
-                    snap.forEach(d => window.allResults.push(d.data()));
-                }
-            } catch(e) {
-                console.warn("Could not load results.", e);
-            }
-            fillSeasons();
-            window.updateEventDropdown();
-            window.generateAthleteRankings();
-            window.generateDistrictRankings();
-        };
-    </script>
+        <div class="view" id="vc"><div class="vw"><div class="soon"><div class="sc-l">Coming with the first full season</div><h3>Coach ranking</h3><p>Coaches will be ranked on the results of the athletes they coach, counting only athlete and coach links the coach has confirmed. It opens once the points rules are final.</p></div></div></div>
+        <div class="view" id="vs"><div class="vw"><div class="soon"><div class="sc-l">To be published</div><h3>Qualifying standards</h3><p>State and national qualifying marks for each event and age group will be listed here once TAA confirms them.</p></div></div></div>
+    </div></div>
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, getDocs;
+        try { ({ collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const { compareValues, bestPerAthleteEvent, medalTable } = await import('./results-utils.js');
+        const esc = window.taaEsc;
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        const dcol = n => (window.TAA_DCOL ? window.TAA_DCOL.of(n) : '#FFB85C');
+
+        let R = [];
+        try {
+            if (window.db && getDocs) { const snap = await getDocs(collection(window.db, 'results_records')); snap.forEach(d => R.push(d.data())); }
+        } catch (e) { console.warn('Could not load results.', e); }
+
+        const seasonOf = r => String(r.date || '').slice(0, 4);
+        const years = [...new Set(R.map(seasonOf).filter(Boolean))].sort().reverse();
+        const st = { g: 'Male', a: 'Open', s: years[0] || 'All', t: 'All', ev: '', q: '', da: 'Open' };
+        document.getElementById('rkSeason').textContent = years[0] ? 'Season ' + years[0] : 'Season 2026';
+        document.getElementById('se').innerHTML = '<span class="ch-l">Season</span>' + years.map(y => '<button type="button" data-s="' + y + '">' + y + '</button>').join('') + '<button type="button" data-s="All">All time</button>';
+
+        const scoped = () => R.filter(r => r.gender === st.g && (st.a === 'Open' || r.ageCategory === st.a) && (st.s === 'All' || seasonOf(r) === st.s));
+        const groupOf = k => k === 'time' ? 'Track' : k === 'points' ? 'Combined events' : 'Field';
+        document.getElementById('stEv').textContent = new Set(R.map(r => r.event)).size;
+
+        function marks(on) { [['gt', 'g', 'g'], ['ag', 'a', 'a'], ['se', 'se', 's'], ['tm', 't', 't']].forEach(([id, a, k]) => { document.querySelectorAll('#' + id + ' button').forEach(b => b.classList.toggle('on', b.dataset[a] === st[k])); }); }
+        function evChips() {
+            const evs = [...new Set(scoped().map(r => r.event))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+            if (!evs.includes(st.ev)) st.ev = evs[0] || '';
+            const kind = e => (scoped().find(r => r.event === e) || {}).kind;
+            const grp = {}; evs.forEach(e => { (grp[groupOf(kind(e))] = grp[groupOf(kind(e))] || []).push(e); });
+            document.getElementById('evs').innerHTML = evs.length ? ['Track', 'Field', 'Combined events'].filter(g => grp[g]).map(g => '<div class="eg"><span class="eg-l">' + g + '</span>' + grp[g].map(e => '<button type="button" data-e="' + esc(e) + '" class="' + (e === st.ev ? 'on' : '') + '">' + esc(e) + '</button>').join('') + '</div>').join('') : '';
+        }
+        let cur = [];
+        function panel() {
+            const box = document.getElementById('panel');
+            if (!R.length) { box.innerHTML = '<div class="rk-empty">Rankings will appear here once meet results have been published.</div>'; return; }
+            const q = st.q.toLowerCase();
+            const pool = scoped().filter(r => r.event === st.ev && (st.t === 'All' || r.kind !== 'time' || r.measurement === st.t));
+            let rows = bestPerAthleteEvent(pool).sort((a, b) => compareValues(a.kind, a.value, b.value) || String(a.name).localeCompare(String(b.name)));
+            let rank = 0, prev = null; rows.forEach((r, i) => { if (prev === null || r.value !== prev) rank = i + 1; prev = r.value; r._k = rank; });
+            if (q) rows = rows.filter(r => String(r.name).toLowerCase().includes(q) || String(r.afi_uid).toLowerCase().includes(q));
+            cur = rows;
+            if (!rows.length) { box.innerHTML = '<div class="rk-empty">' + (st.ev ? 'No results match these filters.' : 'No results for this group yet.') + '</div>'; return; }
+            const first = rows[0], g = st.g === 'Male' ? 'Men' : 'Women';
+            const mk = r => esc(r.mark) + (r.kind === 'distance' && !/m$/i.test(r.mark) ? '<em>m</em>' : '') + (r.kind === 'time' && r.measurement ? '<em>' + (r.measurement === 'Electronic' ? 'FAT' : 'HT') + '</em>' : '');
+            const pd = (r, p) => r ? '<a class="pd p' + p + '" href="profile-view?uid=' + encodeURIComponent(r.afi_uid) + '&amp;ref=rankings" style="text-decoration:none"><div class="pd-r">' + r._k + '</div><div class="pd-n">' + esc(r.name) + '</div><div class="pd-d"><i style="background:' + dcol(r.district) + '"></i>' + esc(r.district || '') + '</div><div class="pd-m">' + mk(r) + '</div><div class="pd-s">' + esc(r.competition_name || '') + '</div></a>' : '<div></div>';
+            const top = rows.filter(r => r._k <= 3).slice(0, 3);
+            const podium = !q && top.length === 3 ? '<div class="pod">' + pd(top[1], 2) + pd(top[0], 1) + pd(top[2], 3) + '</div>' : '';
+            const list = (podium ? rows.filter(r => !top.includes(r)) : rows);
+            box.innerHTML = '<div class="ph"><div><div class="ph-l">' + groupOf(first.kind) + ' · ' + g + (st.a !== 'Open' ? ' · ' + esc(st.a.replace('-', '')) : '') + '</div><h2>' + esc(st.ev) + '</h2></div></div>' + podium +
+                '<div class="rh"><span>#</span><span>Athlete</span><span>Mark</span><span>Place</span><span>Meet</span></div>' +
+                list.map(r => '<a class="rr" href="profile-view?uid=' + encodeURIComponent(r.afi_uid) + '&amp;ref=rankings"><span class="rr-k">' + r._k + '</span><span class="rr-n"><b>' + esc(r.name) + '</b><span><i style="background:' + dcol(r.district) + '"></i>' + esc(r.district || 'N/A') + '</span></span><span class="rr-m">' + mk(r) + '</span><span class="rr-p">' + (r.position ? 'Place ' + esc(r.position) : '') + '</span><span class="rr-e"><span>' + esc(r.competition_name || '') + '</span><span>' + esc(String(r.date || '').split('-').reverse().join(' / ')) + (r.venue ? ' · ' + esc(r.venue) : '') + '</span></span></a>').join('');
+        }
+        function districts() {
+            const data = medalTable(R.filter(r => st.da === 'Open' || r.ageCategory === st.da));
+            const box = document.getElementById('dtab');
+            if (!data.length) { box.innerHTML = '<div class="rk-empty">The medal table will appear once final results have been published.</div>'; return; }
+            const max = Math.max.apply(null, data.map(d => d.gold + d.silver + d.bronze));
+            const ath = {}; R.forEach(r => { if (r.district && r.afi_uid) (ath[r.district] = ath[r.district] || new Set()).add(r.afi_uid); });
+            box.innerHTML = '<div class="mh2"><span>#</span><span>District</span><span></span><span class="mhc"><em>G</em><em>S</em><em>B</em></span></div>' + data.map((d, i) => {
+                const t = d.gold + d.silver + d.bronze, w = n => (n / max * 100).toFixed(1) + '%';
+                return '<div class="cl"><span class="md-k">' + (i + 1) + '</span><span class="cl-n"><b>' + esc(d.name) + '</b><span class="cl-s"><i style="background:' + dcol(d.name) + '"></i>' + t + ' medals' + (ath[d.name] ? ' · ' + ath[d.name].size + ' athletes' : '') + '</span></span><span class="md-bar"><i class="g" style="width:' + w(d.gold) + '"></i><i class="s" style="width:' + w(d.silver) + '"></i><i class="b" style="width:' + w(d.bronze) + '"></i></span><span class="md-c"><b>' + d.gold + '</b><b>' + d.silver + '</b><b>' + d.bronze + '</b></span></div>';
+            }).join('');
+        }
+        function all() { marks(); evChips(); panel(); }
+        marks(); all(); districts();
+        const on = (id, f) => document.getElementById(id).addEventListener('click', e => { const b = e.target.closest('button'); if (b) f(b); });
+        on('tabs', b => { document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v' + b.dataset.v)); });
+        on('gt', b => { st.g = b.dataset.g; all(); });
+        on('ag', b => { st.a = b.dataset.a; all(); });
+        on('se', b => { st.s = b.dataset.s; all(); });
+        on('tm', b => { st.t = b.dataset.t; all(); });
+        on('evs', b => { st.ev = b.dataset.e; all(); });
+        on('dag', b => { st.da = b.dataset.a; document.querySelectorAll('#dag button').forEach(x => x.classList.toggle('on', x === b)); districts(); });
+        document.getElementById('aq').oninput = e => { st.q = e.target.value.trim(); panel(); };
+        document.getElementById('csv').onclick = () => {
+            if (!cur.length) return;
+            const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+            const rows = [['Rank', 'Athlete', 'AFI UID', 'District', 'Event', 'Mark', 'Meet', 'Date']].concat(cur.map(r => [r._k, r.name, r.afi_uid, r.district, r.event, r.mark, r.competition_name, r.date]));
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv' }));
+            a.download = 'taa-rankings-' + st.ev.replace(/\W+/g, '-') + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        };
+    </script>
 </body>
-</html>
+</html>
