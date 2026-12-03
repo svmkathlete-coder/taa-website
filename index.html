@@ -39,12 +39,6 @@
         .hm-feat a:hover{background:var(--tx-blue);transform:translateY(-4px)}
         .hm-feat b{display:block;font-family:var(--tx-disp);text-transform:uppercase;font-size:28px;line-height:1}
         .hm-feat span{display:block;margin-top:6px;color:var(--tx-soft);font:500 13px/1.4 var(--tx-mono)}
-        .hm-partners{padding:56px 0 72px;background:#fff;border-top:1px solid var(--tx-line)}
-        .hm-partners .tx-wrap{display:flex;align-items:center;justify-content:space-between;gap:32px;flex-wrap:wrap}
-        .hm-plist{display:flex;gap:44px;align-items:center;flex-wrap:wrap}
-        .hm-plist a{display:flex;align-items:center;gap:12px;color:var(--tx-body);text-decoration:none;font:500 12px/1.3 var(--tx-mono);letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
-        .hm-plist img{width:56px;height:56px;object-fit:contain;filter:grayscale(1);opacity:.75;transition:filter .3s,opacity .3s}
-        .hm-plist a:hover{color:var(--tx-ink)}.hm-plist a:hover img{filter:none;opacity:1}
     </style>
 </head>
 <body>
@@ -95,7 +89,11 @@
                 <h2 class="hm-h2">Calendar</h2>
                 <a class="hm-more" href="events">Full season calendar &rarr;</a>
             </div>
-            <div class="hm-board" id="board"></div>
+            <div class="hm-tabs" id="calTabs" role="tablist" aria-label="Calendar view" hidden>
+                <button type="button" role="tab" id="tabU" aria-selected="true" aria-controls="board">Upcoming <em id="nU">0</em></button>
+                <button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="board"><span id="sLbl">Season</span> <em id="nS">0</em></button>
+            </div>
+            <div class="hm-board" id="board" role="tabpanel"></div>
         </div>
     </section>
 
@@ -138,21 +136,25 @@
     <section class="hm-dist">
         <div class="tx-wrap">
             <div class="tx-rv" data-reveal>
-                <div class="hm-33"><span data-count="33">33</span></div>
-                <h2>District associations</h2>
-                <p>Every athlete competes for their home district, and every district feeds the state team.</p>
+                <div class="hm-33"><span data-count="33">33</span><span class="plus">+8</span></div>
+                <h2>Districts and academies</h2>
+                <p>Every athlete competes for their home district or training academy, and all of them feed the state team.</p>
             </div>
-            <div class="hm-dlist" id="districts"></div>
+            <div>
+                <div class="hm-dlist" id="districts"></div>
+                <div class="hm-acad-h">8 sports academies and hostels</div>
+                <div class="hm-acad" id="academies"></div>
+            </div>
         </div>
     </section>
 
     <section class="hm-partners">
         <div class="tx-wrap">
-            <div class="hm-eyebrow" style="margin:0">Partners and affiliations</div>
+            <h2 class="hm-pt">Affiliations<br>and partners</h2>
             <div class="hm-plist">
-                <a href="https://indianathletics.in" rel="noopener"><img src="AFI.png" alt="">Indian Athletics</a>
-                <a href="https://telangana.gov.in" rel="noopener"><img src="TG.png" alt="">Government of Telangana</a>
-                <a href="https://sports.telangana.gov.in" rel="noopener"><img src="sats.png" alt="">Sports Authority of Telangana</a>
+                <a href="https://indianathletics.in" target="_blank" rel="noopener"><span class="pi"><img src="AFI.png" alt=""></span><b>Indian Athletics</b><small>National federation</small><i aria-hidden="true">&#8599;</i></a>
+                <a href="https://telangana.gov.in" target="_blank" rel="noopener"><span class="pi"><img src="TG.png" alt=""></span><b>Government of Telangana</b><small>State government</small><i aria-hidden="true">&#8599;</i></a>
+                <a href="https://sports.telangana.gov.in" target="_blank" rel="noopener"><span class="pi"><img src="sats.png" alt=""></span><b>Sports Authority of Telangana</b><small>State sports body</small><i aria-hidden="true">&#8599;</i></a>
             </div>
         </div>
     </section>
@@ -177,14 +179,32 @@
         function renderBoard() {
             var tidy = CAL.tidy(meets); // numbered for display; origTitle keeps the key
             upcoming = CAL.upcoming(tidy);
-            var board = document.getElementById('board');
-            if (!upcoming.length) {
-                board.innerHTML = '<div class="hm-empty">The next season’s calendar will be published here soon.</div>';
-            } else {
-                board.innerHTML = upcoming.slice(0, 4).map(function (m, i) {
-                    return '<a class="hm-row tx-rv" data-reveal href="events"><span class="d">' + esc(label(m)) + '</span><span class="t">' + esc(plain(m.fullTitle || m.title)) + '</span><span class="v">' + esc(m.venue || '') + '</span><span class="g">' + (i === 0 ? 'NEXT &rarr;' : '&rarr;') + '</span></a>';
+            var now = new Date(), y0 = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1;
+            var season = tidy.filter(function (m) { var a = CAL.range(m).start; return m.status !== 'Cancelled' && a >= new Date(y0, 3, 1) && a < new Date(y0 + 1, 3, 1); })
+                .sort(function (a, b) { return CAL.range(a).start - CAL.range(b).start; });
+            var board = document.getElementById('board'), tabs = document.getElementById('calTabs');
+            var mode = 'u';
+            function rows(list, first) {
+                if (!list.length) return '<div class="hm-empty">The next season’s calendar will be published here soon.</div>';
+                return list.map(function (m, i) {
+                    var done = m.status === 'Completed' || CAL.range(m).end < new Date();
+                    return '<a class="hm-row tx-rv' + (done ? ' done' : '') + '" data-reveal href="events"><span class="d">' + esc(label(m)) + '</span><span class="t">' + esc(plain(m.fullTitle || m.title)) + '</span><span class="v">' + esc(m.venue || '') + '</span><span class="g">' + (first && i === 0 ? 'NEXT &rarr;' : done ? 'DONE' : '&rarr;') + '</span></a>';
                 }).join('');
             }
+            function show(k) {
+                mode = k;
+                board.innerHTML = k === 'u' ? rows(upcoming, true) : rows(season, false);
+                document.getElementById('tabU').setAttribute('aria-selected', k === 'u');
+                document.getElementById('tabS').setAttribute('aria-selected', k === 's');
+                board.querySelectorAll('.tx-rv').forEach(function (n) { n.classList.add('in'); });
+            }
+            document.getElementById('nU').textContent = upcoming.length;
+            document.getElementById('nS').textContent = season.length;
+            document.getElementById('sLbl').textContent = 'Season ' + y0 + '–' + String(y0 + 1).slice(2);
+            tabs.hidden = !(upcoming.length || season.length);
+            document.getElementById('tabU').onclick = function () { show('u'); };
+            document.getElementById('tabS').onclick = function () { show('s'); };
+            show('u');
             startCountdown();
         }
 
@@ -234,6 +254,8 @@
         }
 
         // Districts
+        var ACAD = [['BSC (ARTL)','Boys Sports Company (Artillery Centre), Hyderabad'],['RSH Warangal','Regional Sports Hostel, Warangal'],['RSS Adilabad','Regional Sports School, Adilabad'],['RSS Karimnagar','Regional Sports School, Karimnagar'],['SAI STC Gachibowli','Sports Authority of India Sports Training Centre, Gachibowli, Hyderabad'],['SATS Khammam','Sports Authority of Telangana State Sports Hostel, Khammam'],['TSS Hakimpet','Telangana Sports School, Hakimpet, Hyderabad'],['TSS Hanumakonda','Telangana Sports School, Hanumakonda']];
+        document.getElementById('academies').innerHTML = ACAD.map(function (a) { return '<div><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span></div>'; }).join('');
         document.getElementById('districts').innerHTML = (window.TAA_DISTRICTS || []).map(function (d) { return '<div>' + esc(d) + '</div>'; }).join('');
     })();
     </script>

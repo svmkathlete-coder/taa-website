@@ -65,13 +65,18 @@ window.taaListed = (status) => !['Pending', 'Rejected', 'Suspended'].includes(st
             <div>
                 <div class="tx-fbrand"><img src="${logo}" alt=""><span>Telangana<br>Athletics Association</span></div>
                 <p>The state governing body for track and field, affiliated to Indian Athletics.</p>
-                <p>Room No. 12, First Floor, Block-2, Lal Bahadur Stadium, Hyderabad 500001<br>040 2324 0228<br>telanganaathletics@gmail.com</p>
+                <div class="tx-fcon">
+                    <a href="contact"><b>Visit</b><span>Room No. 12, First Floor, Block-2,<br>Lal Bahadur Stadium, Hyderabad 500001</span></a>
+                    <a href="tel:+914023240228"><b>Call</b><span>040 2324 0228</span></a>
+                    <a href="mailto:telanganaathletics@gmail.com"><b>Write</b><span>telanganaathletics@gmail.com</span></a>
+                </div>
             </div>
             <div><h3>Compete</h3><a href="events">Events calendar</a><a href="results">Results</a><a href="rankings">Rankings</a><a href="circulars">Circulars</a></div>
             <div><h3>Join</h3><a href="join">Athletes</a><a href="join">Coaches</a><a href="join">Technical officials</a><a href="login">Member login</a></div>
             <div><h3>TAA</h3><a href="about">About</a><a href="executive-body">Executive body</a><a href="contact">Contact</a><a href="privacy">Privacy and terms</a></div>
         </div>
-        <div class="tx-fbase"><span>&copy; ${new Date().getFullYear()} Telangana Athletics Association</span><span>telanganaathletics.in</span></div>
+        <div class="tx-fword" aria-hidden="true">Telangana Athletics</div>
+        <div class="tx-fbase"><span>&copy; ${new Date().getFullYear()} Telangana Athletics Association</span><span class="tx-flegal"><a href="privacy">Privacy and terms</a><span>telanganaathletics.in</span></span><a href="#top" class="tx-ftop" aria-label="Back to top"><span>Back to top</span><i aria-hidden="true">&uarr;</i></a></div>
     </div></div>`;
 
     function mountHeader() {
