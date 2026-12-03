@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <title>Account - Telangana Athletics Association</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0056b3; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Open Sans', sans-serif; background: linear-gradient(135deg, rgba(0,26,53,0.95), rgba(0,86,179,0.9)); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 30px 18px; }
+        .card { background: #fff; padding: 38px 34px; border-radius: 16px; box-shadow: 0 25px 50px rgba(0,0,0,0.5); width: 100%; max-width: 440px; text-align: center; }
+        .logo { width: 70px; margin-bottom: 14px; }
+        h1 { font-family: 'Montserrat'; color: #0f172a; font-size: 1.3em; text-transform: uppercase; margin-bottom: 10px; }
+        p { color: #475569; font-size: 0.92em; line-height: 1.55; margin-bottom: 14px; }
+        .badge { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 14px; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800; }
+        .ok { background: #dcfce7; color: #16a34a; } .bad { background: #fee2e2; color: #dc2626; }
+        .form-group { text-align: left; margin-bottom: 16px; }
+        label { display: block; font-weight: 700; font-size: 0.75em; color: #475569; margin-bottom: 6px; text-transform: uppercase; }
+        input { width: 100%; padding: 12px; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.95em; font-weight: 600; color: #1e293b; outline: none; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,86,179,0.1); }
+        .btn { display: block; width: 100%; background: var(--primary); color: #fff; border: none; padding: 14px; border-radius: 8px; font-weight: 800; font-family: 'Montserrat'; cursor: pointer; text-transform: uppercase; letter-spacing: 1px; text-decoration: none; margin-top: 8px; font-size: 0.9em; }
+        .btn:hover { background: #004494; } .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .msg { color: #b91c1c; background: #fee2e2; padding: 10px; border-radius: 6px; font-size: 0.82em; font-weight: 700; margin-bottom: 12px; display: none; }
+        .small { font-size: 0.78em; color: #64748b; margin-top: 16px; }
+        .hide { display: none; }
+    </style>
+</head>
+<body>
+<main class="card">
+    <img class="logo" src="logo.jpg" alt="Telangana Athletics Association">
+    <div id="state-loading"><h1>One moment</h1><p>Checking your link...</p></div>
+
+    <div id="state-done" class="hide"><div class="badge ok">&#10003;</div><h1 id="doneTitle"></h1><p id="doneText"></p><a class="btn" href="login.html">Go to sign in</a></div>
+
+    <div id="state-error" class="hide"><div class="badge bad">!</div><h1 id="errTitle">This link cannot be used</h1><p id="errText"></p><a class="btn" href="login.html">Go to sign in</a><p class="small">Need help? Write to telanganaathletics@gmail.com</p></div>
+
+    <form id="state-reset" class="hide" autocomplete="off">
+        <h1>Choose a new password</h1>
+        <p id="resetFor"></p>
+        <div id="resetMsg" class="msg"></div>
+        <div class="form-group"><label for="pw1">New password</label><input id="pw1" type="password" minlength="8" autocomplete="new-password" required></div>
+        <div class="form-group"><label for="pw2">Type it again</label><input id="pw2" type="password" minlength="8" autocomplete="new-password" required></div>
+        <button class="btn" id="resetBtn" type="submit">Save password</button>
+        <p class="small">Use at least 8 characters.</p>
+    </form>
+</main>
+
+<script type="module">
+    import "./firebase-init.js";
+    import { applyActionCode, verifyPasswordResetCode, confirmPasswordReset, checkActionCode }
+        from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+
+    const q = new URLSearchParams(location.search);
+    const mode = q.get('mode') || '', code = q.get('oobCode') || '';
+    const auth = window.auth;
+    const show = id => { ['state-loading', 'state-done', 'state-error', 'state-reset'].forEach(s => document.getElementById(s).classList.toggle('hide', s !== id)); };
+    const done = (title, text) => { document.getElementById('doneTitle').textContent = title; document.getElementById('doneText').textContent = text; show('state-done'); };
+    const fail = (text, title) => { document.getElementById('errTitle').textContent = title || 'This link cannot be used'; document.getElementById('errText').textContent = text; show('state-error'); };
+    const why = e => {
+        const c = e && e.code || '';
+        if (c.includes('expired')) return 'This link has expired. Please ask for a new one from the sign-in page.';
+        if (c.includes('invalid-action-code')) return 'This link was already used or is not valid. If you already did this step, you can simply sign in.';
+        if (c.includes('user-disabled')) return 'This account has been disabled. Please contact the TAA office.';
+        if (c.includes('weak-password')) return 'Please choose a stronger password (at least 8 characters).';
+        return 'Something went wrong. Please try again, or contact the TAA office.';
+    };
+
+    (async function () {
+        if (!code) return fail('The link is incomplete. Please open the link from your e-mail again.');
+        try {
+            if (mode === 'verifyEmail') {
+                await applyActionCode(auth, code);
+                done('E-mail confirmed', 'Thank you. Your e-mail address is confirmed. You can sign in now.');
+            } else if (mode === 'recoverEmail') {
+                await checkActionCode(auth, code);
+                await applyActionCode(auth, code);
+                done('E-mail restored', 'Your sign-in e-mail address has been changed back. If you did not ask for the change, reset your password as well.');
+            } else if (mode === 'resetPassword') {
+                const email = await verifyPasswordResetCode(auth, code);
+                document.getElementById('resetFor').textContent = 'For the account ' + email;
+                show('state-reset');
+                const form = document.getElementById('state-reset'), msg = document.getElementById('resetMsg'), btn = document.getElementById('resetBtn');
+                form.addEventListener('submit', async ev => {
+                    ev.preventDefault(); msg.style.display = 'none';
+                    const a = document.getElementById('pw1').value, b = document.getElementById('pw2').value;
+                    if (a.length < 8) { msg.textContent = 'Use at least 8 characters.'; msg.style.display = 'block'; return; }
+                    if (a !== b) { msg.textContent = 'The two passwords are not the same.'; msg.style.display = 'block'; return; }
+                    btn.disabled = true; btn.textContent = 'Saving...';
+                    try { await confirmPasswordReset(auth, code, a); done('Password saved', 'Your new password is ready. Sign in with it now.'); }
+                    catch (e) { msg.textContent = why(e); msg.style.display = 'block'; btn.disabled = false; btn.textContent = 'Save password'; }
+                });
+            } else {
+                fail('This link is not recognised. Please open the link from your e-mail again.');
+            }
+        } catch (e) { fail(why(e)); }
+    })();
+</script>
+</body>
+</html>
