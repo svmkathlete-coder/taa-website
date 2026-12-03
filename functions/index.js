@@ -45,16 +45,30 @@ exports.taaMail = functions.region('asia-south1').runWith(RUN).https.onRequest(a
 
     const me = await getDoc('users/' + who.uid, idToken);
     if (!me) return res.json({ ok: false, error: 'no profile' });
-    if (kind !== 'approved' && kind !== 'dob_rejected' && kind !== 'account_created') return res.json({ ok: false, error: 'unknown message' });
+    if (['approved', 'dob_rejected', 'account_created', 'role_approved'].indexOf(kind) < 0) return res.json({ ok: false, error: 'unknown message' });
     // Sent on behalf of an Admin or a District secretary, about someone else.
     if (me.role !== 'Admin' && !(me.role === 'District' && kind === 'approved')) return res.json({ ok: false, error: 'not allowed' });
+    if (kind === 'role_approved' && me.role !== 'Admin') return res.json({ ok: false, error: 'not allowed' });
 
     const targetUid = String(body.targetUid || '');
     const target = await getDoc('users/' + targetUid, idToken); // the database rules decide if the caller may read this
     if (!target || !validEmail(target.email)) return res.json({ ok: false, error: 'no such person' });
 
     let msg;
-    if (kind === 'approved') {
+    if (kind === 'role_approved') {
+      const addedRole = String(body.role || '');
+      if (['Athlete', 'Coach', 'Official'].indexOf(addedRole) < 0) return res.json({ ok: false, error: 'unknown role' });
+      const rp = await getDoc('role_profiles/' + targetUid + '_' + addedRole, idToken); // admin only: the database rules decide
+      if (!rp || rp.uid !== targetUid || rp.role !== addedRole) return res.json({ ok: false, error: 'no such role' });
+      if (['Approved', 'Rejected', 'Verified'].indexOf(rp.status) < 0) return res.json({ ok: false, error: 'status not final' });
+      if (!(await once('role_' + targetUid + '_' + addedRole + '_' + rp.status, 6 * 3600))) return res.json({ ok: true, skipped: 'already sent' });
+      const ok = rp.status === 'Approved' || rp.status === 'Verified';
+      const label = addedRole === 'Athlete' ? 'athlete' : (addedRole === 'Coach' ? 'coach' : 'official');
+      msg = { to: target.email, subject: ok ? 'Your TAA ' + label + ' role is approved' : 'Your TAA ' + label + ' role needs attention',
+        body: 'Hello ' + nm(target) + ',\n\n' + (ok
+          ? 'Your ' + label + ' role with the Telangana Athletics Association has been approved. Sign in and use the "Role" menu at the top of your dashboard to switch to it.'
+          : 'Your ' + label + ' role could not be approved yet. Please contact the TAA office.') + '\n\nSign in: ' + CFG.SITE + '/login' };
+    } else if (kind === 'approved') {
       if (['Approved', 'Rejected', 'Verified'].indexOf(target.status) < 0) return res.json({ ok: false, error: 'status not final' });
       if (!(await once('approved_' + targetUid + '_' + target.status, 6 * 3600))) return res.json({ ok: true, skipped: 'already sent' });
       msg = approved(target);

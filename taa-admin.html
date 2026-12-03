@@ -151,6 +151,7 @@
             <div class="nav-item active" onclick="window.switchTab('tab-database', this)"><span class="nav-icon">👥</span> Member Database</div>
             <div class="nav-item" onclick="window.switchTab('tab-dob', this)"><span class="nav-icon">🪪</span> DOB Verification</div>
             <div class="nav-item" onclick="window.switchTab('tab-district-change', this)"><span class="nav-icon">🔁</span> District Changes</div>
+            <div class="nav-item" onclick="window.switchTab('tab-role-requests', this)"><span class="nav-icon">🧩</span> Role Requests</div>
             <div class="nav-item" onclick="window.switchTab('tab-afi-bot', this)"><span class="nav-icon">🤖</span> AFI Auto-Bot</div>
             <div class="nav-item" onclick="window.switchTab('tab-cms', this)"><span class="nav-icon">🖥️</span> Website CMS</div>
             <div class="nav-item" onclick="window.switchTab('tab-institution', this)"><span class="nav-icon">🏛️</span> Institution Manager</div>
@@ -303,6 +304,14 @@
                     <div class="card-header"><div><h3>District change requests</h3><p style="margin:5px 0 0; font-size:0.85em; color:#64748b;">An athlete competes for the district they registered with until you approve a move. Approving changes their district everywhere, including the public directory.</p></div></div>
                     <div class="table-responsive"><table><thead><tr><th>Athlete</th><th>From</th><th>To</th><th>Reason</th><th>Requested</th><th>Decision</th></tr></thead>
                     <tbody id="dcBody"><tr><td colspan="6" style="text-align:center; padding:20px;">Loading...</td></tr></tbody></table></div>
+                </div>
+            </div>
+
+            <div id="tab-role-requests" class="tab-content">
+                <div class="card">
+                    <div class="card-header"><div><h3>Role requests</h3><p style="margin:5px 0 0; font-size:0.85em; color:#64748b; text-transform:none;">A member who already has an account can add another role (coach or official) with the AFI ID for that role. Check the AFI ID and the documents, then approve. Approving lists the member publicly in that role and sends them an e-mail.</p></div></div>
+                    <div class="table-responsive"><table><thead><tr><th>Member</th><th>Role asked for</th><th>Details</th><th>Documents</th><th>Decision</th></tr></thead>
+                    <tbody id="rrBody"><tr><td colspan="5" style="text-align:center; padding:20px;">Loading...</td></tr></tbody></table></div>
                 </div>
             </div>
 
@@ -1008,6 +1017,7 @@
             document.getElementById('topbarTitle').innerText = btn.innerText.substring(2).trim(); 
             if (tabId === 'tab-dob') window.loadDobQueue();
             if (tabId === 'tab-district-change') window.loadDistrictChanges();
+            if (tabId === 'tab-role-requests') window.loadRoleRequests();
             if (tabId === 'tab-results-sync') window.loadResultsList();
             if (tabId === 'tab-circulars') window.loadPublishedCirculars();
             if (tabId === 'tab-media') window.loadPublishedMedia();
@@ -2387,6 +2397,45 @@ Give these to the person yourself and ask them to change the password.`);
                 await updateDoc(doc(window.db, "district_change_requests", id), { status: approve ? 'Approved' : 'Rejected', decisionNote: note, decidedAt: new Date().toISOString(), decidedBy: window.currentDocId || '' });
             } catch (e) { console.error(e); return alert("Could not save the decision. Nothing was changed."); }
             window.loadDistrictChanges();
+        };
+
+        // --- ROLE REQUESTS (a member adds a coach/official role to the same account; only the Admin approves) ---
+        window.loadRoleRequests = async function() {
+            const body = document.getElementById('rrBody');
+            try {
+                const snap = await getDocs(query(collection(window.db, "role_profiles"), where("status", "==", "Pending")));
+                const rows = []; snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+                for (const r of rows) { try { const u = await getDoc(doc(window.db, "users", r.uid)); r.member = u.exists() ? u.data() : {}; } catch (e) { r.member = {}; } }
+                window.rrRows = rows;
+                rows.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+                const link = (u, t) => u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : '';
+                body.innerHTML = rows.length ? rows.map(r => { const id = esc(r.id), m = r.member || {}; return `<tr>
+                    <td><strong>${esc(((m.first_name || '') + ' ' + (m.last_name || '')).trim() || r.uid)}</strong><br><small>${esc(m.district || '')} · ${esc(m.mobile || '')}</small><br><small>Main role: ${esc(m.role || '')}</small></td>
+                    <td><strong>${esc(r.role)}</strong><br><small>AFI ID ${esc(r.afi_uid)}</small><br><small>${esc(String(r.createdAt || '').split('T')[0])}</small></td>
+                    <td><small>${r.role === 'Coach' ? `${esc(r.level || '')}<br>${esc(r.experience ?? '')} years · ${esc(r.specialty || '')}<br>${esc(r.coaching_place || '')}` : `${esc(r.official_type || '')}<br>${esc(r.level || '')} · exam ${esc(r.exam_date || '')}<br>${esc(r.specialty || '')}`}</small></td>
+                    <td>${link(r.certificate_url, 'Certificate')} ${link(r.id_proof_url, 'ID proof')}</td>
+                    <td><input type="text" class="form-control" id="rrn-${id}" placeholder="Note (needed to reject)">
+                        <div style="margin-top:6px; display:flex; gap:6px;"><button class="btn btn-primary" data-id="${id}" onclick="window.decideRole(this.dataset.id, true)">Approve</button><button class="btn btn-clear" data-id="${id}" onclick="window.decideRole(this.dataset.id, false)">Reject</button></div></td></tr>`; }).join('')
+                    : '<tr><td colspan="5" style="text-align:center; padding:20px; color:#64748b;">No role requests waiting.</td></tr>';
+            } catch (e) { console.error(e); body.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:20px; color:#b91c1c;">Could not load the requests.</td></tr>'; }
+        };
+        window.decideRole = async function(id, approve) {
+            const r = (window.rrRows || []).find(x => x.id === id); if (!r) return;
+            const m = r.member || {}, name = ((m.first_name || '') + ' ' + (m.last_name || '')).trim() || 'this member';
+            const note = (document.getElementById('rrn-' + id).value || '').trim();
+            if (!approve && !note) return alert("Type a short reason so the member knows why.");
+            if (!confirm(approve ? `Approve ${name} as ${r.role} (AFI ID ${r.afi_uid})?` : `Reject the ${r.role} role for ${name}?`)) return;
+            try {
+                await updateDoc(doc(window.db, "role_profiles", id), { status: approve ? 'Approved' : 'Rejected', decisionNote: note, decidedAt: new Date().toISOString(), decidedBy: window.currentDocId || '' });
+                if (approve) {
+                    // List the member publicly in this role (separate entry per role: <uid>_<Role>)
+                    const pub = { uid: r.uid, full_name: ((m.first_name || '') + ' ' + (m.last_name || '')).trim(), role: r.role, status: 'Approved', afi_uid: r.afi_uid, district: m.district || '', level: r.level || '', specialty: r.specialty || '' };
+                    if (r.role === 'Coach') pub.coaching_place = r.coaching_place || ''; else pub.official_type = r.official_type || '';
+                    await setDoc(doc(window.db, "public_profiles", id), pub);
+                }
+            } catch (e) { console.error(e); return alert("Could not save the decision. Nothing was changed."); }
+            try { await window.taaMail('role_approved', { targetUid: r.uid, role: r.role }); } catch (e) { console.warn('Mail not sent', e); }
+            window.loadRoleRequests();
         };
 
         window.reopenDob = async function(id) {

@@ -136,19 +136,14 @@ service cloud.firestore {
     // ---- role_profiles: extra roles on one account (Athlete / Coach / Official) ---------------------------
     // The account's own `users` doc is its first role. A person who is also a coach, an official or an athlete adds
     // that role here, with the AFI ID that AFI gave them for that role. Document id = <uid>_<Role>.
-    //  - Created by the owner only, always "Pending"; only the Admin (or, for Coach and Official, the district
-    //    secretary of the member's district) can approve. Athlete roles are approved by the Admin only.
+    //  - Created by the owner only, always "Pending"; only the Admin can approve (district secretaries may be
+    //    given this for Coach and Official roles later, with their own scoped rule).
     //  - No staff power comes from these roles: District, Academy, Technical Chairman and Admin accounts are still
     //    created by an Admin only.
     //  - The owner can never change status, role, uid or the AFI ID after creation.
-    function memberDistrict(memberUid) {
-      return get(/databases/$(database)/documents/users/$(memberUid)).data.get("district", "");
-    }
-
     match /role_profiles/{profileId} {
       allow read: if isAdmin()
                   || (isSignedIn() && resource.data.uid == request.auth.uid)
-                  || isDistrictSecretaryFor(memberDistrict(resource.data.uid))
                   || (callerRole() == "Technical Chairman" && resource.data.role == "Official");
 
       allow create: if isSignedIn()
@@ -174,11 +169,8 @@ service cloud.firestore {
                         && request.resource.data.role == resource.data.role
                         && !("password" in request.resource.data)
                         && aadhaarNotSet()
-                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["status", "afi_uid", "role", "uid", "bib"])
-                        && dobOwnerEditOk())
-                    || (isDistrictSecretaryFor(memberDistrict(resource.data.uid))
-                        && resource.data.role != "Athlete"
-                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]));
+                        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["status", "afi_uid", "role", "uid", "bib", "level"])
+                        && dobOwnerEditOk());
 
       allow delete: if isAdmin();
     }
