@@ -6,147 +6,82 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="About the Telangana Athletics Association (TAA), the governing body for athletics in Telangana.">
+    <meta name="description" content="The history, constitution, mission and vision of the Telangana Athletics Association.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="History &amp; Constitution - TAA">
-    <meta property="og:description" content="About the Telangana Athletics Association (TAA), the governing body for athletics in Telangana.">
-    <title>History & Constitution - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Open Sans', sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.8; }
-
-        /* --- Hero Banner --- */
-        .hero { 
-            background: linear-gradient(135deg, #001a35 0%, #0056b3 100%); 
-            color: white; padding: 60px 20px; text-align: center; 
-        }
-        .hero-content { display: flex; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; gap: 40px; }
-        .hero-logo { width: 140px; height: 140px; background-color: #fff; border-radius: 50%; padding: 10px; box-shadow: 0 6px 15px rgba(0,0,0,0.3); object-fit: contain; }
-        .hero-text { text-align: left; }
-        .hero-text h1 { font-family: 'Montserrat'; font-size: 2.8em; text-transform: uppercase; margin: 0; line-height: 1.1; }
-        .hero-text .tagline { font-size: 1.1em; margin-top: 10px; opacity: 0.9; font-weight: 600; }
-
-        /* --- Content Container --- */
-        .container { max-width: 1100px; margin: -40px auto 60px; padding: 0 20px; position: relative; z-index: 10; }
-        
-        .content-card { 
-            background: white; padding: 45px; border-radius: 15px; 
-            box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 40px; 
-            border-top: 5px solid #FF8C00; 
-        }
-        .content-card h2 { 
-            font-family: 'Montserrat'; color: #0056b3; margin-bottom: 20px; 
-            font-size: 2em; text-transform: uppercase; border-bottom: 2px solid #f0f4f8; padding-bottom: 10px;
-        }
-        .content-card p { margin-bottom: 20px; text-align: justify; color: #444; font-size: 1.05em; }
-
-        .history-highlight {
-            background: #f8fafc; border-left: 5px solid #0056b3; padding: 20px; margin-bottom: 30px; font-style: italic;
-        }
-
-        /* --- Dynamic Button --- */
-        .const-btn {
-            display: inline-block;
-            background: #0056b3;
-            color: white;
-            padding: 12px 25px;
-            text-decoration: none;
-            border-radius: 8px;
-            font-family: 'Montserrat';
-            font-weight: 700;
-            margin-top: 15px;
-            transition: 0.3s;
-            text-transform: uppercase;
-            font-size: 0.85em;
-        }
-        .const-btn:hover {
-            background: #FF8C00;
-            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.3);
-        }
-
-        @media (max-width: 768px) {
-            .hero-content { flex-direction: column; text-align: center; }
-            .hero-text { text-align: center; }
-        }
-    </style>
+    <meta property="og:title" content="About TAA - History and Constitution">
+    <meta property="og:description" content="The history, constitution, mission and vision of the Telangana Athletics Association.">
+    <title>About TAA - History and Constitution</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="about.css?v=1">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script type="module" src="firebase-init.js"></script>
 </head>
 <body>
 
     <div id="navbar-container"></div>
+    <script src="navbar.js"></script>
 
-    <header class="hero">
-        <div class="hero-content">
-            <img src="LOGO.jfif" alt="TAA Logo" class="hero-logo">
-            <div class="hero-text">
-                <h1>About TAA</h1>
-                <p class="tagline">History, Constitution, and the Vision for 2050.</p>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><a href="about">About</a><i>/</i><span>About</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Est. 2014</span><i></i><span>Telangana</span><i></i><span>Track &amp; field</span></div>
+            <h1 class="evb-h">About</h1>
+            <div class="evb-st">
+                <div><b>2014</b><span>Formed</span></div><div><b>33</b><span>District associations</span></div><div><b>8</b><span>Academies</span></div><div><b>2023</b><span>Present elected body</span></div>
             </div>
         </div>
-    </header>
+    </section>
+    <div class="sub"><a class="on" href="about"><span>History and constitution</span></a><a class="" href="executive-body"><span>Executive body</span></a><a class="" href="member-associations"><span>Member associations</span></a><a class="" href="contact"><span>Contact</span></a></div>
 
-    <div class="container">
-        <div class="content-card">
-            <h2>Our History</h2>
-            
-            <div id="dynamicHistory">
-                <p>The Telangana Athletics Association was formed on <strong>1-6-2014</strong> with 10 District associations as members after the bifurcation of the state from Andhra Pradesh. The newly formed association started to function to its full capacity from 2-6-2014.</p>
-                
-                <p>The first elected body was formed on 1-6-2015 with Mr. Sabyasachi Ghosh IAS as President, Mr. K. Ranga Rao as Secretary, and Mr. B.E. Stanley Jones as Treasurer. Later, the Government of Telangana increased the number of districts to 33. The Telangana Athletics Association formed a committee to establish new associations in these districts; the committee has successfully formed all the 33 district associations.</p>
+    <section class="ab-sec"><div class="ab-in">
+        <div class="ab-l">Our history</div><h2 class="ab-h">How TAA began</h2>
+        <div id="dynamicHistory"><div class="tl"><div class="tli"><div class="tli-d"><b>2014</b><span>1 Jun 2014</span></div><div class="tli-m"><h3>TAA is formed</h3><p>The Telangana Athletics Association is formed with 10 district associations as members, after the state was separated from Andhra Pradesh.</p></div></div><div class="tli"><div class="tli-d"><b>2014</b><span>2 Jun 2014</span></div><div class="tli-m"><h3>Full operations begin</h3><p>The newly formed association starts to function at its full capacity.</p></div></div><div class="tli"><div class="tli-d"><b>2015</b><span>1 Jun 2015</span></div><div class="tli-m"><h3>First elected body</h3><p>The first elected committee takes charge.</p><div class="pp"><span>President · Sabyasachi Ghosh IAS</span><span>Secretary · K. Ranga Rao</span><span>Treasurer · B.E. Stanley Jones</span></div></div></div><div class="tli"><div class="tli-d"><b>33</b><span>Later</span></div><div class="tli-m"><h3>From 10 to 33 districts</h3><p>The Government of Telangana increases the number of districts to 33. TAA forms a committee to set up new associations, and it successfully forms all 33 district associations.</p></div></div><div class="tli"><div class="tli-d"><b>2018</b><span>28 Dec 2018</span></div><div class="tli-m"><h3>Executive Committee formed</h3><p>A new Executive Committee is formed.</p><div class="pp"><span>President · B.E. Stanley Jones</span><span>Secretary · K. Sarangapani</span><span>Treasurer · Dr. Rajesh Kumar</span></div></div></div><div class="tli"><div class="tli-d"><b>2023</b><span>2023</span></div><div class="tli-m"><h3>Present elected body</h3><p>The present body is elected for 2023 to 2027.</p></div></div></div></div>
+    </div></section>
 
-                <div class="history-highlight">
-                    "The Athletics Association of former unified A.P. and present Telangana acknowledge the service rendered by <strong>Prof. K. Ranga Rao</strong> for his selfless service to the field of Athletics."
-                </div>
+    <section class="ab-sec dk"><div class="ab-in"><div class="qt"><div class="qt-m" aria-hidden="true">“</div><div><p>The athletics associations of former unified A.P. and present Telangana acknowledge the service rendered by Prof. K. Ranga Rao for his selfless service to the field of athletics.</p><b>Prof. K. Ranga Rao</b></div></div></div></section>
 
-                <p>The present Executive Committee was formed on 28-12-2018 with Mr. B.E. Stanley Jones as President, Mr. K. Sarangapani as Secretary, and Dr. Rajesh Kumar as Treasurer.</p>
-            </div>
+    <section class="ab-sec bl"><div class="ab-in"><div class="dist">
+        <div class="n" style="color:var(--tx-soft)"><span style="font-size:90px;opacity:.6">10</span></div><div class="a">&rarr;</div><div class="n" style="color:var(--tx-orange)"><span class="cnt" aria-label="33"></span></div>
+        <div style="padding-bottom:14px;max-width:300px"><div class="ab-l" style="margin:0">District associations</div><div style="font-size:18px;line-height:1.5;margin-top:8px;color:rgba(255,255,255,.85)">At the start in 2014, and across the state today.</div></div>
+    </div></div></section>
 
-            <div id="constitutionContainer" style="text-align: center;"></div>
-        </div>
+    <section class="ab-sec"><div class="ab-in"><div class="mv">
+        <div><div class="ab-l">Mission</div><h2 class="ab-h" style="font-size:60px">Find the talent early</h2><p>The Telangana Athletics Association is committed to developing and promoting athletics across the state. Our primary objective is to identify promising young talent at the grassroots level, and give it quality training, mentorship and support to compete regionally, nationally and internationally.</p></div>
+        <div class="vbox"><div class="ab-l" style="color:var(--tx-soft)">Vision</div><div class="vis"><em>A global</em>sports hub</div><div class="vis-y">by 2050</div><p style="margin-top:26px;font-size:17px;color:rgba(255,255,255,.8)">We aim to nurture talent through specialised sports academies, with a focus on long-term athlete development.</p></div>
+    </div></div></section>
 
-        <div class="content-card">
-            <h2>Our Mission & Vision</h2>
-            <p>The Telangana Athletics Association is deeply committed to the development and promotion of athletics across the state. Our primary objective is to identify promising young talent at the grassroots level, providing them with quality training, mentorship, and support to compete regionally, nationally, and internationally.</p>
-            <p>Looking ahead, our vision is to transform Telangana into a <strong>global sports hub by 2050</strong>. We aim to nurture talent through the establishment of specialized sports academies, focusing on long-term athlete development.</p>
-        </div>
-    </div>
+    <section class="ab-sec" style="padding-top:0" id="constSec" hidden><div class="ab-in"><div class="ab-l">Constitution</div>
+        <a class="dl-card" id="constLink" href="#" target="_blank" rel="noopener"><span class="dl-i">PDF</span><span><h3>Constitution and bye-laws</h3><p>The rules that govern the association, its district associations and its elections.</p></span><span class="dl-b">Download</span></a>
+    </div></section>
+    </main>
 
-    <script type="module" src="firebase-init.js"></script>
+    <div id="footer-container"></div>
 
     <script type="module">
-        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        window.onload = async () => {
-            try {
-                if (window.db) {
-                    const docRef = doc(window.db, "site_settings", "institution");
-                    const docSnap = await getDoc(docRef);
-
-                    if (docSnap.exists()) {
-                        const data = docSnap.data();
-                        
-                        // Update About History if provided in the Master Admin Panel
-                        if (data.about_history && data.about_history.trim() !== "") {
-                            // Convert newlines to breaks for proper paragraph formatting
-                            const formattedText = String(data.about_history).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])).replace(/\n/g, '<br><br>');
-                            document.getElementById('dynamicHistory').innerHTML = `<p>${formattedText}</p>`;
-                        }
-
-                        // Inject Constitution button if link is provided in Master Admin Panel
-                        if (data.constitution_link && data.constitution_link.trim() !== "") {
-                            const btnHtml = `<a href="${data.constitution_link}" target="_blank" class="const-btn">📄 View Official Constitution</a>`;
-                            document.getElementById('constitutionContainer').innerHTML = btnHtml;
-                        }
+        let doc, getDoc;
+        try { ({ doc, getDoc } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        try {
+            if (window.db && getDoc) {
+                const snap = await getDoc(doc(window.db, 'site_settings', 'institution'));
+                if (snap.exists()) {
+                    const data = snap.data(), esc = window.taaEsc;
+                    // Text saved from the admin panel replaces the built-in timeline.
+                    if (data.about_history && String(data.about_history).trim()) {
+                        document.getElementById('dynamicHistory').innerHTML = '<div class="ab-txt"><p>' + esc(data.about_history).replace(/\n+/g, '</p><p>') + '</p></div>';
+                    }
+                    // The constitution card appears only when a link has been saved.
+                    if (/^https?:\/\//i.test(data.constitution_link || '')) {
+                        document.getElementById('constLink').href = data.constitution_link;
+                        document.getElementById('constSec').hidden = false;
                     }
                 }
-            } catch (error) {
-                console.warn("Cloud connection issue. Loading static history fallback.");
             }
-        };
+        } catch (e) { console.warn('Cloud connection issue. Showing the built-in history.'); }
     </script>
-
-    <script src="navbar.js"></script>
-    <div id="footer-container"></div>
 </body>
 </html>
