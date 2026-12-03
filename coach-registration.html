@@ -404,23 +404,10 @@
             let claimedUidIndex = false;
             let claimedAadhaarIndex = false;
             let aadhaarHash = null;
+        let createdUser = null;
 
             try {
-                // --- Claim uniqueness on AFI UID and Aadhaar (atomic write-once docs) ---
-                try {
-                    await setDoc(doc(window.db, "afi_uid_index", enteredUID), { claimedAt: new Date().toISOString() });
-                    claimedUidIndex = true;
-                } catch (e) {
-                    throw new Error("This AFI UID is already registered. Please choose a different one, or log in if it's yours.");
-                }
-
                 aadhaarHash = await sha256Hex(aadhaarVal);
-                try {
-                    await setDoc(doc(window.db, "aadhaar_index", aadhaarHash), { claimedAt: new Date().toISOString() });
-                    claimedAadhaarIndex = true;
-                } catch (e) {
-                    throw new Error("This Aadhaar number is already linked to an existing account. Please log in or contact the TAA office.");
-                }
 
                 data.afi_uid = enteredUID;
                 data.regType = "Coach";
@@ -433,6 +420,22 @@
                 // 1. Create the secure account (Firebase Auth hashes and stores the password)
                 const userCredential = await createUserWithEmailAndPassword(window.auth, email, password);
                 const authId = userCredential.user.uid;
+                createdUser = userCredential.user;
+
+                // Claim the AFI UID and the Aadhaar hash now that the account exists. Only a signed-in person can
+                // claim, and each claim records who made it, so a failed registration can undo its own claims.
+                try {
+                    await setDoc(doc(window.db, "afi_uid_index", enteredUID), { claimedAt: new Date().toISOString(), claimedBy: authId });
+                    claimedUidIndex = true;
+                } catch (e) {
+                    throw new Error("This AFI UID is already registered. Please choose a different one, or log in if it's yours.");
+                }
+                try {
+                    await setDoc(doc(window.db, "aadhaar_index", aadhaarHash), { claimedAt: new Date().toISOString(), claimedBy: authId });
+                    claimedAadhaarIndex = true;
+                } catch (e) {
+                    throw new Error("This Aadhaar number is already linked to an existing account. Please log in or contact the TAA office.");
+                }
 
                 // 1b. Upload the actual document files to this user's own Storage
                 // folder — now that they're signed in as authId, storage.rules
@@ -477,9 +480,11 @@
             } catch (error) {
                 console.error("Registration Error:", error);
 
-                // Roll back whichever index claims succeeded, so a genuine retry isn't blocked
+                // Undo a half-finished registration: remove our claims first (this needs the sign-in), then the new account
                 if (claimedUidIndex) { try { await deleteDoc(doc(window.db, "afi_uid_index", enteredUID)); } catch (_) {} }
                 if (claimedAadhaarIndex && aadhaarHash) { try { await deleteDoc(doc(window.db, "aadhaar_index", aadhaarHash)); } catch (_) {} }
+                if (createdUser) { try { await createdUser.delete(); } catch (_) {} }
+
 
                 if (error.code === 'auth/email-already-in-use') {
                     errorBox.innerText = "This email address is already registered. Please log in or use Account Recovery.";

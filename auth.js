@@ -104,7 +104,7 @@ window.TAA_AUTH = {
                         return;
                     }
                     const profile = { uid: user.uid, ...snap.data() };
-                    if (profile.status === "Rejected" || profile.status === "Suspended") {
+                    if (profile.status === "Rejected" || profile.status === "Suspended" || (profile.status === "Pending" && profile.role !== "Athlete")) {
                         await signOut(window.auth);
                         window.location.href = "login";
                         return;
