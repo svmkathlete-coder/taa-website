@@ -282,7 +282,7 @@
     </div>
 
 <script type="module">
-    import { createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+    import { createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
     import { doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
@@ -560,6 +560,10 @@
                 district: data.district || "",
                 academy: data.academy || ""
             });
+
+            // 3b. Real e-mail to the person who registered: Firebase sends a confirmation link to the address they typed.
+            // It only ever goes to the signed-in person's own address, so it cannot be used to mail anyone else.
+            try { await sendEmailVerification(createdUser); } catch (verifyErr) { console.warn('Confirmation e-mail not sent:', verifyErr && verifyErr.code); }
 
             // 4. Welcome email (best-effort, never blocks registration)
             if (window.emailjs) {
