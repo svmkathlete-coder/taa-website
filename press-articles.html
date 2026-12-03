@@ -38,7 +38,7 @@
 
         /* --- Page Header --- */
         .page-header {
-            background: linear-gradient(rgba(0, 26, 53, 0.8), rgba(0, 86, 179, 0.9)), url('https://images.unsplash.com/photo-1552674605-15c2145f8ca4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') center/cover;
+            background: linear-gradient(rgba(0, 26, 53, 0.8), rgba(0, 86, 179, 0.9)) center/cover;
             padding: 80px 20px;
             text-align: center;
             color: var(--white);
@@ -275,7 +275,7 @@
                                 publisher: data.publisher || "TAA Update",
                                 date: data.date,
                                 excerpt: data.excerpt || "",
-                                img: data.img || "https://via.placeholder.com/800x400?text=News+Image",
+                                img: data.img || "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E",
                                 link: data.link || "#",
                                 isCloud: true
                             });
@@ -299,7 +299,7 @@
                     <a href="${article.link}" class="article-card" target="_blank">
                         <div class="article-img-wrapper">
                             <span class="publisher-badge">${article.publisher}</span>
-                            <img src="${article.img}" alt="Article Thumbnail" onerror="this.src='https://via.placeholder.com/800x400?text=News+Image'">
+                            <img src="${article.img}" alt="Article Thumbnail" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27160%27 height=%27160%27%3E%3Crect width=%27160%27 height=%27160%27 fill=%27%23e2e8f0%27/%3E%3C/svg%3E'">
                         </div>
                         <div class="article-content">
                             <div class="article-date">📅 ${article.date}</div>

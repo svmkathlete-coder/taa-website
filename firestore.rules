@@ -179,24 +179,33 @@ service cloud.firestore {
     }
 
     // ---- registration claim indexes (no reads needed; create-once) ----
+    // A claim holds one small field plus, once signed in, who made it. TRANSITION: until every registration
+    // page uses the signed-in version, a claim with only `claimedAt` is still accepted; that line is then removed.
+    function claimShapeOk() {
+      let d = request.resource.data;
+      return d.get("claimedAt", "") is string && d.get("claimedAt", "").size() <= 40
+        && (d.keys().hasOnly(["claimedAt"])
+            || (isSignedIn() && d.keys().hasOnly(["claimedAt", "claimedBy"]) && d.claimedBy == request.auth.uid));
+    }
+    function claimIsMine() {
+      return isSignedIn() && resource.data.get("claimedBy", "") == request.auth.uid;
+    }
+
     match /afi_uid_index/{afiUid} {
-      // The claim carries one small field and nothing else, and the id has a sensible length, so the
-      // collection cannot be used to store arbitrary data.
       allow create: if !exists(/databases/$(database)/documents/afi_uid_index/$(afiUid))
                     && afiUid.size() >= 3 && afiUid.size() <= 40
-                    && request.resource.data.keys().hasOnly(["claimedAt"])
-                    && request.resource.data.get("claimedAt", "") is string
-                    && request.resource.data.get("claimedAt", "").size() <= 40;
-      allow read, update, delete: if isAdmin();
+                    && claimShapeOk();
+      allow read, update: if isAdmin();
+      // The person who made a claim can take it back (a failed registration undoes its own claims).
+      allow delete: if isAdmin() || claimIsMine();
     }
     match /aadhaar_index/{hash} {
-      // The id must be a 64-character SHA-256 hash (never a raw number) and the claim carries one small field.
+      // The id must be a 64-character SHA-256 hash (never a raw number).
       allow create: if !exists(/databases/$(database)/documents/aadhaar_index/$(hash))
                     && hash.matches('^[0-9a-f]{64}$')
-                    && request.resource.data.keys().hasOnly(["claimedAt"])
-                    && request.resource.data.get("claimedAt", "") is string
-                    && request.resource.data.get("claimedAt", "").size() <= 40;
-      allow read, update, delete: if isAdmin();
+                    && claimShapeOk();
+      allow read, update: if isAdmin();
+      allow delete: if isAdmin() || claimIsMine();
     }
 
     // ---- officials: supplementary official/coach credential data ------

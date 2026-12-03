@@ -129,7 +129,7 @@
                         // Update About History if provided in the Master Admin Panel
                         if (data.about_history && data.about_history.trim() !== "") {
                             // Convert newlines to breaks for proper paragraph formatting
-                            const formattedText = data.about_history.replace(/\n/g, '<br><br>');
+                            const formattedText = String(data.about_history).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])).replace(/\n/g, '<br><br>');
                             document.getElementById('dynamicHistory').innerHTML = `<p>${formattedText}</p>`;
                         }
 

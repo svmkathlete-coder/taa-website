@@ -37,7 +37,7 @@
 
         /* --- Page Header --- */
         .page-header {
-            background: linear-gradient(rgba(0, 26, 53, 0.8), rgba(0, 86, 179, 0.9)), url('https://images.unsplash.com/photo-1552674605-15c2145f8ca4?ixlib=rb-1.2.1&auto=format&fit=crop&w=1920&q=80') center/cover;
+            background: linear-gradient(rgba(0, 26, 53, 0.8), rgba(0, 86, 179, 0.9)) center/cover;
             padding: 80px 20px;
             text-align: center;
             color: var(--white);
@@ -282,7 +282,7 @@
                 grid.innerHTML += `
                     <div class="video-card" onclick="window.playVideo('${video.ytId}')">
                         <div class="video-img-wrapper">
-                            <img src="${video.thumbnail}" alt="${video.title}" onerror="this.src='https://images.unsplash.com/photo-1461896836934-ffe607ba8211?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80'">
+                            <img src="${video.thumbnail}" alt="${video.title}" onerror="this.style.visibility='hidden'">
                             <div class="play-icon"></div>
                         </div>
                         <div class="video-info">

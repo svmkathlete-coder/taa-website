@@ -22,14 +22,25 @@ const auth = getAuth(app);
 const storage = getStorage(app);
 
 // --- EmailJS Setup ---
-import * as emailjsModule from 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
-
-const emailjs = emailjsModule.default || emailjsModule;
-
-// Initialize EmailJS with your Public Key
-if (emailjs && typeof emailjs.send === 'function') {
-    if(emailjs.init) emailjs.init("X5jGzmGAoZ_0pnws8");
-}
+// EmailJS is served from our own site (vendor/), not a third-party CDN, so a change or compromise
+// there cannot touch our visitors. The library is a plain script that defines a global `emailjs`, so it is
+// loaded as a script (importing it as a module gives an empty object). Callers keep using
+// window.emailjs.send(...) exactly as before; the call waits until the library has loaded.
+const emailjsReady = new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = new URL('./vendor/emailjs-4.4.1.min.js', import.meta.url).href;
+    s.onload = () => {
+        const lib = window.__emailjsLib || window.emailjs;
+        resolve(lib);
+    };
+    s.onerror = () => reject(new Error('Email library could not be loaded'));
+    document.head.appendChild(s);
+});
+const emailjs = {
+    init: (key) => emailjsReady.then(lib => lib.init(key)),
+    send: (...args) => emailjsReady.then(lib => lib.send(...args))
+};
+emailjs.init("X5jGzmGAoZ_0pnws8").catch(() => {});
 
 // Global Exposure for use across all portal pages
 window.db = db;

@@ -197,6 +197,7 @@
                         <textarea id="message" class="form-control" placeholder="How can we help you?" required></textarea>
                     </div>
 
+                    <div style="position:absolute;left:-5000px;" aria-hidden="true"><label>Leave this empty<input type="text" id="hp_website" name="hp_website" tabindex="-1" autocomplete="off"></label></div>
                     <button type="submit" id="submitBtn" class="btn-submit">Send Message 🚀</button>
                 </form>
             </div>
@@ -233,10 +234,17 @@
             }
         };
 
+        window.__formOpenedAt = Date.now();
         // Form Submission Logic
         document.getElementById('contactForm').addEventListener('submit', async function(event) {
             event.preventDefault();
-            
+
+            // Simple bot trap: people never fill the hidden field and never submit within 3 seconds of opening the page.
+            if (document.getElementById('hp_website').value || (Date.now() - window.__formOpenedAt) < 3000) {
+                document.getElementById('submitBtn').innerText = "Message Sent ✓";
+                return;
+            }
+
             const submitBtn = document.getElementById('submitBtn');
             const fullName = document.getElementById('fullName').value;
             const email = document.getElementById('emailAddress').value;
