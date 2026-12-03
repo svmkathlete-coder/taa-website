@@ -326,8 +326,6 @@
                 const userRef = doc(window.db, "users", window.currentDocId);
                 await updateDoc(userRef, { mobile: newMobile, email: newEmail });
 
-                window.taaMail('profile_updated');
-
                 window.currentUser.mobile = newMobile;
                 window.currentUser.email = newEmail;
 

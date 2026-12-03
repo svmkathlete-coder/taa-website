@@ -1,0 +1,165 @@
+/**
+ * TAA mail relay (Firebase Cloud Function, Mumbai region).
+ *
+ * The website asks this function to send an e-mail. It never trusts the website about WHO gets the mail:
+ *   1. it checks the caller's Firebase sign-in token with Google (accounts:lookup);
+ *   2. it reads the people's records from the database AS THE CALLER, so the database's own security rules decide what the caller may see;
+ *   3. the recipient is always an address taken from the database, never from the request.
+ * Every message has fixed wording written here; the website can only choose which message and which person.
+ *
+ * Only three messages exist (kept few on purpose): approved, account_created, dob_rejected.
+ * Limits: 20 requests per person per hour, no repeat of the same message within hours, at most DAILY_LIMIT mails per day;
+ * anything over the daily limit waits in the "mail_queue" collection and goes out the next day (never lost).
+ * The Brevo key is stored in Secret Manager under the name BREVO_KEY (never in the code).
+ */
+const functions = require('firebase-functions/v1');
+const admin = require('firebase-admin');
+admin.initializeApp();
+const db = admin.firestore();
+
+const CFG = {
+  PROJECT: 'taa-portal-v3',
+  API_KEY: 'AIzaSyAfCxCbBdEXGZYWpmDN-8Q7-LxyrWJqqZE', // public web key of the Firebase project (also in the website code)
+  FROM_NAME: 'Telangana Athletics Association',
+  FROM_EMAIL: 'no-reply@telanganaathletics.in',          // the domain is authenticated in Brevo
+  REPLY_TO: 'telanganaathletics@gmail.com',
+  SITE: 'https://telanganaathletics.in',
+  DAILY_LIMIT: 280,                                       // Brevo free plan allows 300 a day; keep a margin
+  PER_PERSON_PER_HOUR: 20
+};
+
+const RUN = { secrets: ['BREVO_KEY'], maxInstances: 5, timeoutSeconds: 30, memory: '256MB' };
+
+exports.taaMail = functions.region('asia-south1').runWith(RUN).https.onRequest(async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST'); res.set('Access-Control-Allow-Headers', 'Content-Type'); return res.status(204).send(''); }
+  if (req.method === 'GET') return res.json({ ok: true, service: 'TAA mail relay' });
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const kind = String(body.kind || '');
+    const idToken = String(body.idToken || '');
+    const who = await verify(idToken);
+    if (!who) return res.json({ ok: false, error: 'not signed in' });
+    if (!(await allow('rate_' + who.uid, CFG.PER_PERSON_PER_HOUR, 3600))) return res.json({ ok: false, error: 'too many requests' });
+
+    const me = await getDoc('users/' + who.uid, idToken);
+    if (!me) return res.json({ ok: false, error: 'no profile' });
+    if (kind !== 'approved' && kind !== 'dob_rejected' && kind !== 'account_created') return res.json({ ok: false, error: 'unknown message' });
+    // Sent on behalf of an Admin or a District secretary, about someone else.
+    if (me.role !== 'Admin' && !(me.role === 'District' && kind === 'approved')) return res.json({ ok: false, error: 'not allowed' });
+
+    const targetUid = String(body.targetUid || '');
+    const target = await getDoc('users/' + targetUid, idToken); // the database rules decide if the caller may read this
+    if (!target || !validEmail(target.email)) return res.json({ ok: false, error: 'no such person' });
+
+    let msg;
+    if (kind === 'approved') {
+      if (['Approved', 'Rejected', 'Verified'].indexOf(target.status) < 0) return res.json({ ok: false, error: 'status not final' });
+      if (!(await once('approved_' + targetUid + '_' + target.status, 6 * 3600))) return res.json({ ok: true, skipped: 'already sent' });
+      msg = approved(target);
+    } else if (kind === 'dob_rejected') {
+      if (target.dob_status !== 'Rejected') return res.json({ ok: false, error: 'not rejected' });
+      if (!(await once('dob_' + targetUid + '_' + clean(target.dob_reject_reason, 40).replace(/[^A-Za-z0-9]/g, ''), 6 * 3600))) return res.json({ ok: true, skipped: 'already sent' });
+      msg = { to: target.email, subject: 'Please re-upload your birth certificate',
+        body: 'Hello ' + nm(target) + ',\n\nTAA could not verify your date of birth from the document you sent.\n\nReason: ' + clean(target.dob_reject_reason, 300) + '\n\nPlease sign in at ' + CFG.SITE + '/login, open your dashboard and upload a clear copy of your birth certificate.' };
+    } else {
+      if (!(await once('created_' + targetUid, 24 * 3600))) return res.json({ ok: true, skipped: 'already sent' });
+      msg = { to: target.email, subject: 'Your TAA portal account is ready',
+        body: 'Hello ' + nm(target) + ',\n\nTAA has created a ' + clean(target.role, 40) + ' account for you on the Telangana Athletics Association website.\n\nLogin e-mail: ' + target.email + '\n\nYou will receive a separate e-mail from Firebase with a link to choose your own password. If you do not see it, open ' + CFG.SITE + '/login and use "Forgot password".\n\nSign in: ' + CFG.SITE + '/login' };
+    }
+    const sent = await deliver(msg);
+    if (!sent) { await db.collection('mail_queue').add({ msg, at: Date.now() }); return res.json({ ok: true, queued: true }); } // over today's limit: sent later, never lost
+    return res.json({ ok: true });
+  } catch (err) {
+    functions.logger.error('taaMail failed', String(err && err.message || err));
+    return res.json({ ok: false, error: 'could not send' });
+  }
+});
+
+// Every hour: send waiting messages, oldest first, while today's limit allows.
+exports.drainMailQueue = functions.region('asia-south1').runWith({ secrets: ['BREVO_KEY'], maxInstances: 1, timeoutSeconds: 120 })
+  .pubsub.schedule('every 60 minutes').timeZone('Asia/Kolkata').onRun(async () => {
+    const snap = await db.collection('mail_queue').orderBy('at').limit(100).get();
+    for (const d of snap.docs) {
+      if ((await capacityLeft()) <= 0) break;
+      try { if (await deliver(d.data().msg)) await d.ref.delete(); } catch (e) { functions.logger.warn('queued mail kept', String(e && e.message || e)); }
+    }
+  });
+
+/* ---------- helpers ---------- */
+function approved(u) {
+  const ok = u.status === 'Approved' || u.status === 'Verified';
+  return { to: u.email,
+    subject: ok ? 'Your TAA registration is approved' : 'Your TAA registration needs attention',
+    body: 'Hello ' + nm(u) + ',\n\n' + (ok
+      ? 'Your registration with the Telangana Athletics Association has been approved. You can now sign in and use your dashboard.'
+      : 'Your registration with the Telangana Athletics Association could not be approved yet. Please contact your district association or the TAA office.') + '\n\nSign in: ' + CFG.SITE + '/login' };
+}
+function signature() { return '\n\n--\nTelangana Athletics Association\n' + CFG.SITE + '\nThis message was sent automatically. For help write to ' + CFG.REPLY_TO + '.'; }
+function nm(u) { return clean(((u.first_name || '') + ' ' + (u.last_name || '')).trim() || u.full_name || 'there', 80); }
+function clean(s, n) { return String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').slice(0, n || 100); }
+function validEmail(s) { return typeof s === 'string' && s.length < 200 && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(s); }
+function todayKey() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
+
+async function verify(idToken) {
+  if (!idToken || idToken.length > 4000) return null;
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + CFG.API_KEY,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) });
+  if (!r.ok) return null;
+  const u = ((await r.json()).users || [])[0];
+  return u && u.localId && validEmail(u.email) ? { uid: u.localId, email: u.email } : null;
+}
+
+async function getDoc(path, idToken) {
+  const safe = path.replace(/[^A-Za-z0-9_\/.-]/g, '');
+  const r = await fetch('https://firestore.googleapis.com/v1/projects/' + CFG.PROJECT + '/databases/(default)/documents/' + safe,
+    { headers: { Authorization: 'Bearer ' + idToken } });
+  if (!r.ok) return null;
+  const f = (await r.json()).fields || {}, o = {};
+  Object.keys(f).forEach(k => {
+    const v = f[k];
+    o[k] = v.stringValue !== undefined ? v.stringValue : (v.integerValue !== undefined ? v.integerValue : (v.booleanValue !== undefined ? v.booleanValue : null));
+  });
+  return o;
+}
+
+// At most `max` calls per key per window (stored in the private collection "mail_state"; the website cannot read or write it).
+async function allow(key, max, seconds) {
+  const ref = db.collection('mail_state').doc(key), now = Date.now();
+  return db.runTransaction(async t => {
+    const s = await t.get(ref), d = s.exists ? s.data() : { start: now, n: 0 };
+    const fresh = now - d.start > seconds * 1000 ? { start: now, n: 0 } : d;
+    if (fresh.n >= max) return false;
+    t.set(ref, { start: fresh.start, n: fresh.n + 1 });
+    return true;
+  });
+}
+// True the first time, false while the same message was already sent (so double clicks do not mail twice).
+async function once(key, seconds) {
+  const ref = db.collection('mail_state').doc(key), now = Date.now();
+  return db.runTransaction(async t => {
+    const s = await t.get(ref);
+    if (s.exists && now - s.data().t < seconds * 1000) return false;
+    t.set(ref, { t: now });
+    return true;
+  });
+}
+
+async function capacityLeft() {
+  const s = await db.collection('mail_state').doc('sent_' + todayKey()).get();
+  return CFG.DAILY_LIMIT - (s.exists ? s.data().n : 0);
+}
+// Sends one message if today's limit allows. Returns false when the limit is used up (the caller queues it).
+async function deliver(msg) {
+  if ((await capacityLeft()) <= 0) return false;
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST', headers: { 'api-key': process.env.BREVO_KEY, 'Content-Type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify({ sender: { name: CFG.FROM_NAME, email: CFG.FROM_EMAIL }, to: [{ email: msg.to }], replyTo: { email: CFG.REPLY_TO },
+      subject: msg.subject, textContent: msg.body + signature() })
+  });
+  if (r.status === 429) return false;
+  if (!r.ok) throw new Error('mail provider answered ' + r.status);
+  await db.collection('mail_state').doc('sent_' + todayKey()).set({ n: admin.firestore.FieldValue.increment(1) }, { merge: true });
+  return true;
+}

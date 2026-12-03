@@ -1,0 +1,11 @@
+{
+  "name": "taa-mail-relay",
+  "private": true,
+  "description": "Sends the few important TAA e-mails (approved, account created, birth certificate rejected).",
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.0"
+  }
+}

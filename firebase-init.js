@@ -57,9 +57,9 @@ window.firebaseConfig = firebaseConfig;
 window.EMAIL_SERVICE_ID = "service_ah6bf6m";
 window.EMAIL_TEMPLATE_ID = "template_j1rld3s";
 
-// E-mails to PEOPLE (welcome, approval, account notices) go through the TAA mail relay (tools/mail-relay/Code.gs, a
-// Google Apps Script web app). Paste its web-app link below. The relay checks the caller's sign-in and takes the
-// recipient from the database, so the website cannot make it mail anyone else. Until a link is set, no mail is sent.
+// The few important e-mails to PEOPLE (approved, account created, birth certificate rejected) go through the TAA mail
+// relay: a Firebase Cloud Function (functions/index.js). It checks the caller's sign-in and takes the recipient from the
+// database, so the website cannot make it mail anyone else. Until a link is set, no mail is sent.
 window.TAA_MAIL_URL = "";
 window.taaMail = async function (kind, extra) {
     try {

@@ -465,9 +465,6 @@
                 // It only ever goes to the signed-in person's own address, so it cannot be used to mail anyone else.
                 try { await sendEmailVerification(createdUser); } catch (verifyErr) { console.warn('Confirmation e-mail not sent:', verifyErr && verifyErr.code); }
 
-                // 4. Welcome e-mail through the TAA mail relay (best effort; does not hold up the success message)
-                window.taaMail('welcome');
-
                 document.getElementById('popupUID').innerText = enteredUID;
                 document.getElementById('successModal').style.display = 'flex';
 
