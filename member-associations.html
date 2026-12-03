@@ -6,260 +6,106 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <meta name="description" content="District athletics associations affiliated with the Telangana Athletics Association.">
+    <meta name="description" content="The 33 district athletics associations of Telangana and their office bearers.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="Member Associations - TAA">
-    <meta property="og:description" content="District athletics associations affiliated with the Telangana Athletics Association.">
-    <title>Member Associations - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    
+    <meta property="og:title" content="Member Associations - Telangana Athletics Association">
+    <meta property="og:description" content="The 33 district athletics associations of Telangana and their office bearers.">
+    <title>Member Associations - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="about.css?v=3">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
-
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Open Sans', sans-serif; background-color: #f4f7f6; color: #333; line-height: 1.6; }
-
-        .hero { background: linear-gradient(135deg, #001a35 0%, #0056b3 100%); color: white; padding: 60px 20px; text-align: center; }
-        .hero-content { display: flex; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; gap: 40px; }
-        .hero-logo { width: 100px; height: 100px; background-color: #fff; border-radius: 50%; padding: 5px; object-fit: contain; }
-        .hero-text h1 { font-family: 'Montserrat'; font-size: 2.5em; text-transform: uppercase; margin: 0; }
-
-        .container { max-width: 1300px; margin: 40px auto; padding: 0 20px; }
-        
-        .section-title { font-family: 'Montserrat'; color: #001a35; text-align: center; margin-bottom: 40px; font-size: 2.2em; text-transform: uppercase; }
-        .section-title span { border-bottom: 4px solid #FF8C00; padding-bottom: 10px; }
-
-        /* --- Districts Grid --- */
-        .districts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; }
-        
-        .district-card { 
-            background: white; padding: 25px; border-radius: 12px; 
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-top: 5px solid #0056b3;
-            transition: all 0.3s ease; cursor: pointer; position: relative;
-        }
-        .district-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top-color: #FF8C00; }
-        
-        .district-card h3 { font-family: 'Montserrat'; font-size: 1.4em; color: #001a35; margin-bottom: 15px; text-transform: uppercase; border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; }
-
-        .key-bearer { margin-bottom: 8px; font-size: 0.9em; display: flex; justify-content: space-between; }
-        .key-bearer b { color: #64748b; text-transform: uppercase; font-size: 0.75em; }
-        .key-bearer span { font-weight: 700; color: #1e293b; }
-
-        .contact-info { margin-top: 15px; padding-top: 15px; border-top: 1px dashed #cbd5e1; font-size: 0.85em; color: #0056b3; font-weight: 700; }
-        .view-more-hint { text-align: center; margin-top: 15px; font-size: 0.7em; font-weight: 800; color: #FF8C00; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* --- Modal Styles --- */
-        .modal { display: none; position: fixed; z-index: 10000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,26,53,0.9); overflow-y: auto; }
-        .modal-content { background: white; margin: 5% auto; padding: 40px; width: 90%; max-width: 900px; border-radius: 15px; position: relative; animation: slideDown 0.4s ease; }
-        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        
-        .close-modal { position: absolute; right: 25px; top: 20px; font-size: 30px; cursor: pointer; color: #64748b; }
-        
-        .modal-header { border-bottom: 3px solid #FF8C00; padding-bottom: 15px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: flex-end; }
-        .modal-header h2 { font-family: 'Montserrat'; text-transform: uppercase; color: #0056b3; }
-        
-        .btn-contact { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0056b3; padding: 8px 15px; border-radius: 6px; font-family: 'Montserrat'; font-weight: 700; font-size: 0.8em; cursor: pointer; transition: 0.2s; text-transform: uppercase; }
-        .btn-contact:hover { background: #0056b3; color: white; border-color: #0056b3; }
-
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th { text-align: left; background: #f8fafc; padding: 12px; font-family: 'Montserrat'; font-size: 0.8em; color: #64748b; text-transform: uppercase; border-bottom: 2px solid #e2e8f0; }
-        td { padding: 15px 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.9em; font-weight: 600; }
-        .pos-col { color: #FF8C00; font-weight: 800; width: 40%; }
-
-        @media (max-width: 768px) { 
-            .modal-content { padding: 20px; width: 95%; } 
-            .modal-header { flex-direction: column; align-items: flex-start; gap: 15px; }
-        }
-    </style>
 </head>
 <body>
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
 
-    <header class="hero">
-        <div class="hero-content">
-            <img src="LOGO.jfif" alt="TAA Logo" class="hero-logo">
-            <div class="hero-text"><h1>Member Associations</h1></div>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><a href="about">About</a><i>/</i><span>Member associations</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>33 districts</span><i></i><span>One state</span></div>
+            <h1 class="evb-h" style="font-size:min(118px,11vw)">Member associations</h1>
+            <div class="evb-st"><div><b>33</b><span>District associations</span></div><div><b>10</b><span>At the start, in 2014</span></div><div><b>8</b><span>Academies</span></div></div>
         </div>
-    </header>
+    </section>
+    <div class="sub"><a class="" href="about"><span>History and constitution</span></a><a class="" href="executive-body"><span>Executive body</span></a><a class="on" href="member-associations"><span>Member associations</span></a><a class="" href="contact"><span>Contact</span></a></div>
 
-    <div class="container">
-        <h2 class="section-title"><span>33 District Associations</span></h2>
-        <div class="districts-grid" id="districtsContainer">
-            </div>
-    </div>
-
-    <div id="districtModal" class="modal">
-        <div class="modal-content">
-            <span class="close-modal" onclick="window.closeModal()">&times;</span>
-            <div class="modal-header">
-                <div>
-                    <h2 id="modalDistrictName">District Name</h2>
-                    <p id="modalDistrictContact" style="font-weight:700; color:#64748b; margin-top:5px;"></p>
-                </div>
-                <button class="btn-contact" id="modalContactBtn">✉️ Contact District</button>
-            </div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Position</th>
-                        <th>Name of the Member</th>
-                    </tr>
-                </thead>
-                <tbody id="modalTableBody"></tbody>
-            </table>
+    <section class="asx"><div class="asx-in"><div class="asg">
+        <div>
+            <label class="as-search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input type="search" id="asQ" placeholder="Find a district" aria-label="Find a district"></label>
+            <div class="asl" id="asl"></div>
         </div>
-    </div>
-
-    <script type="module">
-        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
-        // --- 1. DEFAULT COMMITTEE HELPER ---
-        const generateFullCommittee = (pres = "TBA", sec = "TBA", treas = "TBA") => {
-            return [
-                {pos: "President", name: pres},
-                {pos: "Secretary", name: sec},
-                {pos: "Treasurer", name: treas},
-                {pos: "Organizing Secretary", name: "TBA"},
-                {pos: "Vice President", name: "TBA"},
-                {pos: "Vice President", name: "TBA"},
-                {pos: "Joint Secretary", name: "TBA"},
-                {pos: "Joint Secretary", name: "TBA"},
-                {pos: "Executive Member", name: "TBA"},
-                {pos: "Executive Member", name: "TBA"},
-                {pos: "Member", name: "TBA"},
-                {pos: "Member", name: "TBA"}
-            ];
-        };
-
-        // EMPTIED: All districts will now default to TBA until updated in the cloud.
-        const originalDistrictsData = [];
-
-        const allDistrictNames = [
-            "Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial", "Jangaon", "Jayashankar Bhupalpally", 
-            "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam", "Kumuram Bheem Asifabad", "Mahabubabad", "Mahabubnagar", 
-            "Mancherial", "Medak", "Medchal-Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", 
-            "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Ranga Reddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", 
-            "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"
-        ];
-
-        // --- 2. CLOUD SYNC & RENDERING ---
-        window.loadDistricts = async function() {
-            let cloudData = [];
-            
-            // Try fetching from Firebase if Admin has updated any district data
-            try {
-                if (window.db) {
-                    const snap = await getDocs(collection(window.db, "districts"));
-                    snap.forEach(doc => cloudData.push({id: doc.id, ...doc.data()}));
-                }
-            } catch(e) { console.warn("Cloud sync pending. Using local defaults."); }
-
-            const container = document.getElementById('districtsContainer');
-            container.innerHTML = '';
-
-            allDistrictNames.sort().forEach(name => {
-                // Step A: Base template (Clean TBA Slate)
-                let data = {
-                    name: name, president: "TBA", secretary: "TBA", treasurer: "TBA", phone: "N/A", email: `info.${name.toLowerCase().replace(/ /g, '')}@taa.in`,
-                    committee: generateFullCommittee()
-                };
-
-                // Step B: Apply Local overrides (Empty for now)
-                const localMatch = originalDistrictsData.find(d => d.name === name);
-                if (localMatch) data = { ...data, ...localMatch };
-
-                // Step C: Apply Cloud overrides (if admin added data online)
-                const cloudMatch = cloudData.find(d => d.name === name);
-                if (cloudMatch) {
-                    data.president = cloudMatch.president || data.president;
-                    data.secretary = cloudMatch.secretary || data.secretary;
-                    data.treasurer = cloudMatch.treasurer || data.treasurer;
-                    data.phone = cloudMatch.phone || data.phone;
-                    
-                    // If Admin uploaded full committee structure via cloud
-                    if (cloudMatch.committee && Array.isArray(cloudMatch.committee)) {
-                        data.committee = cloudMatch.committee;
-                    } else {
-                        // Dynamically update the top 3 in the table based on cloud inputs
-                        data.committee = generateFullCommittee(data.president, data.secretary, data.treasurer);
-                    }
-                }
-
-                // Step D: Render Card
-                const card = document.createElement('div');
-                card.className = 'district-card';
-                card.onclick = () => window.openModal(data);
-                card.innerHTML = `
-                    <h3>${window.taaEsc(data.name)}</h3>
-                    <div class="key-bearer"><b>President</b> <span>${window.taaEsc(data.president)}</span></div>
-                    <div class="key-bearer"><b>Secretary</b> <span>${window.taaEsc(data.secretary)}</span></div>
-                    <div class="key-bearer"><b>Treasurer</b> <span>${window.taaEsc(data.treasurer)}</span></div>
-                    <div class="contact-info">📞 ${window.taaEsc(data.phone)} | ✉️ ${window.taaEsc(data.email)}</div>
-                    <div class="view-more-hint">Click to view full committee ▾</div>
-                `;
-                container.appendChild(card);
-            });
-        };
-
-        // --- 3. MODAL LOGIC & EMAILJS INTEGRATION ---
-        window.openModal = function(data) {
-            document.getElementById('modalDistrictName').innerText = data.name + " District Athletics Association";
-            document.getElementById('modalDistrictContact').innerText = `Contact: ${data.phone} | Email: ${data.email}`;
-            
-            // Populate Table
-            const tbody = document.getElementById('modalTableBody');
-            tbody.innerHTML = data.committee.map(member => `
-                <tr><td class="pos-col">${window.taaEsc(member.pos)}</td><td>${window.taaEsc(member.name)}</td></tr>
-            `).join('');
-
-            // Setup Email Button
-            const contactBtn = document.getElementById('modalContactBtn');
-            contactBtn.onclick = () => window.sendDistrictEmail(data.name, data.email);
-
-            document.getElementById('districtModal').style.display = 'block';
-            document.body.style.overflow = 'hidden'; 
-        };
-
-        window.closeModal = function() {
-            document.getElementById('districtModal').style.display = 'none';
-            document.body.style.overflow = 'auto';
-        };
-
-        window.onclick = function(event) {
-            if (event.target == document.getElementById('districtModal')) window.closeModal();
-        };
-
-        // EmailJS Send Function
-        window.sendDistrictEmail = async function(districtName, districtEmail) {
-            const userEmail = prompt(`Enter your email to contact ${districtName} District:`);
-            if (!userEmail) return;
-            
-            const userMessage = prompt(`Enter your inquiry for the ${districtName} Association:`);
-            if (!userMessage) return;
-
-            try {
-                if (window.emailjs) {
-                    await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
-                        subject: `Inquiry for ${districtName} District Association`,
-                        name: "Portal Visitor",
-                        message: `Message from ${userEmail} intended for ${districtName} (${districtEmail}): \n\n${userMessage}`
-                    });
-                    alert(`Message sent to ${districtName} successfully!`);
-                } else {
-                    alert("Email system offline. Please copy their email address directly.");
-                }
-            } catch (err) { alert("Failed to send message. Please try again."); }
-        };
-
-        // Initialize Page
-        window.onload = () => {
-            window.loadDistricts();
-        };
-    </script>
+        <div class="evm asm"><div class="evm-in"><div class="evm-c">Hover the map, or pick a name from the list</div><div id="evMap"></div></div></div>
+        <aside class="asd" id="asd" aria-live="polite"></aside>
+    </div></div></section>
+    </main>
 
     <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, getDocs;
+        try { ({ collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const esc = window.taaEsc;
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+
+        // Office bearers 2025-26. The admin panel can replace any of these (districts collection, matched by name).
+        const D = [{"n": "Adilabad", "c": "#4FC3B5", "f": "Original district", "p": "Addi Bhoja Reddy", "s": "P. Rayesh", "t": "V.G.S. Rakesh"}, {"n": "Bhadradri Kothagudem", "c": "#E08A6B", "f": "Formerly Khammam district", "p": "G. Radha Krishna", "s": "K. Mahidhar", "t": "B. Hanumantha Rao"}, {"n": "Hanumakonda", "c": "#C98BE0", "f": "Formerly Warangal district", "p": "E. Varada Rajeshwar Rao", "s": "K. Sarangapani", "t": "V. Papaiah"}, {"n": "Hyderabad", "c": "#F2F2F2", "f": "Original district", "p": "Prof. Rajesh Kumar", "s": "B.C. Bhaskar Reddy", "t": "A. Somasekhar"}, {"n": "Jagtial", "c": "#E6C14A", "f": "Formerly Karimnagar district", "p": "G. Sridhar", "s": "E. Mutha Reddy", "t": "B. Komuraiah"}, {"n": "Jangaon", "c": "#C98BE0", "f": "Formerly Warangal district", "p": "P. Venkat Narayana Goud", "s": "G. Manoj Kumar", "t": "Avula Ashok"}, {"n": "Jayashankar Bhupalpally", "c": "#C98BE0", "f": "Formerly Warangal district", "p": "P. Chinna Rajaiah", "s": "P. Sammaiah", "t": "B. Rajaiah"}, {"n": "Jogulamba Gadwal", "c": "#9F8CF0", "f": "Formerly Mahabubnagar district", "p": "A. Beesanna", "s": "M. Satish Kumar", "t": "E. Ashok"}, {"n": "Kamareddy", "c": "#EF8FBE", "f": "Formerly Nizamabad district", "p": "M. Jaipal Reddy", "s": "K.P. Anil Kumar", "t": "M. Naresh Reddy"}, {"n": "Karimnagar", "c": "#E6C14A", "f": "Original district", "p": "Nandelli Mahipal", "s": "Jangam Suman Kalyan", "t": "Thota Hari Kishan"}, {"n": "Khammam", "c": "#E08A6B", "f": "Original district", "p": "M. Venkateshwarlu", "s": "Md. Shafeeq Ahmed", "t": "M. Sudhakar"}, {"n": "Komaram Bheem Asifabad", "c": "#4FC3B5", "f": "Formerly Adilabad district", "p": "K. Vijay Kumar", "s": "Pendor Mangavathi", "t": "Gundam Laxman"}, {"n": "Mahabubabad", "c": "#C98BE0", "f": "Formerly Warangal district", "p": "T. Ravinder Rao", "s": "Smt. B. Nagamani", "t": "S, Sudharshan"}, {"n": "Mahabubnagar", "c": "#9F8CF0", "f": "Original district", "p": "A. Tony Martin", "s": "G. Sharath Chandra", "t": "M. Anand Kumar"}, {"n": "Mancherial", "c": "#4FC3B5", "f": "Formerly Adilabad district", "p": "M. Samba Murthy", "s": "E. Maraiah", "t": "Egam Maraiah"}, {"n": "Medak", "c": "#6FA8F5", "f": "Original district", "p": "A. Venkata Ramana", "s": "A. Madhusudhan", "t": "A. Sujatha Kumari"}, {"n": "Medchal-Malkajgiri", "c": "#4CCBE6", "f": "Formerly Ranga Reddy district", "p": "R. Prabhu Kumar", "s": "B.E. Stanley Jones", "t": "Kurapati Rajasekhar"}, {"n": "Mulugu", "c": "#C98BE0", "f": "Formerly Warangal district", "p": "L. Raji Reddy", "s": "P. Venkateshwar Reddy", "t": "L. Raj Kumar"}, {"n": "Nagarkurnool", "c": "#9F8CF0", "f": "Formerly Mahabubnagar district", "p": "M. Vijayendar Yadav", "s": "Solapogula Swamulu", "t": "G. Vijay Kumar"}, {"n": "Nalgonda", "c": "#7FCB6E", "f": "Original district", "p": "M. Jagjeevan", "s": "T. Shambhulingam", "t": "M. Pawan Kumar"}, {"n": "Narayanpet", "c": "#9F8CF0", "f": "Formerly Mahabubnagar district", "p": "P. Narasimha Goud", "s": "Rangapuram Ramana", "t": "S. Amaresh"}, {"n": "Nirmal", "c": "#4FC3B5", "f": "Formerly Adilabad district", "p": "S. Padmanabha Goud", "s": "Toperam Samuel", "t": "A Vasudeva Reddy"}, {"n": "Nizamabad", "c": "#EF8FBE", "f": "Original district", "p": "Narala Ratnakar", "s": "U. Raja Goud", "t": "Gangadhar Goud K."}, {"n": "Peddapalli", "c": "#E6C14A", "f": "Formerly Karimnagar district", "p": "Thumula Manohar Rao", "s": "Kommu Gattaiah", "t": "Mohd. Javeed"}, {"n": "Rajanna Sircilla", "c": "#E6C14A", "f": "Formerly Karimnagar district", "p": "Chikkala Rama Rao", "s": "Bojja Chandrashekar", "t": "Bhukya Vinod Kumar"}, {"n": "Ranga Reddy", "c": "#4CCBE6", "f": "Original district", "p": "Mane Anil", "s": "E. Gopi", "t": "Likki Tejavardhan Reddy"}, {"n": "Sangareddy", "c": "#6FA8F5", "f": "Formerly Medak district", "p": "Md. Sohail Ali", "s": "Mohd. Jaweed Ali", "t": "Ch. Robert Dawson"}, {"n": "Siddipet", "c": "#6FA8F5", "f": "Formerly Medak district", "p": "G. Parameshwar", "s": "K. Venkata Swamy", "t": "K Krishna Kumar"}, {"n": "Suryapet", "c": "#7FCB6E", "f": "Formerly Nalgonda district", "p": "G. Jagadeesh Reddy", "s": "G. Venkateshwarlu", "t": "L. Saidulu Yadav"}, {"n": "Vikarabad", "c": "#4CCBE6", "f": "Formerly Ranga Reddy district", "p": "Jadhav Dharasigh", "s": "M. Madhu", "t": "M. Ramulu"}, {"n": "Wanaparthy", "c": "#9F8CF0", "f": "Formerly Mahabubnagar district", "p": "Vakiti Sridhar", "s": "B. Narsimha", "t": "K. Srinivas Reddy"}, {"n": "Warangal", "c": "#C98BE0", "f": "Original district", "p": "Mugula Kumara Swamy", "s": "V. Yugender Reddy", "t": "V. Nishanth"}, {"n": "Yadadri Bhuvanagiri", "c": "#7FCB6E", "f": "Formerly Nalgonda district", "p": "P. Venkateshwarlu", "s": "Koneti Gopal", "t": "Gonnuru Srinivas"}];
+        try {
+            if (window.db && getDocs) {
+                const snap = await getDocs(collection(window.db, 'districts'));
+                snap.forEach(s => {
+                    const c = s.data(), d = D.find(x => x.n.toLowerCase() === String(c.name || '').toLowerCase());
+                    if (!d) return;
+                    if (c.president) d.p = c.president; if (c.secretary) d.s = c.secretary; if (c.treasurer) d.t = c.treasurer; if (c.phone) d.ph = c.phone;
+                });
+            }
+        } catch (e) { console.warn('Cloud sync pending. Showing the built-in list.'); }
+
+        let groups = [], root = null, byName = {}, sel = -1;
+        try {
+            const r = await fetch('home-map.html?v=1'); if (!r.ok) throw 0;
+            document.getElementById('evMap').innerHTML = await r.text();
+            root = document.querySelector('#evMap svg');
+            groups = [].slice.call(root.querySelectorAll('.dz'));
+            groups.forEach((g, i) => { byName[g.dataset.n] = i; g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button'); g.setAttribute('aria-label', g.dataset.n); });
+        } catch (e) { document.querySelector('.asm').style.display = 'none'; }
+
+        const list = document.getElementById('asl'), box = document.getElementById('asd');
+        function light(n, on) { if (!root || byName[n] == null) return; const i = byName[n], l = root.querySelector('#l' + i); if (l) l.classList.toggle('show', on); groups[i].classList.toggle('sel', on); }
+        function home() {
+            box.innerHTML = '<div class="dp dp0"><div class="ab-l" style="color:var(--tx-soft)">Pick a district</div><h3>33 district associations</h3><p>Choose a name from the list, or the map, to see who leads that district association.</p><div class="big">33</div></div>';
+        }
+        function show(n) {
+            if (sel >= 0) light(D[sel].n, false);
+            sel = D.findIndex(x => x.n === n); const d = D[sel]; light(d.n, true);
+            list.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.n === n));
+            const row = (a, v) => '<div class="row"><span class="mono">' + a + '</span><span' + (/^tba$/i.test(v) ? ' class="t"' : '') + '>' + esc(v) + '</span></div>';
+            box.innerHTML = '<div class="dp"><div class="fm">' + esc(d.f) + '</div><h3>' + esc(d.n) + '</h3>' + row('President', d.p) + row('Secretary', d.s) + row('Treasurer', d.t) + (d.ph ? row('Phone', d.ph) : '') + '<div class="yr">Office bearers, 2025–26</div></div>';
+            if (innerWidth <= 760) box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        function draw(q) {
+            const items = D.filter(d => d.n.toLowerCase().indexOf(q.toLowerCase()) >= 0);
+            list.innerHTML = items.length ? items.map(d => '<button type="button" data-n="' + esc(d.n) + '"' + (sel >= 0 && D[sel].n === d.n ? ' class="on"' : '') + '><i style="background:' + esc(d.c) + '"></i>' + esc(d.n) + '<em>&rarr;</em></button>').join('') : '<div class="as-none">No district matches that name.</div>';
+            list.querySelectorAll('button').forEach(b => {
+                b.onclick = () => show(b.dataset.n);
+                b.onmouseenter = () => { if (sel < 0 || D[sel].n !== b.dataset.n) light(b.dataset.n, true); };
+                b.onmouseleave = () => { if (sel < 0 || D[sel].n !== b.dataset.n) light(b.dataset.n, false); };
+            });
+        }
+        D.sort((a, b) => a.n.localeCompare(b.n));
+        draw(''); home();
+        document.getElementById('asQ').oninput = e => draw(e.target.value.trim());
+        groups.forEach(g => {
+            g.addEventListener('mouseenter', () => { if (sel < 0 || D[sel].n !== g.dataset.n) light(g.dataset.n, true); });
+            g.addEventListener('mouseleave', () => { if (sel < 0 || D[sel].n !== g.dataset.n) light(g.dataset.n, false); });
+            g.addEventListener('click', () => show(g.dataset.n));
+            g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(g.dataset.n); } });
+        });
+    </script>
 </body>
 </html>
