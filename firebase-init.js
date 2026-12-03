@@ -4,6 +4,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebas
 import { getFirestore } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 import { getStorage } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app-check.js";
 
 // NEW TAA-Portal-v3 Configuration
 const firebaseConfig = {
@@ -17,6 +18,17 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
+// App Check: each request carries a short-lived token that Google issues only to this website (Google Cloud Fraud
+// Defense, score based, no puzzle shown to visitors). Once "Enforce" is switched on in the Firebase console, scripts
+// and copies of the site that are not ours are refused by the database. The site key is public by design.
+// A failure here must never stop the site, so it is wrapped; until Enforce is on, nothing depends on it.
+try {
+    initializeAppCheck(app, {
+        provider: new ReCaptchaEnterpriseProvider("6LeoXj4uAAAAANLi7p0356pzcJHMeamRntRYiGvH"),
+        isTokenAutoRefreshEnabled: true
+    });
+} catch (e) { console.warn("App Check not started:", e && e.message); }
 const db = getFirestore(app);
 const auth = getAuth(app);
 const storage = getStorage(app);
