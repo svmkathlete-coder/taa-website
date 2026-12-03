@@ -7,99 +7,52 @@
     <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
     <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="description" content="Register with the Telangana Athletics Association as an athlete, coach or technical official. See what you need and what happens next.">
+    <meta name="theme-color" content="#0A1428">
     <meta property="og:site_name" content="Telangana Athletics Association">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Join TAA - Register as an Athlete, Coach or Official">
     <meta property="og:description" content="Register with the Telangana Athletics Association.">
-    <title>Join TAA - Register</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root { --primary:#0056b3; --accent:#FF8C00; --bg:#f4f7f6; --text-dark:#1e293b; --text-muted:#64748b; --border:#e2e8f0; }
-        * { box-sizing:border-box; margin:0; padding:0; }
-        body { font-family:'Open Sans',sans-serif; background:var(--bg); color:var(--text-dark); line-height:1.6; }
-        .hero { background:linear-gradient(135deg,#001a35 0%,#0056b3 100%); color:#fff; padding:55px 20px; text-align:center; }
-        .hero h1 { font-family:'Montserrat'; font-size:2.3em; text-transform:uppercase; }
-        .hero p { opacity:.9; margin-top:8px; font-weight:600; }
-        .wrap { max-width:1060px; margin:-28px auto 40px; padding:0 20px; }
-        .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:22px; }
-        .opt { background:#fff; border:1px solid var(--border); border-top:6px solid var(--primary); border-radius:12px; padding:28px 24px; display:flex; flex-direction:column; box-shadow:0 6px 18px rgba(0,0,0,.06); }
-        .opt h2 { font-family:'Montserrat'; color:var(--primary); font-size:1.35em; margin-bottom:6px; }
-        .opt .who { color:var(--text-muted); font-size:.92em; margin-bottom:14px; }
-        .opt h3 { font-size:.78em; text-transform:uppercase; letter-spacing:.6px; color:var(--text-muted); margin:10px 0 6px; }
-        .opt ul { margin:0 0 14px 18px; font-size:.92em; }
-        .opt li { margin-bottom:4px; }
-        .opt .go { margin-top:auto; display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; font-weight:700; padding:13px; border-radius:50px; }
-        .opt .go:hover { background:#e67e00; }
-        .steps { background:#fff; border:1px solid var(--border); border-radius:12px; padding:26px 30px; margin-top:26px; }
-        .steps h2 { font-family:'Montserrat'; color:var(--primary); font-size:1.15em; margin-bottom:12px; }
-        .steps ol { margin-left:22px; }
-        .steps li { margin-bottom:8px; }
-        .note { text-align:center; margin-top:22px; color:var(--text-muted); font-size:.95em; }
-        .note a { color:var(--primary); font-weight:700; }
-        @media (max-width:860px) { .grid { grid-template-columns:1fr; } .hero h1 { font-size:1.7em; } }
-    </style>
+    <title>Join TAA - Register as an Athlete, Coach or Official</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="join.css?v=1">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body>
+
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
 
-    <header class="hero">
-        <h1>Join the Telangana Athletics Association</h1>
-        <p>Choose who you are. Registration takes about 10 minutes.</p>
-    </header>
-
-    <main class="wrap">
-        <div class="grid">
-            <section class="opt">
-                <h2>Athlete</h2>
-                <p class="who">To compete for your district at TAA meets.</p>
-                <h3>Keep these ready</h3>
-                <ul>
-                    <li>Your AFI ID</li>
-                    <li>Birth certificate (photo or PDF)</li>
-                    <li>Passport-size photograph</li>
-                    <li>Aadhaar number and a photo of the card</li>
-                    <li>Parent or guardian's name, if you are under 18</li>
-                </ul>
-                <a class="go" href="athlete-registration">Register as Athlete</a>
-            </section>
-            <section class="opt">
-                <h2>Coach</h2>
-                <p class="who">To be listed as a TAA coach and link with your athletes.</p>
-                <h3>Keep these ready</h3>
-                <ul>
-                    <li>Your AFI ID</li>
-                    <li>Coaching qualification certificates</li>
-                    <li>Photograph</li>
-                    <li>Where you coach</li>
-                </ul>
-                <a class="go" href="coach-registration">Register as Coach</a>
-            </section>
-            <section class="opt">
-                <h2>Technical Official</h2>
-                <p class="who">To be considered for duty at TAA competitions.</p>
-                <h3>Keep these ready</h3>
-                <ul>
-                    <li>Your AFI Official ID</li>
-                    <li>Certificates for your level and discipline</li>
-                    <li>Photograph</li>
-                    <li>Mobile number reachable for duty calls</li>
-                </ul>
-                <a class="go" href="official-registration">Register as Official</a>
-            </section>
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Join TAA</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Become a member</span><i></i><span>Athletes, coaches, officials</span></div>
+            <h1 class="evb-h">Join TAA</h1>
+            <div class="evb-st">
+                <div><b>3</b><span>Ways to join: athlete, coach, official</span></div>
+                <div><b>10 min</b><span>To fill in the form</span></div>
+                <div><b>7–15</b><span>Days for TAA to check your documents</span></div>
+            </div>
         </div>
+    </section>
 
-        <div class="steps">
-            <h2>What happens after you register</h2>
-            <ol>
-                <li>You fill in the form and upload your documents.</li>
-                <li>TAA checks them. For athletes this is mainly the birth certificate, because it fixes your age group. Expect <b>7 to 15 days</b>.</li>
-                <li>You can sign in at any time to see where your registration stands.</li>
-                <li>Once approved, athletes can be entered in competitions by their district. Your district is fixed. To change it later, send a request from your dashboard.</li>
-            </ol>
-        </div>
-
-        <p class="note">Already registered? <a href="login">Sign in</a>. Questions about how we use your information? Read our <a href="privacy">privacy notice</a>.</p>
+    <div class="jx"><div class="jx-in">
+        <section class="js">
+            <div class="jh"><h2>Who are you?</h2><p>Choose one. You can see what to keep ready before you start.</p></div>
+            <div class="roles"><a class="rl" href="athlete-registration"><span class="rl-n">01</span><b>Athlete</b><span class="rl-d">To compete for your district at TAA meets.</span><span class="rl-k">Keep ready</span><ul><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Your AFI ID</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Birth certificate (photo or PDF)</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Passport-size photograph</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Aadhaar number and a photo of the card</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Parent or guardian’s name, if you are under 18</li></ul><span class="rl-go">Register as athlete <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a><a class="rl" href="coach-registration"><span class="rl-n">02</span><b>Coach</b><span class="rl-d">To be listed as a TAA coach and link with your athletes.</span><span class="rl-k">Keep ready</span><ul><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Your AFI ID</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Coaching qualification certificates</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Photograph</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Where you coach</li></ul><span class="rl-go">Register as coach <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a><a class="rl" href="official-registration"><span class="rl-n">03</span><b>Technical official</b><span class="rl-d">To be considered for duty at TAA competitions.</span><span class="rl-k">Keep ready</span><ul><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Your AFI Official ID</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Certificates for your level and discipline</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Photograph</li><li><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="square"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Mobile number reachable for duty calls</li></ul><span class="rl-go">Register as official <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span></a></div>
+        </section>
+        <section class="js">
+            <div class="jh"><h2>After you register</h2><p>Sign in at any time to see where your registration stands.</p></div>
+            <div class="trk">
+                <div class="tk first"><b>1</b><span>Submitted</span><i>You fill in the form and upload your documents.</i></div>
+                <div class="tk now"><b>2</b><span>TAA is checking</span><i>Mainly your birth certificate, because it fixes your age group. Expect 7 to 15 days.</i></div>
+                <div class="tk"><b>3</b><span>Approved</span><i>Your profile goes live in the directory.</i></div>
+                <div class="tk"><b>4</b><span>Ready to compete</span><i>Once approved, your district can enter you in competitions. Your district is fixed; to change it later, send a request from your dashboard.</i></div>
+            </div>
+        </section>
+        <div class="al">Already registered? <a href="login">Sign in</a><i>/</i>Questions about your information? <a href="privacy">Read the privacy notice</a></div>
+    </div></div>
     </main>
 
     <div id="footer-container"></div>
