@@ -180,11 +180,22 @@ service cloud.firestore {
 
     // ---- registration claim indexes (no reads needed; create-once) ----
     match /afi_uid_index/{afiUid} {
-      allow create: if !exists(/databases/$(database)/documents/afi_uid_index/$(afiUid));
+      // The claim carries one small field and nothing else, and the id has a sensible length, so the
+      // collection cannot be used to store arbitrary data.
+      allow create: if !exists(/databases/$(database)/documents/afi_uid_index/$(afiUid))
+                    && afiUid.size() >= 3 && afiUid.size() <= 40
+                    && request.resource.data.keys().hasOnly(["claimedAt"])
+                    && request.resource.data.get("claimedAt", "") is string
+                    && request.resource.data.get("claimedAt", "").size() <= 40;
       allow read, update, delete: if isAdmin();
     }
     match /aadhaar_index/{hash} {
-      allow create: if !exists(/databases/$(database)/documents/aadhaar_index/$(hash));
+      // The id must be a 64-character SHA-256 hash (never a raw number) and the claim carries one small field.
+      allow create: if !exists(/databases/$(database)/documents/aadhaar_index/$(hash))
+                    && hash.matches('^[0-9a-f]{64}$')
+                    && request.resource.data.keys().hasOnly(["claimedAt"])
+                    && request.resource.data.get("claimedAt", "") is string
+                    && request.resource.data.get("claimedAt", "").size() <= 40;
       allow read, update, delete: if isAdmin();
     }
 
