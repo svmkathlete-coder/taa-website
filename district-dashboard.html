@@ -403,14 +403,8 @@
                 // keep the public directory in step: only approved members are listed
                 try { await updateDoc(doc(window.db, "public_profiles", docId), { status: status }); } catch (e) { console.warn("Public listing not updated", e); }
 
-                // 2. Send EmailJS Notification
-                if(window.emailjs) { try {
-                    await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
-                        subject: `Registration ${status}`,
-                        name: "Athlete/Official",
-                        message: `Greetings from TAA. Your registration with the ${currentDistrict} district has been ${status.toLowerCase()}. You can now log in to access your portal features.`
-                    });
-                } catch (mailErr) { console.warn("E-mail notice not sent (the change is saved):", mailErr && (mailErr.text || mailErr)); } }
+                // 2. Tell the member by e-mail (through the TAA mail relay; best effort)
+                window.taaMail('approved', { targetUid: docId });
                 alert(`Member ${status}.`);
             } catch (err) {
                 console.error(err);

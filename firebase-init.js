@@ -57,4 +57,23 @@ window.firebaseConfig = firebaseConfig;
 window.EMAIL_SERVICE_ID = "service_ah6bf6m";
 window.EMAIL_TEMPLATE_ID = "template_j1rld3s";
 
+// E-mails to PEOPLE (welcome, approval, account notices) go through the TAA mail relay (tools/mail-relay/Code.gs, a
+// Google Apps Script web app). Paste its web-app link below. The relay checks the caller's sign-in and takes the
+// recipient from the database, so the website cannot make it mail anyone else. Until a link is set, no mail is sent.
+window.TAA_MAIL_URL = "";
+window.taaMail = async function (kind, extra) {
+    try {
+        if (!window.TAA_MAIL_URL || !window.auth || !window.auth.currentUser) return false;
+        const idToken = await window.auth.currentUser.getIdToken();
+        const res = await fetch(window.TAA_MAIL_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },   // plain text keeps this a simple request (no preflight)
+            body: JSON.stringify(Object.assign({ kind: kind, idToken: idToken }, extra || {}))
+        });
+        const out = await res.json();
+        if (!out.ok) console.warn('Mail not sent:', out.error);
+        return !!out.ok;
+    } catch (e) { console.warn('Mail not sent:', e && e.message); return false; }
+};
+
 console.log("🔥 TAA Portal v3: Cloud Database, Storage & Email Engine Online!");

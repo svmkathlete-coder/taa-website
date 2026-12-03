@@ -431,18 +431,8 @@
             // It only ever goes to the signed-in person's own address, so it cannot be used to mail anyone else.
             try { await sendEmailVerification(createdUser); } catch (verifyErr) { console.warn('Confirmation e-mail not sent:', verifyErr && verifyErr.code); }
 
-            // 4. Welcome email (best-effort, never blocks registration)
-            if (window.emailjs) {
-                try {
-                    await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
-                        subject: "Welcome to Telangana Athletics Association (Official Portal)",
-                        name: firstName,
-                        message: `Your Technical Official Registration has been received and is pending verification. \n\nYour official AFI ID is: ${enteredUID}\n\nPlease keep your credentials safe and use this ID to log into the Official portal.`
-                    });
-                } catch (emailErr) {
-                    console.warn("Email failed to send, but registration was successful.");
-                }
-            }
+            // 4. Welcome e-mail through the TAA mail relay (best effort; does not hold up the success message)
+            window.taaMail('welcome');
 
             document.getElementById('popupUID').innerText = enteredUID;
             document.getElementById('successModal').style.display = 'flex';

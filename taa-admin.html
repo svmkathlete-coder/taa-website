@@ -909,7 +909,7 @@
         import { parseDate, eventKind, parseMark, measurementOf, parsePosition, recordId, isFinal, RESULTS_TEMPLATE_HEADER } from "./results-utils.js";
         import { ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
         import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
-        import { getAuth as getSecondaryAuth, createUserWithEmailAndPassword, signOut as secondarySignOut } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
+        import { getAuth as getSecondaryAuth, createUserWithEmailAndPassword, signOut as secondarySignOut, sendPasswordResetEmail as secondaryResetEmail } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
         // --- CENTRAL MASTER DATA (Restored All 17 Calendar Events) ---
         const fullCalendarData = window.TAA_CALENDAR.map(m => ({ categoryYear: m.categoryYear, title: m.title, venue: m.venue, date: m.date, isLive: false }));
@@ -1083,15 +1083,17 @@
                     ...(academy ? { academy } : {})
                 });
 
-                let credentialsMailed = true;
-                if(window.emailjs) { try {
-                    await window.emailjs.send(window.EMAIL_SERVICE_ID, window.EMAIL_TEMPLATE_ID, {
-                        subject: `Your TAA Portal Credentials (${role})`,
-                        name: name,
-                        message: `An official account has been created for you on the TAA Portal.\n\nRole: ${role}\nDistrict: ${district}\nLogin Email: ${email}\nPassword: ${password}\n\nPlease log in at the TAA website and change your password immediately (Forgot Password on the login page).`
-                    });
-                } catch (mailErr) { credentialsMailed = false; console.warn('Credentials e-mail not sent:', mailErr && (mailErr.text || mailErr)); } } else { credentialsMailed = false; }
-                alert(credentialsMailed ? `Account created successfully! Credentials have been emailed to ${email}.` : `Account created successfully, but the e-mail could not be sent. Please give ${email} their login details yourself and ask them to change the password.`);
+                // Firebase e-mails the new person a link to choose their own password; the TAA relay adds a short welcome note.
+                let mailed = false;
+                try { await secondaryResetEmail(secondaryAuth, email); mailed = true; } catch (mailErr) { console.warn('Password link not sent:', mailErr && mailErr.code); }
+                const noteSent = await window.taaMail('account_created', { targetUid: newUid });
+                mailed = mailed || noteSent;
+                alert(mailed ? `Account created. ${email} has been e-mailed a link to choose their own password.` : `Account created, but no e-mail could be sent.
+
+Login e-mail: ${email}
+Password: ${password}
+
+Give these to the person yourself and ask them to change the password.`);
                 document.getElementById('createName').value = ''; document.getElementById('createEmail').value = ''; document.getElementById('createPass').value = '';
                 window.renderAdminUsers();
             } catch (error) {
@@ -2346,6 +2348,7 @@
                 try {
                     await updateDoc(doc(window.db, "users", id), { status: 'Approved' }); u.status = 'Approved';
                     try { await updateDoc(doc(window.db, "public_profiles", id), { status: 'Approved' }); } catch (e) { console.warn("Public listing not updated", e); }
+                    window.taaMail('approved', { targetUid: id });
                     alert("Date of birth verified and the athlete is approved.");
                 } catch (e) { console.error(e); alert("Date of birth verified, but the athlete could not be approved. Set the status in Member Database."); }
             }
@@ -2353,7 +2356,7 @@
         window.rejectDob = async function(id) {
             const reason = document.getElementById('dobr-' + id).value.trim();
             if (!reason) return alert("Type a short reason so the athlete knows what to fix.");
-            await saveDobDecision(id, { dob_status: 'Rejected', dob_reject_reason: reason });
+            if (await saveDobDecision(id, { dob_status: 'Rejected', dob_reject_reason: reason })) window.taaMail('dob_rejected', { targetUid: id });
         };
         // --- DISTRICT CHANGE REQUESTS (athletes ask from their dashboard; only the Admin approves) ---
         window.loadDistrictChanges = async function() {
