@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="description" content="Find a verified coach registered with the Telangana Athletics Association, by district, level and event group. Introductions go through TAA.">
+    <meta name="theme-color" content="#0A1428">
+    <meta property="og:site_name" content="Telangana Athletics Association">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Find a coach - Telangana Athletics Association">
+    <meta property="og:description" content="Find a verified coach registered with the Telangana Athletics Association, by district, level and event group. Introductions go through TAA.">
+    <title>Find a coach - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    <link rel="stylesheet" href="profiles.css?v=3">
+    <style>@media(max-width:700px){.pfind{width:100%}.pfind .csr{min-width:100%}.pfind .sel{flex:1}.pfind .sel select{width:100%}}.fc-note{margin:18px 0 0;max-width:760px;font-size:16px;line-height:1.5;color:#3B4660}</style>
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script type="module" src="firebase-init.js"></script>
+</head>
+<body>
+
+    <div id="navbar-container"></div>
+    <script src="navbar.js"></script>
+    <script src="district-colors.js"></script>
+
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><span>Find a coach</span></div>
+            <div class="hm-eyb" style="margin-top:22px"><span>Verified coaches</span><i></i><span>Introductions through TAA</span></div>
+            <h1 class="evb-h" style="font-size:min(230px,17vw)">Find a coach</h1>
+            <div class="evb-st"><div><b id="stN">0</b><span>Coaches listed</span></div><div><b>33</b><span>Districts</span></div><div><b>100%</b><span>Verified by TAA before listing</span></div></div>
+        </div>
+    </section>
+    <div class="px"><div class="px-in">
+        <div class="pbar">
+            <div class="ptabs" id="tabs"><button type="button" class="on" style="cursor:default">Coaches</button></div>
+            <div class="pfind"><label class="csr"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg><input type="search" id="q" placeholder="Search by name" aria-label="Search by name"></label><div class="sel"><select id="lvl" aria-label="Coaching level"><option value="">All levels</option></select></div><div class="sel"><select id="dist" aria-label="District"><option value="">All districts</option></select></div></div>
+        </div>
+        <p class="fc-note">TAA does not publish coaches' phone numbers or email addresses. Choose a coach and TAA will pass your request on. For athletes under 18, please write as the parent or guardian.</p>
+        <div class="pcount" id="cnt"></div>
+        <div class="pgrid" id="grid"></div>
+    </div></div>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, getDocs;
+        try { ({ collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const esc = window.taaEsc;
+        const hdr = document.querySelector('.tx-header'); if (hdr) document.documentElement.style.setProperty('--hdrh', hdr.offsetHeight + 'px');
+        const dcol = n => (window.TAA_DCOL ? window.TAA_DCOL.of(n) : '#FFB85C');
+        const BG = ['#0B2E6B', '#0A1428', '#14356F', '#0056B3'];
+
+        // public_profiles is the world-readable, safe-to-show subset (the private users collection is never read here).
+        const P = [];
+        try {
+            if (window.db && getDocs) {
+                const snap = await getDocs(collection(window.db, 'public_profiles'));
+                snap.forEach(s => {
+                    const d = s.data();
+                    if (!window.taaListed(d.status)) return; // pending, rejected or suspended members are not shown
+                    const evs = Array.isArray(d.events) && d.events.length ? d.events.map(e => typeof e === 'string' ? e : (e && e.event) || '').filter(Boolean).join(', ') : (d.event || '');
+                    const role = d.role || 'Athlete';
+                    P.push({ uid: d.afi_uid || 'PENDING', name: d.full_name || 'Unknown', dist: d.district || 'Unassigned', role,
+                        line: role === 'Athlete' ? evs : role === 'Coach' ? [d.specialty, d.level].filter(Boolean).join(' · ') : [d.official_type, d.level].filter(Boolean).join(' · ') });
+                });
+            }
+        } catch (e) { console.warn('Cloud connection failed. No members listed.'); }
+        P.sort((a, b) => a.name.localeCompare(b.name));
+        const NC = P.filter(p => p.role === 'Coach'); document.getElementById('stN').textContent = NC.length;
+        const sel = document.getElementById('dist');
+        [...new Set(NC.map(p => p.dist))].sort().forEach(d => { const o = document.createElement('option'); o.value = d; o.textContent = d; sel.appendChild(o); });
+
+        const st = { r: 'Coach', q: '', d: '', l: '' };
+        P.forEach(p => { if (p.role === 'Coach') p.lvl = p.line.split(' · ').pop(); });
+        const lsel = document.getElementById('lvl');
+        [...new Set(P.filter(p => p.role === 'Coach' && p.line).map(p => p.line.split(' · ').slice(1).join(' · ') || p.line))].sort().forEach(v => { const o = document.createElement('option'); o.value = v; o.textContent = v; lsel.appendChild(o); });
+        const mask = u => !u || u === 'PENDING' ? 'UID pending' : (u.length > 7 ? u.slice(0, 7) + '******' : u);
+        const ini = n => (String(n).trim().split(/\s+/).map(w => w[0]).join('').slice(0, 2) || '?').toUpperCase();
+        function draw() {
+            const rows = P.filter(p => p.role === st.r && p.name.toLowerCase().includes(st.q) && (!st.d || p.dist === st.d) && (!st.l || (p.line || '').indexOf(st.l) > -1));
+            document.getElementById('cnt').textContent = rows.length + ' ' + 'coach' + (rows.length === 1 ? '' : 'es');
+            document.getElementById('grid').innerHTML = rows.length ? rows.map((p, i) =>
+                '<a class="pc" href="mailto:telanganaathletics@gmail.com?subject=' + encodeURIComponent('Introduction request: ' + p.name + ' (' + mask(p.uid) + ')') + '&body=' + encodeURIComponent('Hello TAA,\n\nPlease introduce me to coach ' + p.name + '.\n\nAthlete name and age:\nDistrict:\nEvent:\nParent or guardian name and phone (if under 18):\n') + '"><span class="pc-m" style="background:' + BG[i % BG.length] + '">' + esc(ini(p.name)) + '</span><span class="pc-b"><b>' + esc(p.name) + '</b><span class="pc-d"><i style="background:' + dcol(p.dist) + '"></i>' + esc(p.dist) + '</span>' + (p.line ? '<span class="pc-l">' + esc(p.line) + '</span>' : '') + '</span><span class="pc-f"><span class="pc-t">' + esc(p.role) + '</span><span class="pc-u">' + esc(mask(p.uid)) + '</span></span><span class="pc-go"><span>Ask TAA for an introduction</span><span>&rarr;</span></span></a>').join('')
+                : '<div class="p-empty">' + (P.length ? 'No coaches found matching your search.' : 'Verified coaches will be listed here once they register.') + '</div>';
+        }
+        draw();
+        document.getElementById('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; st.r = b.dataset.r; document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b)); draw(); };
+        document.getElementById('q').oninput = e => { st.q = e.target.value.trim().toLowerCase(); draw(); };
+        sel.onchange = () => { st.d = sel.value; draw(); };
+        lsel.onchange = () => { st.l = lsel.value; draw(); };
+    </script>
+</body>
+</html>
