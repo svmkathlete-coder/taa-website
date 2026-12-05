@@ -78,6 +78,7 @@
         const MON = CAL.MONTHS, p2 = n => String(n).padStart(2, '0');
         const plain = t => String(t || '').replace(/^\d+\.\s*/, '');
         const name = m => plain(m.fullTitle || m.title);
+        const meetHref = m => 'meet.html?m=' + encodeURIComponent(m.categoryYear + '-' + plain(m.fullTitle || m.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
 
         // ---- Data: built-in calendar, with admin changes and additions from Firestore on top ----
         let meets = window.TAA_CALENDAR.map(m => Object.assign({}, m));
@@ -174,7 +175,7 @@
         function row(m, kind, first) {
             const d = dateParts(m), lv = level(m), held = isHeld(m), flag = m.status === 'Cancelled' || m.status === 'Postponed';
             const cls = 'ev lv-' + lv + (flag && m.status === 'Cancelled' ? ' off' : '') + (kind === 'up' ? ' up' : kind);
-            const href = held ? (pdfOk(m) ? m.resultsPdf : 'results.html') : 'circulars.html';
+            const href = meetHref(m);
             const acts = held
                 ? '<a class="ev-act" href="' + (pdfOk(m) ? esc(m.resultsPdf) + '" target="_blank" rel="noopener' : 'results.html') + '">Results</a><a class="ev-act" href="photo-gallery.html">Photos</a>'
                 : '<a class="ev-act" href="circulars.html">Circular</a><a class="ev-act" href="login.html">Enter</a><button type="button" class="ev-act" data-ics="' + m._i + '">+ Calendar</button>';

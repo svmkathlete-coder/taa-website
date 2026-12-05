@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="description" content="Dates, venue, circular, entries, live results and results for a Telangana Athletics Association competition.">
+    <meta name="theme-color" content="#0A1428">
+    <meta property="og:site_name" content="Telangana Athletics Association">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Meet - Telangana Athletics Association">
+    <meta property="og:description" content="Dates, venue, circular, entries, live results and results for a Telangana Athletics Association competition.">
+    <title>Meet - Telangana Athletics Association</title>
+        <link rel="stylesheet" href="taa.css?v=9">
+    <link rel="stylesheet" href="events.css?v=5">
+    
+    
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <script type="module" src="firebase-init.js"></script>
+    <script src="calendar-data.js"></script>
+    <script src="district-colors.js"></script>
+<style>
+.mp{background:#F3F5F8;color:var(--tx-ink);padding:48px 64px 100px}
+.mp-in{max-width:1100px;margin:0 auto}
+.mp-chip{display:inline-block;font:700 14px var(--tx-sans);letter-spacing:.08em;text-transform:uppercase;padding:7px 12px;border:2px solid #fff;color:#fff;margin-right:8px}
+.mp-chip.live{background:var(--tx-orange);border-color:var(--tx-orange);color:var(--tx-ink)}
+.mp-facts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 36px}
+.mp-facts div{background:#fff;border:2px solid var(--tx-ink);padding:18px 20px}
+.mp-facts span{display:block;font:700 13px var(--tx-sans);letter-spacing:.1em;text-transform:uppercase;color:#4A5672}
+.mp-facts b{display:block;margin-top:6px;font-family:var(--tx-disp);font-size:30px;line-height:1.05;text-transform:uppercase}
+.mp h2{font-family:var(--tx-disp);font-weight:900;text-transform:uppercase;font-size:44px;line-height:1;margin:44px 0 16px}
+.mp-acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.mp-act{display:flex;flex-direction:column;gap:6px;background:#fff;border:2px solid var(--tx-ink);border-top:8px solid var(--tx-orange);padding:20px 22px;text-decoration:none;color:var(--tx-ink)}
+.mp-act b{font-family:var(--tx-disp);font-size:30px;text-transform:uppercase;line-height:1}
+.mp-act span{font-size:16px;color:#3B4660;line-height:1.45}
+.mp-act em{margin-top:8px;font:700 14px var(--tx-sans);letter-spacing:.08em;text-transform:uppercase;font-style:normal}
+.mp-act:hover{background:var(--tx-ink);color:#fff}.mp-act:hover span{color:#D5DBE8}
+.mp-note{max-width:760px;font-size:17px;line-height:1.6;color:#2B3550}
+.mp-share{display:inline-block;margin-top:28px;font:700 15px var(--tx-sans);text-transform:uppercase;letter-spacing:.06em;color:var(--tx-ink)}
+.mp-cd{font-family:var(--tx-disp);font-size:44px;font-weight:900;margin:0 0 6px}
+@media(max-width:900px){.mp{padding:36px 20px 72px}.mp-facts{grid-template-columns:1fr 1fr}.mp h2{font-size:36px}}
+</style>
+</head>
+<body>
+
+    <div id="navbar-container"></div>
+    <script src="navbar.js"></script>
+
+    <main id="top">
+    <section class="evb">
+        <div class="evb-in">
+            <div class="evb-crumb"><a href="index.html">Home</a><i>/</i><a href="events.html">Events</a><i>/</i><span id="bc">Meet</span></div>
+            <div style="margin-top:22px" id="chips"></div>
+            <h1 class="evb-h" id="mt" style="font-size:min(110px,9vw);line-height:.95;margin-top:14px">Meet</h1>
+            <p id="mv" style="color:#D5DBE8;font-size:20px;margin:14px 0 0"></p>
+        </div>
+    </section>
+    <div class="mp"><div class="mp-in" id="body"></div></div>
+    </main>
+
+    <div id="footer-container"></div>
+
+    <script type="module">
+        let collection, getDocs;
+        try { ({ collection, getDocs } = await import("https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js")); } catch (e) { console.warn('Cloud library unavailable.'); }
+        const esc = window.taaEsc, CAL = window.TAA_CAL;
+        const plain = t => String(t || '').replace(/^\d+\.\s*/, '');
+        const slug = m => m.categoryYear + '-' + plain(m.fullTitle || m.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        const want = new URLSearchParams(location.search).get('m') || '';
+        let meets = window.TAA_CALENDAR.map(m => Object.assign({}, m));
+        try {
+            if (window.db && getDocs) {
+                const snap = await getDocs(collection(window.db, 'competitions'));
+                snap.forEach(d => {
+                    const c = d.data(), i = meets.findIndex(m => m.title === c.title);
+                    if (i > -1) meets[i] = Object.assign({}, meets[i], c);
+                });
+            }
+        } catch (e) { console.warn('Cloud connection offline.'); }
+        const m = meets.find(x => slug(x) === want);
+        const body = document.getElementById('body');
+        const okUrl = u => /^(https?:\/\/|results\/[\w\-\/]+\.pdf$)/i.test(u || '');
+        if (!m) {
+            document.title = 'Meet not found - Telangana Athletics Association';
+            document.getElementById('mt').textContent = 'Meet not found';
+            body.innerHTML = '<p class="mp-note">We could not find that competition. See the full list on the <a href="events.html">Events page</a>.</p>';
+        } else {
+            const t = plain(m.fullTitle || m.title), r = CAL.range(m), now = new Date();
+            const cancelled = m.status === 'Cancelled', held = m.status === 'Completed' || (!cancelled && r.end < now);
+            const isPdf = u => /\.pdf($|\?)/i.test(u || '');
+            const live = [m.live_results_url, m.resultsPdf].find(u => /^https?:\/\//i.test(u || '') && !isPdf(u)) || '';
+            const pdf = [m.resultsPdf, m.live_results_url].find(u => okUrl(u) && isPdf(u)) || '';
+            const on = !held && !cancelled && r.start <= now && r.end >= now;
+            document.title = t + ' - Telangana Athletics Association';
+            document.getElementById('bc').textContent = t;
+            document.getElementById('mt').textContent = t;
+            document.getElementById('mv').textContent = [m.venue, m.fullDate].filter(Boolean).join('  ·  ');
+            document.getElementById('chips').innerHTML = '<span class="mp-chip' + (on ? ' live' : '') + '">' + (cancelled ? 'Cancelled' : on ? 'Live now' : held ? 'Completed' : (m.status === 'Postponed' ? 'Postponed' : 'Upcoming')) + '</span><span class="mp-chip">Season ' + esc(m.categoryYear) + '–' + String(+m.categoryYear + 1).slice(2) + '</span>';
+            const dOnly = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), days = Math.round((dOnly(r.end) - dOnly(r.start)) / 86400000) + 1;
+            let h = '<div class="mp-facts"><div><span>Date</span><b>' + esc(m.fullDate || m.date || '') + '</b></div><div><span>Venue</span><b>' + esc(m.venue || 'To be announced') + '</b></div><div><span>Days</span><b>' + days + '</b></div><div><span>Level</span><b>' + (/indian athletics series|south zone/i.test(t) ? 'National' : /camp/i.test(t) ? 'Camp' : 'State') + '</b></div></div>';
+            if (!held && !cancelled && !on) {
+                const left = Math.ceil((r.start - now) / 86400000);
+                h += '<p class="mp-cd">' + (left <= 0 ? 'Today' : left === 1 ? 'Tomorrow' : 'In ' + left + ' days') + '</p>';
+            }
+            const acts = [];
+            if (live) acts.push(['Live results', on ? 'Results are posted here as each event finishes.' : 'Online results page for this meet.', live, 'Open', true]);
+            if (pdf) acts.push(['Results PDF', 'Final results sheet to download.', pdf, 'Download', true]);
+            if (m.startListUrl && okUrl(m.startListUrl)) acts.push(['Start lists', 'Who runs, throws and jumps, event by event.', m.startListUrl, 'Open', true]);
+            if (m.programmeUrl && okUrl(m.programmeUrl)) acts.push(['Programme', 'Timetable of events.', m.programmeUrl, 'Open', true]);
+            if (!held && !cancelled) { acts.push(['Circular', 'Entry rules, age groups and the last date.', 'circulars.html', 'Read']); acts.push(['Enter', 'District secretaries and academies sign in to send entries.', 'login.html', 'Sign in']); }
+            if (held && !pdf && !live && !cancelled) acts.push(['Results', 'The results for this meet have not been uploaded yet.', 'results.html', 'Results page']);
+            acts.push(['Photos', 'Pictures from TAA meets.', 'photo-gallery.html', 'Open']);
+            h += '<h2>' + (held ? 'Results and more' : 'Meet information') + '</h2><div class="mp-acts">' + acts.map(a => '<a class="mp-act" href="' + esc(a[2]) + '"' + (a[4] ? ' target="_blank" rel="noopener"' : '') + '><b>' + esc(a[0]) + '</b><span>' + esc(a[1]) + '</span><em>' + esc(a[3]) + ' &rarr;</em></a>').join('') + '</div>';
+            h += '<p class="mp-note" style="margin-top:28px">Start lists and the medal table appear here when TAA publishes them for this meet.</p>';
+            h += '<a class="mp-share" href="https://wa.me/?text=' + encodeURIComponent(t + ' - ' + location.href) + '" target="_blank" rel="noopener">Share on WhatsApp &rarr;</a>';
+            body.innerHTML = h;
+        }
+    </script>
+</body>
+</html>
