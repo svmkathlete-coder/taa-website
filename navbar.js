@@ -56,6 +56,7 @@ window.TAA_LINKS = window.TAA_LINKS || { whatsapp: 'https://whatsapp.com/channel
                 <li><a href="circulars"${cur('circulars')}>Circulars</a></li>
                 <li><a href="profiles"${cur('profiles')}>Profiles</a></li>
                 <li><a href="education"${cur('education')}>Education</a></li>
+                <li class="tx-cta tx-login"><a class="tx-btn outline" href="login">Login</a></li>
                 <li class="tx-cta"><a class="tx-btn" href="join">Join TAA</a></li>
             </ul>
         </div></nav>
