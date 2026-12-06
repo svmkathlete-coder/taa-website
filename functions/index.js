@@ -184,3 +184,74 @@ async function deliver(msg) {
   await db.collection('mail_state').doc('sent_' + todayKey()).set({ n: admin.firestore.FieldValue.increment(1) }, { merge: true });
   return true;
 }
+
+/**
+ * removeMember: lets an Admin remove one person from the whole system in one step.
+ *   - checks the caller's sign-in with Google and that the caller's own record says Admin (read here with full access);
+ *   - removes the private profile, the public profile, extra-role profiles, the AFI UID and Aadhaar claims (so the same
+ *     person can register again later), a pending district-change request, and the sign-in account itself;
+ *   - never removes yourself or another Admin, and keeps published results and meet entries as history;
+ *   - writes a short note to the private collection "removed_members" (who removed whom, when) and nothing personal beyond the name and AFI UID.
+ */
+exports.removeMember = functions.region('asia-south1').runWith({ maxInstances: 3, timeoutSeconds: 60, memory: '256MB' }).https.onRequest(async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST'); res.set('Access-Control-Allow-Headers', 'Content-Type'); return res.status(204).send(''); }
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const who = await verify(String(body.idToken || ''));
+    if (!who) return res.json({ ok: false, error: 'not signed in' });
+    if (!(await allow('rm_' + who.uid, 30, 3600))) return res.json({ ok: false, error: 'too many requests' });
+
+    const meSnap = await db.doc('users/' + who.uid).get();
+    if (!meSnap.exists || meSnap.get('role') !== 'Admin') return res.json({ ok: false, error: 'not allowed' });
+
+    const targetUid = String(body.targetUid || '');
+    if (!/^[A-Za-z0-9]{10,40}$/.test(targetUid)) return res.json({ ok: false, error: 'bad id' });
+    if (targetUid === who.uid) return res.json({ ok: false, error: 'You cannot remove your own account.' });
+    if (body.confirmed !== true) return res.json({ ok: false, error: 'not confirmed' });
+
+    const tSnap = await db.doc('users/' + targetUid).get();
+    const t = tSnap.exists ? tSnap.data() : {};
+    if (t.role === 'Admin') return res.json({ ok: false, error: 'An Admin account cannot be removed here.' });
+
+    // Everything that belongs to this person (claims are found by who made them, so nothing is left to block a re-registration).
+    const refs = [db.doc('users/' + targetUid), db.doc('public_profiles/' + targetUid), db.doc('district_change_requests/' + targetUid)];
+    const lookups = await Promise.all([
+      db.collection('role_profiles').where('uid', '==', targetUid).get(),
+      db.collection('afi_uid_index').where('claimedBy', '==', targetUid).get(),
+      db.collection('aadhaar_index').where('claimedBy', '==', targetUid).get(),
+      db.collection('officials').where('uid', '==', targetUid).get()
+    ]);
+    const counts = { role_profiles: lookups[0].size, afi_claims: lookups[1].size, aadhaar_claims: lookups[2].size, officials: lookups[3].size };
+    lookups.forEach(s => s.forEach(d => refs.push(d.ref)));
+    if (t.afi_uid) {                                                  // an older claim written without claimedBy: remove it only if it is not someone else's
+      const old = await db.doc('afi_uid_index/' + String(t.afi_uid).replace(/[\/]/g, '')).get();
+      if (old.exists && (!old.get('claimedBy') || old.get('claimedBy') === targetUid)) refs.push(old.ref);
+    }
+
+    const seen = {}, uniq = refs.filter(r => !seen[r.path] && (seen[r.path] = 1));
+    for (let i = 0; i < uniq.length; i += 400) {
+      const batch = db.batch();
+      uniq.slice(i, i + 400).forEach(r => batch.delete(r));
+      await batch.commit();
+    }
+
+    let authGone = true;
+    try { await admin.auth().deleteUser(targetUid); }
+    catch (e) { if (!(e && e.code === 'auth/user-not-found')) { authGone = false; functions.logger.error('removeMember auth delete failed', String(e && e.message || e)); } }
+
+    await db.collection('removed_members').add({
+      at: admin.firestore.FieldValue.serverTimestamp(),
+      by: who.uid, byEmail: who.email, targetUid,
+      name: clean(((t.first_name || '') + ' ' + (t.last_name || '')).trim(), 80),
+      afi_uid: clean(t.afi_uid, 40), role: clean(t.role, 40), district: clean(t.district, 60),
+      removed: counts, signInRemoved: authGone, reason: clean(body.reason, 200)
+    });
+    if (!authGone) return res.json({ ok: false, error: 'The profile was removed, but the sign-in account could not be deleted. Delete it in Firebase, Authentication.' });
+    return res.json({ ok: true, removed: counts });
+  } catch (err) {
+    functions.logger.error('removeMember failed', String(err && err.message || err));
+    return res.json({ ok: false, error: 'could not remove' });
+  }
+});
