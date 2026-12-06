@@ -5,5 +5,8 @@
   b.onclick=function(){ sb.classList.toggle('collapsed'); };
   sc.onclick=function(){ sb.classList.remove('collapsed'); };
   sb.addEventListener('click',function(e){ if(window.innerWidth<=900 && e.target.closest('.nav-item')) sb.classList.remove('collapsed'); });
-  sb.parentNode.insertBefore(b,sb.nextSibling); sb.parentNode.insertBefore(sc,b.nextSibling);
+  // On narrow screens the side menu is hidden, and Logout sits inside it; keep a Log out button in view.
+  var lo=document.createElement('button'); lo.type='button'; lo.className='dash-logout'; lo.textContent='Log out';
+  lo.onclick=function(){ if(window.TAA_AUTH && window.TAA_AUTH.logout) window.TAA_AUTH.logout(); };
+  sb.parentNode.insertBefore(b,sb.nextSibling); sb.parentNode.insertBefore(sc,b.nextSibling); sb.parentNode.insertBefore(lo,sc.nextSibling);
 })();
