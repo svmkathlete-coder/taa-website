@@ -281,8 +281,10 @@
                             <option value="Athlete">Athletes</option>
                             <option value="Coach">Coaches</option>
                             <option value="Official">Officials</option>
-                            <option value="District_Admin">District Admins</option>
+                            <option value="District">District Secretaries</option>
+                            <option value="Technical Chairman">Technical Chairman</option>
                             <option value="Academy">Academies</option>
+                            <option value="Admin">Admins</option>
                         </select>
                         <button class="btn btn-primary" onclick="window.renderAdminUsers()">Search Database</button>
                     </div>
@@ -1358,7 +1360,7 @@ Give these to the person yourself and ask them to change the password.`);
             const filtered = portalData.filter(u => {
                 const nameMatch = `${u.first_name || ''} ${u.last_name || ''}`.toLowerCase().includes(searchInput);
                 const uidMatch = (u.afi_uid || "").toLowerCase().includes(searchInput);
-                return (nameMatch || uidMatch) && (roleFilter === "All" || u.regType === roleFilter);
+                return (nameMatch || uidMatch) && (roleFilter === "All" || (u.role || u.regType) === roleFilter);
             });
 
             window.adminFiltered = filtered;
@@ -1366,7 +1368,7 @@ Give these to the person yourself and ask them to change the password.`);
             if (countEl) countEl.innerText = `Showing ${filtered.length} of ${portalData.length} members`;
 
             tbody.innerHTML = filtered.length === 0 ? '<tr><td colspan="6" style="text-align:center; padding:20px; color:#64748b;">No members match.</td></tr>' : filtered.map((item, index) => {
-                const type = item.regType || 'Official';
+                const type = item.role || item.regType || 'Official';
                 const rowId = 'details-' + index;
                 const uid = item.afi_uid || `TEMP-${index}`;
                 const key = String(uid).replace(/[^A-Za-z0-9_-]/g, '_');
@@ -1376,16 +1378,16 @@ Give these to the person yourself and ask them to change the password.`);
                         <td>${item.timestamp ? item.timestamp.split(',')[0].split('T')[0] : 'N/A'}</td>
                         <td style="font-weight:700; color:var(--primary-light);">${esc(uid)}</td>
                         <td style="font-weight:600;">${esc(item.first_name || '')} ${esc(item.last_name || '')}</td>
-                        <td><span class="badge ${type==='Athlete'?'bg-blue': type==='District_Admin'?'bg-purple': type==='Master_Admin'?'bg-orange':'bg-green'}">${esc(type)}</span></td>
+                        <td><span class="badge ${type==='Athlete'?'bg-blue': (type==='District'||type==='District_Admin')?'bg-purple': (type==='Admin'||type==='Master_Admin'||type==='Technical Chairman')?'bg-orange':'bg-green'}">${esc(type)}</span></td>
                         <td><span class="badge bg-green">${esc(item.status || 'Verified')}</span></td>
                         <td><button class="btn btn-view" onclick="window.toggleDetails('${rowId}')">Edit Profile</button></td>
                     </tr>
                     <tr id="${rowId}" class="detail-row"><td colspan="6"><div class="detail-container">
                         <div class="detail-item"><b>AFI UID</b><input type="text" class="form-control" id="uid-${key}" value="${esc(uid)}" disabled style="background:#e2e8f0; cursor:not-allowed;"></div>
-                        <div class="detail-item"><b>Role</b><select class="form-control" id="role-${key}"><option ${item.regType==='Athlete'?'selected':''}>Athlete</option><option ${item.regType==='Coach'?'selected':''}>Coach</option><option ${item.regType==='Official'?'selected':''}>Official</option><option ${item.regType==='District_Admin'?'selected':''}>District_Admin</option><option ${item.regType==='Master_Admin'?'selected':''}>Master_Admin</option></select></div>
+                        <div class="detail-item"><b>Role</b><input type="text" class="form-control" id="role-${key}" value="${esc(item.role || item.regType || '')}" disabled style="background:#e2e8f0; cursor:not-allowed;"></div>
                         <div class="detail-item"><b>First Name</b><input type="text" class="form-control" id="fn-${key}" value="${esc(item.first_name || '')}"></div>
                         <div class="detail-item"><b>Last Name</b><input type="text" class="form-control" id="ln-${key}" value="${esc(item.last_name || '')}"></div>
-                        <div class="detail-item"><b>Gender</b><select class="form-control" id="gen-${key}"><option ${item.gender==='Male'?'selected':''}>Male</option><option ${item.gender==='Female'?'selected':''}>Female</option></select></div>
+                        <div class="detail-item"><b>Gender</b><select class="form-control" id="gen-${key}"><option value="" ${!item.gender?'selected':''}>Not set</option><option ${item.gender==='Male'?'selected':''}>Male</option><option ${item.gender==='Female'?'selected':''}>Female</option></select></div>
                         <div class="detail-item"><b>D.O.B</b><input type="date" class="form-control" id="dob-${key}" value="${esc(item.dob || '')}"></div>
                         <div class="detail-item"><b>Mobile</b><input type="text" class="form-control" id="mob-${key}" value="${esc(item.mobile || '')}"></div>
                         <div class="detail-item"><b>Email</b><input type="email" class="form-control" id="em-${key}" value="${esc(item.email || '')}"></div>
@@ -1455,7 +1457,7 @@ Give these to the person yourself and ask them to change the password.`);
         
         window.saveUserEdit = async function(uid, docId) {
             const payload = {
-                regType: document.getElementById(`role-${uid}`).value, first_name: document.getElementById(`fn-${uid}`).value,
+                first_name: document.getElementById(`fn-${uid}`).value,
                 last_name: document.getElementById(`ln-${uid}`).value, gender: document.getElementById(`gen-${uid}`).value,
                 dob: document.getElementById(`dob-${uid}`).value, mobile: document.getElementById(`mob-${uid}`).value,
                 email: document.getElementById(`em-${uid}`).value, district: document.getElementById(`dist-${uid}`).value,
@@ -1488,7 +1490,7 @@ Give these to the person yourself and ask them to change the password.`);
             };
             const head = ['Registered', 'AFI UID', 'First Name', 'Last Name', 'Role', 'Gender', 'Date of Birth', 'Mobile', 'Email', 'District', 'Event / Speciality', 'Status'];
             const lines = rows.map(u => [
-                u.timestamp ? String(u.timestamp).split(',')[0].split('T')[0] : '', u.afi_uid, u.first_name, u.last_name, u.regType, u.gender,
+                u.timestamp ? String(u.timestamp).split(',')[0].split('T')[0] : '', u.afi_uid, u.first_name, u.last_name, (u.role || u.regType), u.gender,
                 u.dob, u.mobile, u.email, u.district, u.event || u.specialty, u.status || 'Verified'
             ].map(cell).join(','));
             return '\uFEFF' + [head.map(cell).join(','), ...lines].join('\r\n');
@@ -2345,7 +2347,7 @@ Give these to the person yourself and ask them to change the password.`);
             try {
                 const snap = await getDocs(collection(window.db, "users"));
                 window.dobUsers = [];
-                snap.forEach(d => { const u = d.data(); if (u.regType === 'Athlete' || u.role === 'Athlete') window.dobUsers.push({ id: d.id, ...u }); });
+                snap.forEach(d => { const u = d.data(); if ((u.role || u.regType) === 'Athlete') window.dobUsers.push({ id: d.id, ...u }); });
             } catch(e) { console.error(e); body.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#b91c1c;">Could not load athletes from the cloud. Please refresh.</td></tr>'; return; }
             window.renderDobQueue();
         };
