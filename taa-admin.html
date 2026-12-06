@@ -1394,10 +1394,40 @@ Give these to the person yourself and ask them to change the password.`);
                         <div class="detail-item"><b>Academy</b><select class="form-control" id="ac-${key}"><option value="">None</option>${[...new Set([...(window.academiesList || []), ...(item.academy ? [item.academy] : [])])].map(a => `<option value="${esc(a)}" ${item.academy === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div>
                         <div class="detail-item"><b>Event/Specs</b><input type="text" class="form-control" id="ev-${key}" value="${esc(item.event || item.specialty || '')}"></div>
                         <div class="detail-item"><b>Status</b><select class="form-control" id="stat-${key}"><option ${item.status==='Approved'?'selected':''}>Approved</option><option ${item.status==='Verified'?'selected':''}>Verified</option><option ${item.status==='Pending'?'selected':''}>Pending</option><option ${item.status==='Rejected'?'selected':''}>Rejected</option></select></div>
-                        <div class="detail-item" style="justify-content:flex-end;"><button class="btn-save-inline" onclick="window.saveUserEdit('${key}', '${esc(item.id || '')}')">💾 Save to Cloud</button></div>
+                        <div class="detail-item" style="justify-content:flex-end; gap:10px; flex-direction:row; align-items:flex-end;"><button class="btn-save-inline" onclick="window.saveUserEdit('${key}', '${esc(item.id || '')}')">💾 Save to Cloud</button>${item.role === 'Admin' || item.id === (window.auth && window.auth.currentUser && window.auth.currentUser.uid) ? '' : `<button class="btn btn-reject" style="background:#b91c1c;color:#fff;" data-id="${esc(item.id || '')}" data-name="${esc(((item.first_name || '') + ' ' + (item.last_name || '')).trim())}" data-afi="${esc(item.afi_uid || '')}" onclick="window.removeMember(this)">Remove member</button>`}</div>
                     </div></td></tr>`;
             }).join('');
         }
+
+        // Removes one person from everything (profile, public listing, extra roles, AFI UID and Aadhaar claims, sign-in account).
+        // Done by a small server function because a web page cannot delete another person's sign-in account.
+        // Published results and meet entries are kept as history.
+        window.REMOVE_MEMBER_URL = "https://asia-south1-taa-portal-v3.cloudfunctions.net/removeMember";
+        window.removeMember = async function(btn) {
+            const id = btn.dataset.id, name = btn.dataset.name || 'this member', afi = btn.dataset.afi || '';
+            if (!id) return;
+            if (!confirm(`Remove ${name}${afi ? ' (' + afi + ')' : ''} from the website?\n\nThis deletes their profile, public listing, extra roles and sign-in account, and frees their AFI UID so it can register again. Published results stay.\n\nThis cannot be undone.`)) return;
+            const typed = prompt('To confirm, type REMOVE in capital letters.');
+            if (typed !== 'REMOVE') { alert('Nothing was removed.'); return; }
+            const reason = (prompt('Reason (optional, kept in the removal note):') || '').trim();
+            const old = btn.textContent; btn.disabled = true; btn.textContent = 'Removing...';
+            try {
+                const idToken = await window.auth.currentUser.getIdToken();
+                const res = await fetch(window.REMOVE_MEMBER_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ idToken, targetUid: id, confirmed: true, reason })
+                });
+                const out = await res.json();
+                if (!out.ok) throw new Error(out.error || 'Could not remove');
+                alert(`${name} has been removed.`);
+                await window.renderAdminUsers();
+            } catch (e) {
+                console.error(e);
+                alert('Not removed: ' + (e.message || e));
+                btn.disabled = false; btn.textContent = old;
+            }
+        };
 
         // One-off clean-up: earlier registrations saved the full Aadhaar number in the private profile.
         // Replace it with its last 4 digits. (The duplicate check only ever used a one-way hash.)
@@ -2747,4 +2777,4 @@ Give these to the person yourself and ask them to change the password.`);
     </script>
 <script src="dash.js?v=1" defer></script>
 </body>
-</html>
+</html>
