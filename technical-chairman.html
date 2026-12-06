@@ -9,403 +9,624 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Technical Chairman Dashboard - TAA</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-    
+
     <script type="module" src="firebase-init.js"></script>
     <script type="module" src="auth.js"></script>
+    <script src="calendar-data.js"></script>
 
     <style>
-        :root {
-            --primary: #0056b3;
-            --sidebar-bg: #001a35;
-            --accent: #FF8C00;
-            --bg: #f8fafc;
-            --white: #ffffff;
-            --text: #1e293b;
-        }
-
+        :root { --primary: #001a35; --primary-light: #0056b3; --accent: #FF8C00; --bg: #f1f5f9; --text: #334155; --white: #ffffff; --sidebar-w: 260px; --border: #e2e8f0; --success: #10b981; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Open Sans', sans-serif; background: var(--bg); display: flex; min-height: 100vh; }
+        body { font-family: 'Open Sans', sans-serif; background: var(--bg); color: var(--text); display: flex; height: 100vh; overflow: hidden; }
 
-        /* --- SLEEK SIDEBAR --- */
-        .sidebar {
-            width: 260px;
-            background: var(--sidebar-bg);
-            color: white;
-            display: flex;
-            flex-direction: column;
-            transition: 0.3s;
-            position: fixed;
-            height: 100vh;
-            z-index: 1000;
-        }
-        .sidebar-header { padding: 30px 20px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
-        .sidebar-header img { width: 50px; margin-bottom: 10px; }
-        .sidebar-header h3 { font-family: 'Montserrat'; font-size: 0.9em; letter-spacing: 1px; }
+        /* --- COLLAPSIBLE SIDEBAR --- */
+        .sidebar { width: var(--sidebar-w); background: var(--primary); color: white; display: flex; flex-direction: column; box-shadow: 4px 0 15px rgba(0,0,0,0.1); z-index: 100; transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .sidebar.collapsed { margin-left: calc(-1 * var(--sidebar-w)); }
 
-        .nav-links { list-style: none; padding: 20px 0; flex-grow: 1; }
-        .nav-item {
-            padding: 15px 25px;
-            cursor: pointer;
-            transition: 0.2s;
-            font-family: 'Montserrat';
-            font-weight: 700;
-            font-size: 0.85em;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: #94a3b8;
-        }
-        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.05); color: white; border-left: 4px solid var(--accent); }
-        
-        .logout-section { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); }
-        .btn-logout { width: 100%; padding: 10px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; border-radius: 6px; cursor: pointer; font-weight: 800; font-size: 0.75em; }
+        .brand { padding: 20px; display: flex; align-items: center; gap: 15px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .brand-avatar { width: 45px; height: 45px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat'; font-weight: 800; font-size: 1.2em; color: white; }
+        .brand-text h2 { font-family: 'Montserrat'; font-size: 1em; color: var(--white); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+        .brand-text p { font-size: 0.7em; font-weight: 700; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; }
 
-        /* --- MAIN CONTENT AREA --- */
-        .main-content { margin-left: 260px; flex-grow: 1; padding: 40px; }
-        .view-panel { display: none; animation: fadeIn 0.4s ease; }
-        .view-panel.active { display: block; }
+        .nav-links { flex-grow: 1; padding: 20px 0; overflow-y: auto; }
+        .nav-item { padding: 15px 25px; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.2s; font-size: 0.9em; font-weight: 600; border-left: 4px solid transparent; }
+        .nav-item:hover { background: rgba(255,255,255,0.05); }
+        .nav-item.active { background: var(--primary-light); border-left-color: var(--accent); font-weight: 700; }
+        .nav-icon { font-size: 1.2em; width: 25px; text-align: center; }
 
-        .header-box { margin-bottom: 30px; }
-        .header-box h1 { font-family: 'Montserrat'; font-weight: 800; color: var(--sidebar-bg); }
-        .header-box p { color: #64748b; font-weight: 600; }
+        .user-profile { padding: 20px; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); }
+        .logout-btn { display: block; width: 100%; padding: 10px; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: white; border-radius: 6px; cursor: pointer; font-family: 'Montserrat'; font-weight: 700; transition: 0.2s; text-align: center; text-decoration: none; font-size: 0.85em; }
+        .logout-btn:hover { background: #ef4444; border-color: #ef4444; }
 
-        .card { background: white; border-radius: 12px; padding: 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; margin-bottom: 25px; }
-        
-        /* --- TABLES & INPUTS --- */
-        table { width: 100%; border-collapse: collapse; }
-        th { text-align: left; padding: 12px; background: #f8fafc; font-size: 0.7em; text-transform: uppercase; color: #64748b; border-bottom: 2px solid #e2e8f0; }
-        td { padding: 12px; border-bottom: 1px solid #f1f5f9; font-size: 0.85em; font-weight: 600; }
-        
-        .manual-role { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-weight: 600; outline: none; }
-        .manual-role:focus { border-color: var(--primary); }
+        /* --- MAIN CONTENT & TOPBAR --- */
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; overflow-y: auto; background: var(--bg); }
+        .topbar { background: white; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 90; }
+        .topbar-left { display: flex; align-items: center; gap: 20px; }
+        .toggle-sidebar-btn { background: none; border: none; font-size: 1.5em; color: var(--primary-light); cursor: pointer; transition: 0.2s; padding: 5px; border-radius: 4px; }
+        .toggle-sidebar-btn:hover { color: var(--accent); background: #f1f5f9; }
+        .topbar h1 { font-family: 'Montserrat'; color: var(--primary-light); font-size: 1.4em; }
 
-        .btn { padding: 10px 20px; border-radius: 6px; border: none; font-weight: 800; font-family: 'Montserrat'; cursor: pointer; transition: 0.2s; font-size: 0.75em; text-transform: uppercase; display: inline-flex; align-items: center; gap: 8px; }
-        .btn-primary { background: var(--primary); color: white; }
-        .btn-outline { background: white; border: 1px solid var(--primary); color: var(--primary); }
-        .btn-excel { background: #166534; color: white; }
-        .btn-pdf { background: #991b1b; color: white; }
-
-        /* Sortable List Styles */
-        .sortable-row { cursor: move; }
-        .sortable-row:active { background: #f1f5f9; }
-
+        .content-area { padding: 30px; max-width: 1200px; margin: 0 auto; width: 100%; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Print Specific CSS */
+        /* --- CARDS & GRIDS --- */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); margin-bottom: 30px; border: 1px solid var(--border); }
+        .card-header { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+        .card-header h3 { font-family: 'Montserrat'; font-size: 1.1em; color: var(--primary); margin: 0; text-transform: uppercase; border-left: 4px solid var(--accent); padding-left: 10px; }
+
+        .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid var(--primary-light); display: flex; flex-direction: column; }
+        .stat-title { font-size: 0.8em; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .stat-value { font-family: 'Montserrat'; font-size: 1.8em; font-weight: 800; color: #0f172a; line-height: 1.2; }
+
+        /* --- VAULT STYLING --- */
+        .info-vault { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
+        .info-vault small { color: #64748b; font-weight: 700; text-transform: uppercase; font-size: 0.7em; display: block; margin-bottom: 5px; }
+        .info-vault p { margin: 0; font-weight: 700; font-size: 1em; color: #1e293b; }
+
+        /* --- TABLES --- */
+        .table-responsive { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 15px; background: #f8fafc; color: #64748b; font-size: 0.75em; text-transform: uppercase; border-bottom: 2px solid var(--border); }
+        td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 0.9em; vertical-align: middle; }
+        tr:hover td { background: #f8fafc; }
+
+        .badge { padding: 4px 10px; border-radius: 50px; font-size: 0.75em; font-weight: 800; text-transform: uppercase; }
+        .bg-green { background: #dcfce7; color: #166534; }
+        .bg-blue { background: #e0f2fe; color: #075985; }
+
+        /* --- FORMS & BUTTONS --- */
+        .form-control { padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: 'Open Sans'; font-size: 0.9em; outline: none; width: 100%; }
+        .btn { padding: 12px 20px; border: none; border-radius: 8px; font-weight: 700; font-family: 'Montserrat'; cursor: pointer; transition: 0.2s; font-size: 0.85em; text-transform: uppercase; }
+        .btn-primary { background: var(--primary-light); color: white; }
+        .btn-primary:hover { background: var(--primary); }
+
+        .loading-screen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; font-family: 'Montserrat'; font-weight: 700; color: var(--primary-light); }
+    
+        /* --- Technical Chairman additions --- */
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .lead { color: #475569; max-width: 70ch; margin-bottom: 22px; line-height: 1.55; }
+        .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+        .toolbar .form-control { width: auto; min-width: 160px; flex: 1 1 160px; }
+        .toolbar .grow { flex: 2 1 240px; }
+        .count-line { font-size: .85em; color: #64748b; margin: 4px 0 10px; }
+        .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        .btn-sm { padding: 7px 12px; font-size: .72em; }
+        .btn-danger-text { background: none; border: none; color: #b91c1c; cursor: pointer; font-weight: 700; font-size: .8em; }
+        .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .note { font-size: .8em; color: #64748b; margin-top: 12px; line-height: 1.5; }
+        .empty { text-align: center; padding: 34px 16px; color: #64748b; }
+        .list-row { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); }
+        .list-row:first-child { border-top: 0; }
+        .list-row b { color: #0f172a; }
+        .list-row small { display: block; color: #64748b; margin-top: 2px; }
+        .check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; font-size: .92em; }
+        .check i { font-style: normal; font-weight: 800; width: 18px; flex: none; }
+        .check.ok i { color: #15803d; } .check.warn i { color: #b45309; } .check.bad i { color: #b91c1c; }
+        .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+        .panel-head h2 { font-family: 'Montserrat'; color: var(--primary); font-size: 1.25em; }
+        .panel-head p { color: #64748b; font-size: .88em; margin-top: 4px; }
+        .manual-role { width: 100%; min-width: 150px; }
+        .pick-list { max-height: 360px; overflow: auto; border: 1px solid var(--border); }
+        .pick-list table { margin-top: 0; }
+        textarea.timetable { width: 100%; min-height: 220px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; line-height: 1.5; padding: 12px; }
+        .readonly-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        #printArea { display: none; }
+        @media (max-width: 900px) { #uidBadge { display: none; } }
+        @media (max-width: 760px) { td, th { padding: 11px 9px; } .content-area { padding: 18px 14px; } }
         @media print {
             body * { visibility: hidden; }
             #printArea, #printArea * { visibility: visible; }
-            #printArea { position: absolute; left: 0; top: 0; width: 100%; }
-            .no-print { display: none !important; }
+            #printArea { display: block; position: absolute; left: 0; top: 0; width: 100%; color: #000; }
+            #printArea table { width: 100%; border-collapse: collapse; }
+            #printArea th, #printArea td { border: 1px solid #000; padding: 6px 8px; font-size: 12px; color: #000; background: #fff; }
         }
     </style>
     <link rel="stylesheet" href="dash.css?v=3">
 </head>
 <body>
+    <div class="loading-screen" id="loadingScreen">Verifying your session…</div>
 
-    <aside class="sidebar">
-        <div class="sidebar-header">
-            <img src="favicon-192.png" alt="TAA" style="border-radius:50%;object-fit:contain;aspect-ratio:1/1;height:auto;">
-            <h3>TAA TECHNICAL</h3>
+    <aside class="sidebar" id="tcSidebar">
+        <div class="brand">
+            <div class="brand-avatar" id="sidebarAvatar">T</div>
+            <div class="brand-text">
+                <h2 id="sidebarName">Technical Chairman</h2>
+                <p>TAA Portal</p>
+            </div>
         </div>
-        <ul class="nav-links">
-            <li class="nav-item active" onclick="window.switchTab('roster', this)">📋 Official Roster</li>
-            <li class="nav-item" onclick="window.switchTab('assignments', this)">⏱️ Meet Assignments</li>
-            <li class="nav-item" onclick="window.switchTab('evaluations', this)">⭐ Official Ratings</li>
-            <li class="nav-item" onclick="window.location.href='/'">🌐 View Public Site</li>
-        </ul>
-        <div class="logout-section">
-            <button class="btn-logout" onclick="window.logout()">LOGOUT</button>
+        <div class="nav-links">
+            <div class="nav-item active" onclick="window.switchTab('tab-home', this)"><span class="nav-icon">🏠</span> Home</div>
+            <div class="nav-item" onclick="window.switchTab('tab-roster', this)"><span class="nav-icon">📋</span> Official roster</div>
+            <div class="nav-item" onclick="window.switchTab('tab-nominations', this)"><span class="nav-icon">🧾</span> Nominations</div>
+            <div class="nav-item" onclick="window.switchTab('tab-programme', this)"><span class="nav-icon">⏱️</span> Programme checks</div>
+            <div class="nav-item" onclick="window.switchTab('tab-profile', this)"><span class="nav-icon">👤</span> My profile</div>
+            <a href="/" class="nav-item" style="text-decoration:none; color:inherit;"><span class="nav-icon">🌍</span> Public website</a>
+        </div>
+        <div class="user-profile">
+            <button class="logout-btn" onclick="window.secureLogout()">Logout</button>
         </div>
     </aside>
 
     <main class="main-content">
-        
-        <div id="roster" class="view-panel active">
-            <div class="header-box">
-                <h1>Official Roster</h1>
-                <p>Comprehensive list of state technical officials grouped by district.</p>
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="toggle-sidebar-btn" onclick="window.toggleSidebar()" title="Toggle Sidebar">☰</button>
+                <h1 id="topbarTitle">Home</h1>
             </div>
-            <div class="card">
-                <table id="masterRosterTable">
-                    <thead>
-                        <tr>
-                            <th>UID</th>
-                            <th>Name</th>
-                            <th>District</th>
-                            <th>Level</th>
-                            <th>Phone</th>
-                            <th>Current Rating</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rosterBody"></tbody>
-                </table>
-            </div>
-        </div>
+            <div style="font-weight: 700; color: var(--primary-light); background: #e0f2fe; padding: 5px 15px; border-radius: 20px; font-size: 0.9em;" id="uidBadge">Technical Chairman</div>
+        </header>
 
-        <div id="assignments" class="view-panel">
-            <div class="header-box">
-                <h1>Meet Assignments</h1>
-                <p>Select a competition to nominate and sequence officials.</p>
-            </div>
+        <div class="content-area">
 
-            <div id="meetSelector" class="card">
-                <table>
-                    <thead>
-                        <tr><th>Date</th><th>Competition</th><th>Venue</th><th>Action</th></tr>
-                    </thead>
-                    <tbody id="meetsBody"></tbody>
-                </table>
-            </div>
-
-            <div id="nominationHub" style="display:none;">
+            <!-- HOME -->
+            <div id="tab-home" class="tab-content active">
+                <p class="lead" id="welcomeLine">Officials, nominations and programme checks for TAA meets.</p>
+                <div class="grid-4">
+                    <div class="stat-card"><span class="stat-title">Officials on roster</span><span class="stat-value" id="stOfficials">…</span></div>
+                    <div class="stat-card"><span class="stat-title">State level and above</span><span class="stat-value" id="stState">…</span></div>
+                    <div class="stat-card"><span class="stat-title">Districts covered</span><span class="stat-value" id="stDistricts">…</span></div>
+                    <div class="stat-card"><span class="stat-title">Meets coming up</span><span class="stat-value" id="stMeets">…</span></div>
+                </div>
                 <div class="card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                        <h2 id="currentMeetTitle">Nomination List</h2>
-                        <div style="display:flex; gap:10px;">
-                            <button class="btn btn-excel" onclick="window.exportToExcel()">📊 Download Excel</button>
-                            <button class="btn btn-pdf" onclick="window.exportToPDF()">📄 Download PDF</button>
-                        </div>
+                    <div class="card-header"><h3>Next meets</h3></div>
+                    <div id="homeMeets"></div>
+                </div>
+                <div class="card" id="gapsCard" style="display:none;">
+                    <div class="card-header"><h3>Roster gaps</h3></div>
+                    <div id="gapsList"></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Who can change what</h3></div>
+                    <p class="lead" style="margin:0;">You and TAA Admin are the only two roles that can write staff records. Officials see their own page only.</p>
+                </div>
+            </div>
+
+            <!-- ROSTER -->
+            <div id="tab-roster" class="tab-content">
+                <p class="lead">Every registered official with their level and contact number. Filter by level or district, search by name or ID, and download the list.</p>
+                <div class="card">
+                    <div class="toolbar">
+                        <input type="text" id="rSearch" class="form-control grow" placeholder="Search by name or ID" oninput="window.renderRoster()">
+                        <select id="rType" class="form-control" onchange="window.renderRoster()">
+                            <option value="">All levels</option>
+                            <option>International Technical Official</option>
+                            <option>National Technical Official</option>
+                            <option>State Technical Official</option>
+                            <option>District Technical Official</option>
+                        </select>
+                        <select id="rDistrict" class="form-control" onchange="window.renderRoster()"><option value="">All districts</option></select>
+                        <label style="font-size:.85em; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="rPending" onchange="window.renderRoster()"> Include waiting for approval</label>
+                        <button class="btn btn-outline btn-sm" onclick="window.downloadRoster()">Download roster</button>
                     </div>
-                    
-                    <p style="font-size: 0.75em; color: #64748b; margin-bottom: 15px;">* Enter the role manually. Use the checkboxes to select. Use arrows to change order for export.</p>
-                    
-                    <div id="printArea">
-                        <div class="print-header" style="text-align:center; margin-bottom:20px; display:none; border-bottom: 2px solid #000; padding-bottom:10px;">
-                            <h1 id="pdfMeetHead" style="font-family: Montserrat; text-transform:uppercase;"></h1>
-                            <h3 id="pdfMeetSubHead" style="font-family: Montserrat; color:#444;"></h3>
-                        </div>
+                    <div class="count-line" id="rCount"></div>
+                    <div class="table-responsive">
                         <table>
-                            <thead>
-                                <tr>
-                                    <th>S.No</th>
-                                    <th>Official Name</th>
-                                    <th>District</th>
-                                    <th>Nominated Role (Write Manually)</th>
-                                    <th>Mobile Number</th>
-                                    <th class="no-print">Selection</th>
-                                    <th class="no-print">Order</th>
-                                </tr>
-                            </thead>
-                            <tbody id="nominationBody"></tbody>
+                            <thead><tr><th>ID</th><th>Name</th><th>District</th><th>Level</th><th>Speciality</th><th>Phone</th><th>Status</th></tr></thead>
+                            <tbody id="rosterBody"></tbody>
                         </table>
-                    </div>
-                    
-                    <div style="margin-top:20px; text-align:right;" class="no-print">
-                        <button class="btn btn-outline" onclick="window.backToMeets()">Back</button>
-                        <button class="btn btn-primary" onclick="window.deployOfficials()">Notify Selected Officials</button>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div id="evaluations" class="view-panel">
-             <div class="header-box">
-                <h1>Official Performance</h1>
-                <p>Rate the work of officials after competition completion.</p>
-            </div>
-            <div class="card" id="evalList">
-                <p style="text-align:center; padding: 30px; color:#64748b;">Post-meet evaluation system will activate here once a meet concludes.</p>
-            </div>
-        </div>
+            <!-- NOMINATIONS -->
+            <div id="tab-nominations" class="tab-content">
+                <div id="nomMeets">
+                    <p class="lead">Pick a meet to build its panel of officials. Your panel is kept on this device while you work; download it or copy the message when it is ready.</p>
+                    <div class="card">
+                        <div class="toolbar"><label style="font-size:.85em; display:flex; gap:6px; align-items:center;"><input type="checkbox" id="nomPast" onchange="window.renderNomMeets()"> Show earlier meets too</label></div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead><tr><th>Date</th><th>Meet</th><th>Venue</th><th>Panel</th><th></th></tr></thead>
+                                <tbody id="meetsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
 
+                <div id="nomPanel" style="display:none;">
+                    <div class="panel-head">
+                        <div>
+                            <h2 id="panelTitle">Panel</h2>
+                            <p id="panelSub"></p>
+                        </div>
+                        <div class="row-actions">
+                            <button class="btn btn-outline btn-sm" onclick="window.backToMeets()">← All meets</button>
+                            <button class="btn btn-outline btn-sm" onclick="window.exportToExcel()">Download Excel</button>
+                            <button class="btn btn-outline btn-sm" onclick="window.exportToPDF()">Download PDF</button>
+                            <button class="btn btn-primary btn-sm" onclick="window.copyMessage()">Copy message</button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Panel <span id="panelCount" style="font-weight:600; font-size:.8em; color:#64748b;"></span></h3></div>
+                        <p class="note" style="margin:0 0 12px;">Write each official's role yourself (for example Referee, Chief Starter, Field Judge). Use the arrows to set the order used in the download.</p>
+                        <div class="table-responsive">
+                            <table>
+                                <thead><tr><th>S.No</th><th>Official</th><th>District</th><th>Level</th><th>Role</th><th>Mobile</th><th>Order</th><th></th></tr></thead>
+                                <tbody id="panelBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="panelEmpty" class="empty">No one on the panel yet. Add officials from the list below.</div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Checks</h3></div>
+                        <div id="panelChecks"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3>Add officials</h3></div>
+                        <div class="toolbar">
+                            <input type="text" id="pSearch" class="form-control grow" placeholder="Search by name or ID" oninput="window.renderPicker()">
+                            <select id="pDistrict" class="form-control" onchange="window.renderPicker()"><option value="">All districts</option></select>
+                            <select id="pType" class="form-control" onchange="window.renderPicker()">
+                                <option value="">All levels</option>
+                                <option>International Technical Official</option>
+                                <option>National Technical Official</option>
+                                <option>State Technical Official</option>
+                                <option>District Technical Official</option>
+                            </select>
+                        </div>
+                        <div class="pick-list">
+                            <table><tbody id="pickBody"></tbody></table>
+                        </div>
+                    </div>
+
+                    <div id="printArea">
+                        <div style="text-align:center; margin-bottom:16px; border-bottom:2px solid #000; padding-bottom:8px;">
+                            <h1 id="pdfMeetHead" style="font-size:20px; text-transform:uppercase;"></h1>
+                            <h3 id="pdfMeetSubHead" style="font-size:14px; font-weight:600;"></h3>
+                        </div>
+                        <table>
+                            <thead><tr><th>S.No</th><th>Official</th><th>District</th><th>Role</th><th>Mobile</th></tr></thead>
+                            <tbody id="printBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROGRAMME CHECKS -->
+            <div id="tab-programme" class="tab-content">
+                <p class="lead">Paste a draft timetable and test it against the scheduling rules before it goes to Admin. Nothing is saved or published from here.</p>
+                <div class="card">
+                    <div class="card-header"><h3>Draft timetable</h3></div>
+                    <p class="note" style="margin:0 0 10px;">One line per event round, in the form <b>time | event | round | group | note</b> (the note is optional). Time can be 14:30 or 2:30 PM. Example:</p>
+                    <pre style="background:#f8fafc; border:1px solid var(--border); padding:10px; font-size:.82em; overflow:auto; margin-bottom:12px;">09:00 | 100m | Heat | U16 Boys
+10:30 | 100m | Final | U16 Boys
+11:00 | 400m | Final | U16 Boys
+11:00 | Long Jump | Final | U16 Boys</pre>
+                    <textarea id="ttInput" class="form-control timetable" placeholder="09:00 | 100m | Heat | U16 Boys"></textarea>
+                    <div class="row-actions" style="margin-top:12px;">
+                        <button class="btn btn-primary" onclick="window.runProgramme()">Check timetable</button>
+                        <button class="btn btn-outline" onclick="document.getElementById('ttInput').value=''; document.getElementById('ttResult').innerHTML='';">Clear</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Rules applied</h3></div>
+                    <div class="check ok"><i>•</i><span>At least 90 minutes between rounds of the same sprint event and group.</span></div>
+                    <div class="check ok"><i>•</i><span>The 400m of a group comes right after its 100m, with no other event of that group in between.</span></div>
+                    <div class="check ok"><i>•</i><span>Sprints are never progressed on time; qualifying rules are set once entries are known.</span></div>
+                    <div class="check ok"><i>•</i><span>The same group is not given two events at the same start time.</span></div>
+                    <p class="note">The checks only point out problems. They never change your timetable.</p>
+                </div>
+                <div class="card" id="ttResultCard" style="display:none;">
+                    <div class="card-header"><h3>Result</h3></div>
+                    <div id="ttResult"></div>
+                </div>
+            </div>
+
+            <!-- PROFILE -->
+            <div id="tab-profile" class="tab-content">
+                <p class="lead">Your identity is read only. You can change your mobile number.</p>
+                <div class="card">
+                    <div class="card-header"><h3>Verified identity</h3></div>
+                    <div class="readonly-grid">
+                        <div class="info-vault"><small>Name</small><p id="pfName">—</p></div>
+                        <div class="info-vault"><small>Role</small><p id="pfRole">—</p></div>
+                        <div class="info-vault"><small>TAA ID</small><p id="pfId">—</p></div>
+                        <div class="info-vault"><small>Email</small><p id="pfEmail">—</p></div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Contact</h3></div>
+                    <div class="toolbar">
+                        <input type="tel" id="pfMobile" class="form-control" placeholder="Mobile number" maxlength="15">
+                        <button class="btn btn-primary" onclick="window.saveMobile()">Save</button>
+                    </div>
+                    <p class="note" id="pfMsg"></p>
+                </div>
+            </div>
+
+        </div>
     </main>
 
     <script type="module">
-        import { collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { collection, getDocs, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
-        // --- GLOBAL DATA STORAGE ---
-        window.cloudOfficials = [];
-        window.cloudEvents = [];
-        window.activeMeet = null;
-
-        // Fallback data in case Firebase is empty
-        const fallbackOfficials = []; // no made-up officials: only registered, approved officials are listed
-        const fallbackEvents = [];
         const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const OK = ['Approved', 'Verified'];
+        const TYPE_RANK = { 'District Technical Official': 1, 'State Technical Official': 2, 'National Technical Official': 3, 'International Technical Official': 4 };
+        const TYPE_SHORT = { 'District Technical Official': 'District', 'State Technical Official': 'State', 'National Technical Official': 'National', 'International Technical Official': 'International' };
+        const TITLES = { 'tab-home': 'Home', 'tab-roster': 'Official roster', 'tab-nominations': 'Nominations', 'tab-programme': 'Programme checks', 'tab-profile': 'My profile' };
 
-        window.switchTab = function(id, el) {
-            document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+        window.officials = [];
+        window.meets = [];
+        window.me = null;
+        window.activeMeet = null;
+        window.panel = [];          // [{ id, role }]
+
+        window.toggleSidebar = function () { document.getElementById('tcSidebar').classList.toggle('collapsed'); };
+        window.secureLogout = function () { window.TAA_AUTH.logout(); };
+        window.switchTab = function (tabId, el) {
             document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            el.classList.add('active');
+            if (el) el.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.getElementById('topbarTitle').textContent = TITLES[tabId] || '';
         };
+        const goTab = (id) => { const i = Array.from(document.querySelectorAll('.nav-item')).find(n => (n.getAttribute('onclick') || '').includes("'" + id + "'")); window.switchTab(id, i); };
 
-        // --- ROSTER LOGIC ---
-        window.loadRoster = function() {
-            const body = document.getElementById('rosterBody');
-            const data = window.cloudOfficials.length > 0 ? window.cloudOfficials : fallbackOfficials;
-            
-            body.innerHTML = data.map(o => `
-                <tr>
-                    <td style="color:var(--primary); font-weight:800;">${esc(o.uid)}</td>
-                    <td>${esc(o.name)}</td>
-                    <td>${esc(o.dist)}</td>
-                    <td><span class="badge" style="background:#e2e8f0; padding:4px 8px; border-radius:4px; font-size:0.8em;">${esc(o.level || 'State')}</span></td>
-                    <td>${esc(o.phone)}</td>
-                    <td>${o.rating ? '⭐ ' + esc(o.rating) : ''}</td>
-                </tr>
-            `).join('');
-        };
+        const nameOf = (o) => o.name || 'Unnamed';
+        const levelOf = (o) => (TYPE_SHORT[o.type] || '—') + (o.level ? ' · ' + o.level : '');
+        const isOk = (o) => OK.includes(o.status);
 
-        // --- ASSIGNMENTS LOGIC ---
-        window.loadMeets = function() {
-            const body = document.getElementById('meetsBody');
-            const data = window.cloudEvents.length > 0 ? window.cloudEvents : fallbackEvents;
+        // ---------- HOME ----------
+        function renderHome() {
+            const ok = window.officials.filter(isOk);
+            document.getElementById('stOfficials').textContent = ok.length;
+            document.getElementById('stState').textContent = ok.filter(o => (TYPE_RANK[o.type] || 0) >= 2).length;
+            const dset = new Set(ok.map(o => o.district).filter(Boolean));
+            document.getElementById('stDistricts').textContent = dset.size + ' of 33';
+            const up = upcomingMeets();
+            document.getElementById('stMeets').textContent = up.length;
+            const box = document.getElementById('homeMeets');
+            box.innerHTML = up.length ? up.slice(0, 5).map(m => `
+                <div class="list-row"><div><b>${esc(m.title.replace(/^\d+\.\s*/, ''))}</b><small>${esc(m.fullDate || m.date || '')} · ${esc(m.venue || '')}${savedCount(m.title) ? ' · panel of ' + savedCount(m.title) : ''}</small></div>
+                <button class="btn btn-primary btn-sm" onclick="window.openMeet(${window.meets.indexOf(m)})">${savedCount(m.title) ? 'Open panel' : 'Build panel'}</button></div>`).join('')
+                : '<div class="empty">No upcoming meets on the calendar.</div>';
+            const noPhone = ok.filter(o => !o.phone).length, noType = ok.filter(o => !o.type).length;
+            const gaps = [];
+            if (noPhone) gaps.push(`${noPhone} official${noPhone > 1 ? 's have' : ' has'} no mobile number on file.`);
+            if (noType) gaps.push(`${noType} official${noType > 1 ? 's have' : ' has'} no level recorded.`);
+            document.getElementById('gapsCard').style.display = gaps.length ? 'block' : 'none';
+            document.getElementById('gapsList').innerHTML = gaps.map(g => `<div class="check warn"><i>!</i><span>${esc(g)}</span></div>`).join('');
+        }
 
-            body.innerHTML = data.map((e, idx) => `
-                <tr>
-                    <td style="font-weight:700;">${esc(e.date)}</td>
-                    <td style="color:var(--primary);"><strong>${esc(e.title)}</strong></td>
-                    <td>📍 ${esc(e.venue)}</td>
-                    <td><button class="btn btn-primary" onclick="window.openNomination(${idx})">Nominate</button></td>
-                </tr>
-            `).join('');
-        };
-
-        window.openNomination = function(index) {
-            const data = window.cloudEvents.length > 0 ? window.cloudEvents : fallbackEvents;
-            window.activeMeet = data[index];
-            
-            document.getElementById('meetSelector').style.display = 'none';
-            document.getElementById('nominationHub').style.display = 'block';
-            document.getElementById('currentMeetTitle').innerText = window.activeMeet.title;
-            
-            window.renderNominationList();
-        };
-
-        window.renderNominationList = function() {
-            const body = document.getElementById('nominationBody');
-            const data = window.cloudOfficials.length > 0 ? window.cloudOfficials : fallbackOfficials;
-
-            body.innerHTML = data.map((o, idx) => `
-                <tr class="sortable-row" id="row_${esc(o.uid)}">
-                    <td class="s-no">${idx + 1}</td>
-                    <td style="font-weight:700;">${esc(o.name)}</td>
-                    <td>${esc(o.dist)}</td>
-                    <td><input type="text" class="manual-role" placeholder="e.g. Chief Starter"></td>
-                    <td>${esc(o.phone)}</td>
-                    <td class="no-print"><input type="checkbox" class="nom-check" value="${esc(o.uid)}"></td>
-                    <td class="no-print">
-                        <button style="background:none; border:none; cursor:pointer;" onclick="window.moveRow(this, 'up')">🔼</button>
-                        <button style="background:none; border:none; cursor:pointer;" onclick="window.moveRow(this, 'down')">🔽</button>
-                    </td>
-                </tr>
-            `).join('');
-        };
-
-        window.moveRow = function(btn, direction) {
-            const row = btn.closest('tr');
-            if (direction === 'up' && row.previousElementSibling) {
-                row.parentNode.insertBefore(row, row.previousElementSibling);
-            } else if (direction === 'down' && row.nextElementSibling) {
-                row.parentNode.insertBefore(row.nextElementSibling, row);
-            }
-            // Re-index S.No
-            Array.from(document.getElementById('nominationBody').rows).forEach((r, i) => r.cells[0].innerText = i + 1);
-        };
-
-        window.backToMeets = function() {
-            document.getElementById('meetSelector').style.display = 'block';
-            document.getElementById('nominationHub').style.display = 'none';
-        };
-
-        // --- EXPORT LOGIC (Unchanged) ---
-        window.exportToPDF = function() {
-            document.getElementById('pdfMeetHead').innerText = window.activeMeet.title;
-            document.getElementById('pdfMeetSubHead').innerText = `${window.activeMeet.venue} | ${window.activeMeet.date}`;
-            
-            // Temporary show header for print
-            const header = document.querySelector('.print-header');
-            header.style.display = 'block';
-            
-            window.print();
-            
-            header.style.display = 'none';
-        };
-
-        window.exportToExcel = function() {
-            let csv = `S.No,Official Name,District,Role,Phone\n`;
-            const rows = document.querySelectorAll('#nominationBody tr');
-            rows.forEach(row => {
-                const isSelected = row.querySelector('.nom-check').checked;
-                if(isSelected) {
-                    const sno = row.cells[0].innerText;
-                    const name = row.cells[1].innerText;
-                    const dist = row.cells[2].innerText;
-                    const role = row.querySelector('.manual-role').value || "N/A";
-                    const phone = row.cells[4].innerText;
-                    csv += `${sno},${name},${dist},${role},${phone}\n`;
-                }
+        // ---------- ROSTER ----------
+        function fillDistrictSelects() {
+            const ds = Array.from(new Set(window.officials.map(o => o.district).filter(Boolean))).sort();
+            ['rDistrict', 'pDistrict'].forEach(id => {
+                const s = document.getElementById(id), keep = s.value;
+                s.innerHTML = '<option value="">All districts</option>' + ds.map(d => `<option>${esc(d)}</option>`).join('');
+                s.value = keep;
             });
-
-            if (csv === `S.No,Official Name,District,Role,Phone\n`) {
-                alert("Please select at least one official using the checkboxes before exporting.");
-                return;
-            }
-
-            const blob = new Blob([csv], { type: 'text/csv' });
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.setAttribute('hidden', '');
-            a.setAttribute('href', url);
-            a.setAttribute('download', `Officials_${window.activeMeet.title.substring(0,10)}.csv`);
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
+        }
+        function filtered(prefix, withPending) {
+            const q = (document.getElementById(prefix + 'Search').value || '').toLowerCase().trim();
+            const t = document.getElementById(prefix + 'Type').value, d = document.getElementById(prefix + 'District').value;
+            return window.officials.filter(o => (withPending || isOk(o))
+                && (!t || o.type === t) && (!d || o.district === d)
+                && (!q || nameOf(o).toLowerCase().includes(q) || String(o.afi || '').toLowerCase().includes(q)))
+                .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+        }
+        window.renderRoster = function () {
+            const rows = filtered('r', document.getElementById('rPending').checked);
+            document.getElementById('rCount').textContent = `Showing ${rows.length} of ${window.officials.length} officials`;
+            document.getElementById('rosterBody').innerHTML = rows.length ? rows.map(o => `
+                <tr><td style="font-weight:700; color:var(--primary-light);">${esc(o.afi || '—')}</td><td><b>${esc(nameOf(o))}</b></td><td>${esc(o.district || '—')}</td>
+                <td>${esc(levelOf(o))}</td><td>${esc(o.specialty || '—')}</td><td>${esc(o.phone || '—')}</td>
+                <td><span class="badge ${isOk(o) ? 'bg-green' : 'bg-blue'}">${esc(o.status || '—')}</span></td></tr>`).join('')
+                : '<tr><td colspan="7" class="empty">No officials match.</td></tr>';
+        };
+        const csvCell = (v) => { let t = String(v ?? ''); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+        function saveCsv(name, lines) {
+            const blob = new Blob(['\ufeff' + lines.map(l => l.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+            document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+        window.downloadRoster = function () {
+            const rows = filtered('r', document.getElementById('rPending').checked);
+            if (!rows.length) return alert('No officials to download.');
+            saveCsv('TAA_official_roster.csv', [['ID', 'Name', 'District', 'Level', 'Speciality', 'Phone', 'Status']].concat(rows.map(o => [o.afi, nameOf(o), o.district, levelOf(o), o.specialty, o.phone, o.status])));
         };
 
-        window.deployOfficials = function() {
-            alert("Nomination logic triggered! Once EmailJS is wired, this will blast appointment letters to the selected officials.");
+        // ---------- MEETS ----------
+        function buildMeets(fromCloud) {
+            const map = new Map();
+            (window.TAA_CALENDAR || []).forEach(m => map.set(m.title, Object.assign({}, m)));
+            fromCloud.forEach(m => { if (m && m.title) map.set(m.title, Object.assign(map.get(m.title) || {}, m)); });
+            window.meets = Array.from(map.values()).sort((a, b) => window.TAA_CAL.sortKey(a).localeCompare(window.TAA_CAL.sortKey(b)));
+        }
+        function upcomingMeets() { return window.TAA_CAL.upcoming(window.meets); }
+        const storeKey = (title) => 'taa_tc_panel_' + title;
+        function savedCount(title) { try { const v = JSON.parse(localStorage.getItem(storeKey(title)) || '[]'); return Array.isArray(v) ? v.length : 0; } catch (e) { return 0; } }
+        window.renderNomMeets = function () {
+            const all = document.getElementById('nomPast').checked;
+            const list = all ? window.meets : upcomingMeets();
+            document.getElementById('meetsBody').innerHTML = list.length ? list.map(m => `
+                <tr><td style="font-weight:700; white-space:nowrap;">${esc(m.fullDate || m.date || '')}</td><td><b>${esc(m.title)}</b></td><td>${esc(m.venue || '')}</td>
+                <td>${savedCount(m.title) ? esc(savedCount(m.title)) + ' officials' : '—'}</td>
+                <td><button class="btn btn-primary btn-sm" onclick="window.openMeet(${window.meets.indexOf(m)})">${savedCount(m.title) ? 'Open panel' : 'Build panel'}</button></td></tr>`).join('')
+                : '<tr><td colspan="5" class="empty">No meets to show.</td></tr>';
         };
 
-        window.logout = function() {
-            window.TAA_AUTH.logout();
+        // ---------- PANEL BUILDER ----------
+        window.openMeet = function (idx) {
+            const m = window.meets[idx]; if (!m) return;
+            window.activeMeet = m;
+            try { const v = JSON.parse(localStorage.getItem(storeKey(m.title)) || '[]'); window.panel = Array.isArray(v) ? v.filter(p => p && p.id) : []; } catch (e) { window.panel = []; }
+            goTab('tab-nominations');
+            document.getElementById('nomMeets').style.display = 'none';
+            document.getElementById('nomPanel').style.display = 'block';
+            document.getElementById('panelTitle').textContent = m.title;
+            document.getElementById('panelSub').textContent = [m.fullDate || m.date, m.venue].filter(Boolean).join(' · ');
+            window.renderPanel(); window.renderPicker();
+        };
+        window.backToMeets = function () {
+            document.getElementById('nomPanel').style.display = 'none';
+            document.getElementById('nomMeets').style.display = 'block';
+            window.renderNomMeets(); renderHome();
+        };
+        const byId = (id) => window.officials.find(o => o.id === id);
+        function persist() { try { localStorage.setItem(storeKey(window.activeMeet.title), JSON.stringify(window.panel)); } catch (e) { /* storage unavailable: the panel still works for this visit */ } }
+        window.addToPanel = function (id) { if (!window.panel.some(p => p.id === id)) { window.panel.push({ id, role: '' }); persist(); window.renderPanel(); window.renderPicker(); } };
+        window.removeFromPanel = function (id) { window.panel = window.panel.filter(p => p.id !== id); persist(); window.renderPanel(); window.renderPicker(); };
+        window.setRole = function (id, v) { const p = window.panel.find(x => x.id === id); if (p) { p.role = v.slice(0, 60); persist(); window.renderChecks(); } };
+        window.moveRow = function (id, dir) {
+            const i = window.panel.findIndex(p => p.id === id), j = i + (dir === 'up' ? -1 : 1);
+            if (i < 0 || j < 0 || j >= window.panel.length) return;
+            [window.panel[i], window.panel[j]] = [window.panel[j], window.panel[i]]; persist(); window.renderPanel();
+        };
+        window.renderPanel = function () {
+            const rows = window.panel.map(p => ({ p, o: byId(p.id) })).filter(x => x.o);
+            document.getElementById('panelCount').textContent = rows.length ? '· ' + rows.length + ' selected' : '';
+            document.getElementById('panelEmpty').style.display = rows.length ? 'none' : 'block';
+            document.getElementById('panelBody').innerHTML = rows.map(({ p, o }, i) => `
+                <tr><td>${i + 1}</td><td><b>${esc(nameOf(o))}</b><br><small style="color:#64748b;">${esc(o.afi || '')}</small></td><td>${esc(o.district || '—')}</td><td>${esc(levelOf(o))}</td>
+                <td><input type="text" class="form-control manual-role" value="${esc(p.role)}" placeholder="e.g. Chief Starter" data-id="${esc(p.id)}" oninput="window.setRole(this.dataset.id, this.value)"></td>
+                <td>${esc(o.phone || '—')}</td>
+                <td style="white-space:nowrap;"><button class="btn-danger-text" style="color:#0056b3;" onclick="window.moveRow('${esc(p.id)}','up')" title="Move up">▲</button><button class="btn-danger-text" style="color:#0056b3;" onclick="window.moveRow('${esc(p.id)}','down')" title="Move down">▼</button></td>
+                <td><button class="btn-danger-text" onclick="window.removeFromPanel('${esc(p.id)}')">Remove</button></td></tr>`).join('');
+            window.renderChecks();
+        };
+        window.renderChecks = function () {
+            const rows = window.panel.map(p => ({ p, o: byId(p.id) })).filter(x => x.o);
+            const out = [];
+            if (!rows.length) { document.getElementById('panelChecks').innerHTML = '<div class="empty">Checks appear once you add officials.</div>'; return; }
+            const refs = rows.filter(x => /referee/i.test(x.p.role));
+            const lowRefs = refs.filter(x => (TYPE_RANK[x.o.type] || 0) < 2);
+            if (!refs.length) out.push(['warn', 'No one has the role Referee yet.']);
+            else if (lowRefs.length) out.push(['bad', 'Referees should hold State level or above. Check: ' + lowRefs.map(x => nameOf(x.o)).join(', ') + '.']);
+            else out.push(['ok', 'Every referee holds State level or above.']);
+            const blank = rows.filter(x => !x.p.role.trim());
+            out.push(blank.length ? ['warn', blank.length + ' official' + (blank.length > 1 ? 's have' : ' has') + ' no role written yet.'] : ['ok', 'Every official has a role.']);
+            const nophone = rows.filter(x => !x.o.phone);
+            if (nophone.length) out.push(['warn', 'No mobile number on file for: ' + nophone.map(x => nameOf(x.o)).join(', ') + '.']);
+            const ds = new Set(rows.map(x => x.o.district).filter(Boolean));
+            const all = Array.from(new Set(window.officials.filter(isOk).map(o => o.district).filter(Boolean))).sort();
+            const missing = all.filter(d => !ds.has(d));
+            out.push(['ok', `Officials from ${ds.size} of ${all.length} districts that have registered officials so far.` + (missing.length ? ' Without a nominee: ' + missing.join(', ') + '.' : '')]);
+            document.getElementById('panelChecks').innerHTML = out.map(([c, t]) => `<div class="check ${c}"><i>${c === 'ok' ? '✓' : '!'}</i><span>${esc(t)}</span></div>`).join('');
+        };
+        window.renderPicker = function () {
+            const inPanel = new Set(window.panel.map(p => p.id));
+            const rows = filtered('p', false).filter(o => !inPanel.has(o.id));
+            document.getElementById('pickBody').innerHTML = rows.length ? rows.slice(0, 200).map(o => `
+                <tr><td><b>${esc(nameOf(o))}</b><br><small style="color:#64748b;">${esc(o.afi || '')}</small></td><td>${esc(o.district || '—')}</td><td>${esc(levelOf(o))}</td><td>${esc(o.specialty || '')}</td>
+                <td style="text-align:right;"><button class="btn btn-outline btn-sm" onclick="window.addToPanel('${esc(o.id)}')">Add</button></td></tr>`).join('') + (rows.length > 200 ? '<tr><td colspan="5" class="note">Showing the first 200. Narrow the search to see others.</td></tr>' : '')
+                : '<tr><td class="empty">No officials left to add with these filters.</td></tr>';
+        };
+        function panelRows() { return window.panel.map(p => ({ p, o: byId(p.id) })).filter(x => x.o); }
+        window.exportToExcel = function () {
+            const rows = panelRows(); if (!rows.length) return alert('Add at least one official to the panel first.');
+            saveCsv('Officials_' + window.activeMeet.title.replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40) + '.csv',
+                [['S.No', 'Official Name', 'District', 'Role', 'Mobile']].concat(rows.map(({ p, o }, i) => [i + 1, nameOf(o), o.district, p.role || 'N/A', o.phone])));
+        };
+        window.exportToPDF = function () {
+            const rows = panelRows(); if (!rows.length) return alert('Add at least one official to the panel first.');
+            document.getElementById('pdfMeetHead').textContent = window.activeMeet.title;
+            document.getElementById('pdfMeetSubHead').textContent = [window.activeMeet.venue, window.activeMeet.fullDate || window.activeMeet.date].filter(Boolean).join(' | ');
+            document.getElementById('printBody').innerHTML = rows.map(({ p, o }, i) => `<tr><td>${i + 1}</td><td>${esc(nameOf(o))}</td><td>${esc(o.district || '')}</td><td>${esc(p.role || '')}</td><td>${esc(o.phone || '')}</td></tr>`).join('');
+            window.print();
+        };
+        window.copyMessage = async function () {
+            const rows = panelRows(); if (!rows.length) return alert('Add at least one official to the panel first.');
+            const m = window.activeMeet;
+            const text = `Telangana Athletics Association\nTechnical officials nominated for ${m.title}\n${[m.fullDate || m.date, m.venue].filter(Boolean).join(' · ')}\n\n` +
+                rows.map(({ p, o }, i) => `${i + 1}. ${nameOf(o)} (${o.district || '—'})${p.role ? ' – ' + p.role : ''}`).join('\n') + '\n\nPlease confirm your availability to the Technical Chairman.';
+            try { await navigator.clipboard.writeText(text); alert('Message copied. Paste it into WhatsApp or an e-mail.'); }
+            catch (e) { window.prompt('Copy this message:', text); }
         };
 
-        // --- INIT & FETCH ---
-        // Real Firebase Auth guard — this page used to have NO login check at
-        // all (anyone who typed the URL saw officials' phone numbers and could
-        // trigger nominations). The Firestore rules now let a Technical Chairman
-        // read `users` docs scoped to role=="Official" only, so the query below
-        // works for them (and for Admin) without opening up every private record.
-        window.TAA_AUTH.guard(["Technical Chairman", "Admin"], async (profile) => {
-            try {
-                if(window.db) {
-                    // Fetch verified Officials
-                    const usersSnap = await getDocs(collection(window.db, "users"));
-                    usersSnap.forEach(doc => {
-                        const u = doc.data();
-                        if (u.role === "Official" || u.regType === "Official") {
-                            window.cloudOfficials.push({
-                                uid: u.afi_uid || doc.id,
-                                name: `${u.first_name || ''} ${u.last_name || ''}`.trim(),
-                                dist: u.district || "N/A",
-                                level: u.level || "State",
-                                phone: u.mobile || "N/A",
-                                rating: u.rating || "9.0"
-                            });
-                        }
-                    });
-
-                    // Fetch Calendar Meets
-                    const compSnap = await getDocs(collection(window.db, "competitions"));
-                    compSnap.forEach(doc => window.cloudEvents.push(doc.data()));
+        // ---------- PROGRAMME CHECKS ----------
+        function parseTime(s) {
+            const m = /^(\d{1,2})[:.](\d{2})\s*([AaPp][Mm])?$/.exec(String(s).trim()); if (!m) return null;
+            let h = +m[1], mi = +m[2]; if (m[3]) { const pm = /p/i.test(m[3]); if (h === 12) h = 0; if (pm) h += 12; }
+            return h > 23 || mi > 59 ? null : h * 60 + mi;
+        }
+        const fmt = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+        window.runProgramme = function () {
+            const lines = document.getElementById('ttInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const ev = [], out = [];
+            lines.forEach((ln, i) => {
+                const c = ln.split(/\s*[|\t]\s*/);
+                const t = parseTime(c[0]);
+                if (c.length < 4 || t === null) { out.push(['bad', `Line ${i + 1} could not be read: "${ln}". Use time | event | round | group.`]); return; }
+                ev.push({ t, event: c[1], round: c[2], group: c[3].toLowerCase().replace(/\s+/g, ' '), groupLabel: c[3], note: c[4] || '', line: i + 1 });
+            });
+            const dist = (e) => { const m = /(?:^|\s)(100|200|400|800)\s?m(?!\s?h)/i.exec(' ' + e.event); return m ? m[1] : null; };
+            const isSprint = (e) => /^(100|200|400)\s?m(\s|$)/i.test(e.event.trim()) || /hurdle|\d+\s?m\s?h\b/i.test(e.event);
+            const groups = {}; ev.forEach(e => (groups[e.group] = groups[e.group] || []).push(e));
+            let problems = 0;
+            Object.keys(groups).forEach(g => {
+                const list = groups[g].slice().sort((a, b) => a.t - b.t), label = list[0].groupLabel;
+                // rule 1: 90 minutes between rounds of the same sprint event
+                const byEvent = {}; list.filter(isSprint).forEach(e => (byEvent[e.event.toLowerCase()] = byEvent[e.event.toLowerCase()] || []).push(e));
+                Object.keys(byEvent).forEach(k => { const r = byEvent[k]; for (let i = 1; i < r.length; i++) if (r[i].t - r[i - 1].t < 90) { problems++; out.push(['bad', `${label}: ${r[i].event} ${r[i - 1].round} at ${fmt(r[i - 1].t)} and ${r[i].round} at ${fmt(r[i].t)} are only ${r[i].t - r[i - 1].t} minutes apart (need 90).`]); } });
+                // rule 2: 400m right after the 100m
+                const h100 = list.filter(e => /^100\s?m(\s|$)/i.test(e.event.trim())), h400 = list.filter(e => /^400\s?m(\s|$)/i.test(e.event.trim()));
+                if (h100.length && h400.length) {
+                    const last100 = h100[h100.length - 1], first400 = h400[0];
+                    const between = list.filter(e => e !== last100 && !h400.includes(e) && !h100.includes(e) && e.t >= last100.t && e.t < first400.t);
+                    if (first400.t < last100.t) { problems++; out.push(['bad', `${label}: the 400m (${fmt(first400.t)}) starts before the 100m ${last100.round} (${fmt(last100.t)}).`]); }
+                    else if (between.length) { problems++; out.push(['warn', `${label}: ${between.map(e => e.event + ' ' + fmt(e.t)).join(', ')} sit between the 100m and the 400m. The 400m should follow the 100m directly.`]); }
                 }
-            } catch(e) {
-                console.warn("Cloud connection issue. Using local fallback.");
-            }
+                // rule 3: no time-basis progression in sprints
+                list.filter(e => isSprint(e) && /time basis|by time|fastest|time qualifier|\bq\b.*\bq\b/i.test(e.note + ' ' + e.round)).forEach(e => { problems++; out.push(['bad', `${label}: ${e.event} ${e.round} (line ${e.line}) is progressed on time. Sprint rounds are never progressed on time.`]); });
+                // rule 4: same group, same start time
+                const seen = {}; list.forEach(e => { (seen[e.t] = seen[e.t] || []).push(e); });
+                Object.keys(seen).forEach(t => { if (seen[t].length > 1) { problems++; out.push(['bad', `${label}: ${seen[t].map(e => e.event + ' ' + e.round).join(' and ')} both start at ${fmt(+t)}.`]); } });
+            });
+            if (ev.length && !problems && !out.length) out.push(['ok', `All ${ev.length} lines pass the checks.`]);
+            else if (ev.length && !problems) out.unshift(['ok', 'No rule problems found in the lines that could be read.']);
+            else if (!ev.length) out.push(['bad', 'Nothing to check. Paste the timetable lines first.']);
+            document.getElementById('ttResultCard').style.display = 'block';
+            document.getElementById('ttResult').innerHTML = out.map(([c, t]) => `<div class="check ${c}"><i>${c === 'ok' ? '✓' : '!'}</i><span>${esc(t)}</span></div>`).join('');
+        };
 
-            // Fall back to the hardcoded calendar only if the cloud fetch failed
-            // (taa_master_db was a browser-local cache and never a real source of truth)
-            if(window.cloudEvents.length === 0) {
-                window.cloudEvents = fallbackEvents;
-            }
+        // ---------- PROFILE ----------
+        window.saveMobile = async function () {
+            const v = document.getElementById('pfMobile').value.replace(/[^0-9+]/g, '').slice(0, 15), msg = document.getElementById('pfMsg');
+            if (v.length < 10) { msg.textContent = 'Enter a valid mobile number.'; return; }
+            try { await updateDoc(doc(window.db, 'users', window.me.uid), { mobile: v }); msg.textContent = 'Saved.'; }
+            catch (e) { console.warn(e); msg.textContent = 'Could not save. Please try again.'; }
+        };
 
-            window.loadRoster();
-            window.loadMeets();
+        // ---------- START ----------
+        window.TAA_AUTH.guard(["Technical Chairman", "Admin"], async (profile) => {
+            window.me = profile;
+            const nm = `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Technical Chairman';
+            document.getElementById('sidebarName').textContent = nm;
+            document.getElementById('sidebarAvatar').textContent = (nm[0] || 'T').toUpperCase();
+            document.getElementById('welcomeLine').textContent = `Welcome, ${profile.first_name || nm}. Officials, nominations and programme checks for TAA meets.`;
+            document.getElementById('pfName').textContent = nm;
+            document.getElementById('pfRole').textContent = profile.role || 'Technical Chairman';
+            document.getElementById('pfId').textContent = profile.afi_uid || '—';
+            document.getElementById('pfEmail').textContent = profile.email || '—';
+            document.getElementById('pfMobile').value = profile.mobile || '';
+            const cloudMeets = [];
+            try {
+                // The database rules let a Technical Chairman read the private records of Officials only.
+                const snap = await getDocs(collection(window.db, "users"));
+                snap.forEach(d => {
+                    const u = d.data();
+                    if (u.role === "Official" || u.regType === "Official") window.officials.push({ id: d.id, afi: u.afi_uid || '', name: `${u.first_name || ''} ${u.last_name || ''}`.trim(), district: u.district || '', type: u.official_type || '', level: u.level || '', specialty: u.specialty || '', phone: u.mobile || '', status: u.status || '' });
+                });
+            } catch (e) {
+                console.warn(e);
+                document.getElementById('rCount').textContent = 'Could not load the officials. Please refresh the page.';
+            }
+            try { const c = await getDocs(collection(window.db, "competitions")); c.forEach(d => cloudMeets.push(d.data())); } catch (e) { console.warn(e); }
+            buildMeets(cloudMeets);
+            fillDistrictSelects();
+            renderHome(); window.renderRoster(); window.renderNomMeets();
+            document.getElementById('loadingScreen').style.display = 'none';
         });
     </script>
-<script src="dash.js?v=2" defer></script>
+<script src="dash.js?v=3" defer></script>
 </body>
 </html>
