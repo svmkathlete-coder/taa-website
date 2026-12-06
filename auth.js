@@ -72,6 +72,11 @@ function showRoleSwitcher(usable, active, canAdd) {
     const box = document.createElement("div");
     box.id = "taa-role-switch";
     box.style.cssText = "position:fixed;top:10px;right:10px;z-index:100000;font-family:'Open Sans',sans-serif;font-size:13px;";
+    if (!document.getElementById("taa-role-switch-css")) {   // on phones and tablets the dashboards keep a Log out button at the top right; sit below it
+        const st = document.createElement("style"); st.id = "taa-role-switch-css";
+        st.textContent = "@media (max-width:900px){#taa-role-switch{top:64px!important}}";
+        document.head.appendChild(st);
+    }
     const btn = document.createElement("button");
     btn.type = "button";
     btn.textContent = "Role: " + active + "  \u25BE";
