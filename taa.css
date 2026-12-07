@@ -441,3 +441,25 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
 }
 @media (prefers-reduced-motion:reduce){.tx-fword:after,.tx-fword{animation:none}}
 .tx-footer{overflow-x:clip}
+
+/* Main menu: keep every item on one line and give it room on laptop screens */
+.tx-brand span{white-space:nowrap}
+.tx-links>li>a,.tx-links>li>button{white-space:nowrap}
+.tx-links a.tx-btn{white-space:nowrap}
+@media (min-width:1181px){
+  .tx-wrap{max-width:1560px}
+  .tx-nav .tx-wrap{gap:24px}
+}
+@media (min-width:1181px) and (max-width:1439px){
+  .tx-wrap{padding:0 24px}
+  .tx-brand{gap:10px}
+  .tx-brand img{width:46px;height:46px}
+  .tx-brand span{font-size:19px}
+  .tx-links{gap:18px}
+  .tx-links>li>a,.tx-links>li>button{font-size:12px;letter-spacing:.06em}
+  .tx-caret{margin-left:4px}
+  .tx-links a.tx-btn{padding-left:16px;padding-right:16px}
+}
+@media (min-width:1440px){
+  .tx-links{gap:34px}
+}
