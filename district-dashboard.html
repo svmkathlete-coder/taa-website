@@ -95,6 +95,7 @@
         .ev-row input[type=text] { width: 110px; }
         .entry-msg { font-size: 0.9em; margin-top: 8px; }
         .btn-remove { background: #ef4444; color: white; padding: 10px 15px; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; }
+            @media (max-width: 900px) { #currentDate { display: none; } }
     </style>
     <link rel="stylesheet" href="dash.css?v=3">
 </head>
@@ -132,14 +133,35 @@
         <div class="content-area">
             
             <div id="tab-home" class="tab-content active">
-                <div class="grid-3">
+                <p style="color:#475569; margin-bottom:22px; max-width:70ch; line-height:1.55;" id="homeWelcome">Your members, approvals and meet entries in one place.</p>
+                <div class="grid-4" style="margin-bottom:30px;">
                     <div class="stat-card">
                         <span class="stat-title">Approved Athletes</span>
                         <span class="stat-value" id="statAthletes">0</span>
                     </div>
+                    <div class="stat-card" id="statCoachCard">
+                        <span class="stat-title">Approved Coaches</span>
+                        <span class="stat-value" id="statCoaches">0</span>
+                    </div>
+                    <div class="stat-card" id="statOfficialCard">
+                        <span class="stat-title">Approved Officials</span>
+                        <span class="stat-value" id="statOfficials">0</span>
+                    </div>
                     <div class="stat-card">
                         <span class="stat-title">Pending Verifications</span>
                         <span class="stat-value" id="statPending" style="color: #ef4444;">0</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3 style="font-family:'Montserrat'; color:var(--primary); margin-bottom:6px;">Meets open for entries</h3>
+                    <div id="homeMeets" style="color:#64748b; font-size:.9em;">Loading…</div>
+                </div>
+                <div class="card" id="homeQuick">
+                    <h3 style="font-family:'Montserrat'; color:var(--primary); margin-bottom:12px;">Quick actions</h3>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                        <button class="btn btn-primary" onclick="switchTab('tab-calendar', document.querySelector('.nav-item[onclick*=tab-calendar]'))">Submit meet entries</button>
+                        <button class="btn btn-primary" id="qaApprovals" onclick="switchTab('tab-approvals', document.getElementById('nav-approvals'))">Review approvals</button>
+                        <button class="btn btn-primary" onclick="switchTab('tab-athletes', document.querySelector('.nav-item[onclick*=tab-athletes]'))">Athlete roster</button>
                     </div>
                 </div>
             </div>
@@ -323,6 +345,8 @@
                 document.getElementById('athleteExtraHead').innerText = 'Home district';
                 ['nav-approvals', 'nav-coaches', 'nav-officials', 'nav-results', 'nav-bearers'].forEach(id => { document.getElementById(id).style.display = 'none'; });
             }
+            document.getElementById('homeWelcome').innerText = `Welcome, ${profile.first_name || 'Secretary'}. ${currentDistrict}: your members, approvals and meet entries in one place.`;
+            if (entityType === 'Academy') { ['statCoachCard', 'statOfficialCard'].forEach(id => { document.getElementById(id).style.display = 'none'; }); document.getElementById('qaApprovals').style.display = 'none'; }
             document.getElementById('currentDate').innerText = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
 
             startLiveRoster();
@@ -358,6 +382,8 @@
             // Update Stats
             document.getElementById('statAthletes').innerText = approved.filter(u => u.regType === "Athlete").length;
             document.getElementById('statPending').innerText = pending.length;
+            document.getElementById('statCoaches').innerText = approved.filter(u => u.regType === "Coach").length;
+            document.getElementById('statOfficials').innerText = approved.filter(u => u.regType === "Official").length;
             
             const badge = document.getElementById('pendingBadge');
             if(pending.length > 0) { badge.innerText = pending.length; badge.style.display = 'block'; }
@@ -423,6 +449,7 @@
             } catch (e) {
                 console.error(e);
                 body.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#b91c1c;">Could not load competitions. Please refresh.</td></tr>';
+                document.getElementById('homeMeets').textContent = 'Could not load meets. Please refresh.';
                 return;
             }
             openMeets = {};
@@ -440,6 +467,9 @@
                 `;
             });
             body.innerHTML = html || '<tr><td colspan="4" style="text-align:center;">No active competitions.</td></tr>';
+            const hm = document.getElementById('homeMeets');
+            const metList = Object.values(openMeets);
+            hm.innerHTML = metList.length ? metList.map(m => `<div style="display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--border);"><span><b style="color:#0f172a;">${esc(m.title)}</b><br><small>Deadline: ${esc(m.deadline ? dmy(m.deadline) : '-')}</small></span><button class="btn btn-primary" data-meet="${esc(m.id)}" onclick="switchTab('tab-calendar', document.querySelector('.nav-item[onclick*=tab-calendar]')); openEntryPanel(this.dataset.meet)">Submit entries</button></div>`).join('') : 'No meets are open for entries right now.';
         }
         window.reloadCompetitions = loadCompetitions;
 
@@ -841,4 +871,4 @@
     </script>
 <script src="dash.js?v=2" defer></script>
 </body>
-</html>
+</html>
