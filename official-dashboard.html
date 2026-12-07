@@ -86,7 +86,7 @@
 
         .loading-screen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; font-family: 'Montserrat'; font-weight: 700; color: var(--primary-light); }
     </style>
-    <link rel="stylesheet" href="dash.css?v=3">
+    <link rel="stylesheet" href="dash.css?v=4">
 </head>
 <body>
 
@@ -102,7 +102,7 @@
         </div>
         <div class="nav-links">
             <div class="nav-item active" onclick="window.switchTab('tab-home', this)"><span class="nav-icon">🏠</span> Dashboard Home</div>
-            <div class="nav-item" onclick="window.switchTab('tab-duties', this)"><span class="nav-icon">📋</span> Duty Assignments</div>
+            <div class="nav-item" onclick="window.switchTab('tab-duties', this)"><span class="nav-icon">📋</span> Upcoming Meets</div>
             <div class="nav-item" onclick="window.switchTab('tab-certifications', this)"><span class="nav-icon">📜</span> Certifications</div>
             <div class="nav-item" onclick="window.switchTab('tab-vault', this)"><span class="nav-icon">🔐</span> Identity Vault</div>
             <a href="/" class="nav-item" style="text-decoration:none; color:inherit;"><span class="nav-icon">🌍</span> Public Website</a>
@@ -134,7 +134,7 @@
                         <span class="stat-value" id="levelDisplay">Loading...</span>
                     </div>
                     <div class="stat-card">
-                        <span class="stat-title">Upcoming Duties</span>
+                        <span class="stat-title">Meets Coming Up</span>
                         <span class="stat-value" id="dutyCountDisplay">0</span>
                     </div>
                 </div>
@@ -144,8 +144,13 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><h3>Welcome to your Portal</h3></div>
-                    <p style="color: #64748b; line-height: 1.6;">Your TAA Technical Official Dashboard allows you to view upcoming meet assignments, track your technical certifications, and update your contact details. Ensure your certifications are up to date to remain eligible for state and national meet duties.</p>
+                    <div class="card-header"><h3>Upcoming meets</h3></div>
+                    <div id="homeMeets"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Your profile</h3></div>
+                    <div id="homeChecklist"></div>
                 </div>
             </div>
 
@@ -153,13 +158,13 @@
                 <div class="card">
                     <div class="card-header">
                         <div>
-                            <h3>My Meet Assignments</h3>
-                            <p style="margin-top:5px; font-size:0.85em; color:#64748b; text-transform:none;">Official competition duties published by the State Administration.</p>
+                            <h3>Upcoming Meets</h3>
+                            <p style="margin-top:5px; font-size:0.85em; color:#64748b; text-transform:none;">Meets on the TAA calendar. The Technical Chairman confirms your duty for a meet directly with you.</p>
                         </div>
                     </div>
                     <div class="table-responsive">
                         <table>
-                            <thead><tr><th>Date</th><th>Competition Name</th><th>Venue</th><th>Assigned Role</th><th>Status</th></tr></thead>
+                            <thead><tr><th>Date</th><th>Competition Name</th><th>Venue</th></tr></thead>
                             <tbody id="dutiesBody">
                                 </tbody>
                         </table>
@@ -215,7 +220,8 @@
                             <input type="email" id="editEmail" class="form-control">
                         </div>
                     </div>
-                    <button class="btn btn-primary" id="saveContactBtn" style="margin-top:20px;" onclick="window.updateContactInfo()">💾 Save Preferences</button>
+                    <button class="btn btn-primary" id="saveContactBtn" style="margin-top:20px;" onclick="window.updateContactInfo()">Save preferences</button>
+                    <div id="contactMsg" style="display:none;"></div>
                 </div>
             </div>
 
@@ -252,18 +258,18 @@
 
         // --- 2. POPULATE DASHBOARD UI ---
         window.populateDashboard = function() {
-            const fullName = `${window.currentUser.first_name} ${window.currentUser.last_name || ''}`.trim();
+            const fullName = `${window.currentUser.first_name || ''} ${window.currentUser.last_name || ''}`.trim() || 'Official';
 
             document.getElementById('sidebarName').innerText = fullName;
-            document.getElementById('sidebarAvatar').innerText = window.currentUser.first_name.charAt(0).toUpperCase();
+            document.getElementById('sidebarAvatar').innerText = ((window.currentUser.first_name || fullName).charAt(0) || 'O').toUpperCase();
             document.getElementById('uidBadge').innerText = `UID: ${window.currentUser.afi_uid}`;
 
             document.getElementById('statusDisplay').innerText = window.currentUser.status || "Pending";
             document.getElementById('pendingNotice').style.display = (window.currentUser.status === "Pending") ? 'block' : 'none';
-            document.getElementById('levelDisplay').innerText = window.currentUser.level || "State Tech Official";
+            document.getElementById('levelDisplay').innerText = window.currentUser.level || "Not recorded";
 
-            document.getElementById('certLevel').innerText = window.currentUser.level || "State Tech Official";
-            document.getElementById('certSpecialty').innerText = window.currentUser.specialty || "General Duty";
+            document.getElementById('certLevel').innerText = window.currentUser.level || "Not recorded";
+            document.getElementById('certSpecialty').innerText = window.currentUser.specialty || "Not recorded";
             document.getElementById('certDistrict').innerText = window.currentUser.district || "N/A";
 
             document.getElementById('viewName').innerText = fullName;
@@ -272,40 +278,41 @@
 
             document.getElementById('editMobile').value = window.currentUser.mobile || "";
             document.getElementById('editEmail').value = window.currentUser.email || "";
+
+            window.TAA_DASH.meets('homeMeets', 4);
+            const u = window.currentUser;
+            window.TAA_DASH.checklist('homeChecklist', [
+                { ok: u.status === 'Approved' || u.status === 'Verified', text: 'TAA verification of your registration' },
+                { ok: !!u.official_type, text: 'Official category recorded (District / State / National / International)' },
+                { ok: !!u.level, text: 'Level recorded' },
+                { ok: window.TAA_DASH.validMobile(u.mobile), text: 'A valid mobile number', tab: 'tab-vault' },
+                { ok: window.TAA_DASH.validEmail(u.email), text: 'A valid email address', tab: 'tab-vault' },
+                { ok: !!u.pending_certification_url, text: 'A certificate uploaded for review', tab: 'tab-certifications' }
+            ]);
+            if (u.pending_certification_uploaded_at) {
+                const d = new Date(u.pending_certification_uploaded_at);
+                if (!isNaN(d)) window.TAA_DASH.say('certUploadMsg', 'Last document sent for review on ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '.', true);
+            }
         };
 
         // --- 3. FETCH LIVE DUTY ASSIGNMENTS (competitions is world-readable) ---
         window.loadDuties = async function() {
             const tbody = document.getElementById('dutiesBody');
-
-            try {
-                const q = query(collection(window.db, "competitions"), orderBy("startDate", "asc"), limit(2));
-                const snap = await getDocs(q);
-                let meets = [];
-                snap.forEach(d => meets.push(d.data()));
-
-                document.getElementById('dutyCountDisplay').innerText = meets.length;
-
-                if (meets.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:#64748b;">No upcoming duty assignments in the cloud.</td></tr>`;
-                    return;
-                }
-
-                const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-                tbody.innerHTML = meets.map(meet => `
-                    <tr>
-                        <td style="font-weight:600; color:#64748b;">${esc(meet.date || meet.startDate)}</td>
-                        <td style="font-weight:700; color:var(--primary-light);">${esc(meet.title)}</td>
-                        <td>${esc(meet.venue || 'TBA')}</td>
-                        <td><span class="badge bg-blue">${esc(window.currentUser.specialty || 'General Duty')}</span></td>
-                        <td><span class="badge bg-orange">Assigned</span></td>
-                    </tr>
-                `).join('');
-
-            } catch (e) {
-                console.warn("Could not load cloud duties.", e);
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Cloud connection pending...</td></tr>`;
+            let up = [];
+            try { up = window.TAA_CAL.upcoming(window.TAA_CALENDAR || []); } catch (e) { up = []; }
+            document.getElementById('dutyCountDisplay').innerText = up.length;
+            if (!up.length) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; padding:20px; color:#64748b;">No upcoming meets on the calendar right now.</td></tr>`;
+                return;
             }
+            const esc = window.TAA_DASH.esc;
+            tbody.innerHTML = up.map(m => `
+                <tr>
+                    <td style="font-weight:600; color:#64748b; white-space:nowrap;">${esc(m.fullDate || m.date || '')}</td>
+                    <td style="font-weight:700; color:var(--primary-light);">${esc(String(m.title || '').replace(/^\d+\.\s*/, ''))}</td>
+                    <td>${esc(m.venue || 'To be announced')}</td>
+                </tr>
+            `).join('');
         };
 
         // --- 4. VAULT SAVE LOGIC ---
@@ -314,11 +321,10 @@
             const newEmail = document.getElementById('editEmail').value.trim();
             const btn = document.getElementById('saveContactBtn');
 
-            if (!newMobile || !newEmail) { alert("Please fill both fields."); return; }
-            if (!window.currentDocId || !window.db) {
-                alert("Not connected to TAA secure servers. Please refresh and try again.");
-                return;
-            }
+            const say = (t, ok) => window.TAA_DASH.say('contactMsg', t, ok);
+            if (!window.TAA_DASH.validMobile(newMobile)) { say('Enter a valid 10-digit mobile number.', false); return; }
+            if (!window.TAA_DASH.validEmail(newEmail)) { say('Enter a valid email address.', false); return; }
+            if (!window.currentDocId || !window.db) { say('Not connected. Please refresh and try again.', false); return; }
 
             btn.disabled = true;
             btn.innerText = "Saving...";
@@ -330,13 +336,13 @@
                 window.currentUser.mobile = newMobile;
                 window.currentUser.email = newEmail;
 
-                alert("Preferences saved.");
+                say("Saved.", true); window.populateDashboard();
             } catch (err) {
                 console.error(err);
-                alert("Failed to update profile. Please try again.");
+                say("Could not save. Please try again.", false);
             } finally {
                 btn.disabled = false;
-                btn.innerText = "💾 Save Preferences";
+                btn.innerText = "Save preferences";
             }
         };
 
@@ -358,6 +364,8 @@
             };
 
             if (!file) { showMsg("Please choose a file first.", false); return; }
+            if (file.size > 5 * 1024 * 1024) { showMsg("The file is larger than 5 MB. Please send a smaller scan or photo.", false); return; }
+            if (!/^(application\/pdf|image\/)/.test(file.type)) { showMsg("Only PDF or image files can be uploaded.", false); return; }
             if (!window.currentDocId || !window.db || !window.storage) {
                 showMsg("Not connected to TAA secure servers. Please refresh and try again.", false);
                 return;
@@ -390,6 +398,8 @@
             }
         };
     </script>
+<script src="calendar-data.js"></script>
+<script src="dash-extras.js"></script>
 <script src="dash.js?v=2" defer></script>
 </body>
 </html>
