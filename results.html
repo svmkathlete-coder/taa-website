@@ -121,7 +121,7 @@
             else if (cancelled) right = '<span class="rs-b wait">Cancelled</span>';
             else if (h) right = '<span class="rs-b wait">Awaiting upload</span>';
             else right = '<span class="rs-b soon">On ' + esc(dshort(m)) + '</span>';
-            const inner = '<span class="rs-d"><b>' + d[0] + '</b><span class="mono">' + d[1] + '</span></span><span class="rs-m"><span class="rs-t">' + esc(name(m)) + '</span><span class="rs-v">' + dot(m) + esc(m.venue || '') + '</span></span><span class="rs-r">' + right + '</span>';
+            const inner = '<span class="rs-d"><b>' + d[0] + '</b><span class="mono">' + d[1] + '</span></span><span class="rs-m"><span class="rs-t">' + esc(name(m)) + '</span><span class="rs-v">' + dot(m) + esc(m.venue || '') + (url && m.resultsCredit ? ' · Results by ' + esc(m.resultsCredit) : '') + '</span></span><span class="rs-r">' + right + '</span>';
             return url ? '<a class="rs ' + kind + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + '</a>'
                 : '<div class="rs ' + kind + (cancelled ? ' off' : '') + '">' + inner + '</div>';
         }

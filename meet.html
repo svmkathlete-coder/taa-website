@@ -113,7 +113,7 @@
             }
             const acts = [];
             if (live) acts.push(['Live results', on ? 'Results are posted here as each event finishes.' : 'Online results page for this meet.', live, 'Open', true]);
-            if (pdf) acts.push(['Results PDF', 'Final results sheet to download.', pdf, 'Download', true]);
+            if (pdf) acts.push(['Results PDF', m.resultsCredit ? 'Final results sheet to download. Results published by ' + m.resultsCredit + '.' : 'Final results sheet to download.', pdf, 'Download', true]);
             if (m.startListUrl && okUrl(m.startListUrl)) acts.push(['Start lists', 'Who runs, throws and jumps, event by event.', m.startListUrl, 'Open', true]);
             if (m.programmeUrl && okUrl(m.programmeUrl)) acts.push(['Programme', 'Timetable of events.', m.programmeUrl, 'Open', true]);
             if (!held && !cancelled) { acts.push(['Circular', 'Entry rules, age groups and the last date.', 'circulars.html', 'Read']); acts.push(['Enter', 'District secretaries and academies sign in to send entries.', 'login.html', 'Sign in']); }
