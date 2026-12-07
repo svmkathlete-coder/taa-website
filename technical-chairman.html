@@ -142,7 +142,6 @@
             <div class="nav-item active" onclick="window.switchTab('tab-home', this)"><span class="nav-icon">🏠</span> Home</div>
             <div class="nav-item" onclick="window.switchTab('tab-roster', this)"><span class="nav-icon">📋</span> Official roster</div>
             <div class="nav-item" onclick="window.switchTab('tab-nominations', this)"><span class="nav-icon">🧾</span> Nominations</div>
-            <div class="nav-item" onclick="window.switchTab('tab-programme', this)"><span class="nav-icon">⏱️</span> Programme checks</div>
             <div class="nav-item" onclick="window.switchTab('tab-profile', this)"><span class="nav-icon">👤</span> My profile</div>
             <a href="/" class="nav-item" style="text-decoration:none; color:inherit;"><span class="nav-icon">🌍</span> Public website</a>
         </div>
@@ -164,7 +163,7 @@
 
             <!-- HOME -->
             <div id="tab-home" class="tab-content active">
-                <p class="lead" id="welcomeLine">Officials, nominations and programme checks for TAA meets.</p>
+                <p class="lead" id="welcomeLine">Officials and nominations for TAA meets.</p>
                 <div class="grid-4">
                     <div class="stat-card"><span class="stat-title">Officials on roster</span><span class="stat-value" id="stOfficials">…</span></div>
                     <div class="stat-card"><span class="stat-title">State level and above</span><span class="stat-value" id="stState">…</span></div>
@@ -289,36 +288,6 @@
                 </div>
             </div>
 
-            <!-- PROGRAMME CHECKS -->
-            <div id="tab-programme" class="tab-content">
-                <p class="lead">Paste a draft timetable and test it against the scheduling rules before it goes to Admin. Nothing is saved or published from here.</p>
-                <div class="card">
-                    <div class="card-header"><h3>Draft timetable</h3></div>
-                    <p class="note" style="margin:0 0 10px;">One line per event round, in the form <b>time | event | round | group | note</b> (the note is optional). Time can be 14:30 or 2:30 PM. Example:</p>
-                    <pre style="background:#f8fafc; border:1px solid var(--border); padding:10px; font-size:.82em; overflow:auto; margin-bottom:12px;">09:00 | 100m | Heat | U16 Boys
-10:30 | 100m | Final | U16 Boys
-11:00 | 400m | Final | U16 Boys
-11:00 | Long Jump | Final | U16 Boys</pre>
-                    <textarea id="ttInput" class="form-control timetable" placeholder="09:00 | 100m | Heat | U16 Boys"></textarea>
-                    <div class="row-actions" style="margin-top:12px;">
-                        <button class="btn btn-primary" onclick="window.runProgramme()">Check timetable</button>
-                        <button class="btn btn-outline" onclick="document.getElementById('ttInput').value=''; document.getElementById('ttResult').innerHTML='';">Clear</button>
-                    </div>
-                </div>
-                <div class="card">
-                    <div class="card-header"><h3>Rules applied</h3></div>
-                    <div class="check ok"><i>•</i><span>At least 90 minutes between rounds of the same sprint event and group.</span></div>
-                    <div class="check ok"><i>•</i><span>The 400m of a group comes right after its 100m, with no other event of that group in between.</span></div>
-                    <div class="check ok"><i>•</i><span>Sprints are never progressed on time; qualifying rules are set once entries are known.</span></div>
-                    <div class="check ok"><i>•</i><span>The same group is not given two events at the same start time.</span></div>
-                    <p class="note">The checks only point out problems. They never change your timetable.</p>
-                </div>
-                <div class="card" id="ttResultCard" style="display:none;">
-                    <div class="card-header"><h3>Result</h3></div>
-                    <div id="ttResult"></div>
-                </div>
-            </div>
-
             <!-- PROFILE -->
             <div id="tab-profile" class="tab-content">
                 <p class="lead">Your identity is read only. You can change your mobile number.</p>
@@ -351,7 +320,7 @@
         const OK = ['Approved', 'Verified'];
         const TYPE_RANK = { 'District Technical Official': 1, 'State Technical Official': 2, 'National Technical Official': 3, 'International Technical Official': 4 };
         const TYPE_SHORT = { 'District Technical Official': 'District', 'State Technical Official': 'State', 'National Technical Official': 'National', 'International Technical Official': 'International' };
-        const TITLES = { 'tab-home': 'Home', 'tab-roster': 'Official roster', 'tab-nominations': 'Nominations', 'tab-programme': 'Programme checks', 'tab-profile': 'My profile' };
+        const TITLES = { 'tab-home': 'Home', 'tab-roster': 'Official roster', 'tab-nominations': 'Nominations', 'tab-profile': 'My profile' };
 
         window.officials = [];
         window.meets = [];
@@ -542,52 +511,6 @@
             catch (e) { window.prompt('Copy this message:', text); }
         };
 
-        // ---------- PROGRAMME CHECKS ----------
-        function parseTime(s) {
-            const m = /^(\d{1,2})[:.](\d{2})\s*([AaPp][Mm])?$/.exec(String(s).trim()); if (!m) return null;
-            let h = +m[1], mi = +m[2]; if (m[3]) { const pm = /p/i.test(m[3]); if (h === 12) h = 0; if (pm) h += 12; }
-            return h > 23 || mi > 59 ? null : h * 60 + mi;
-        }
-        const fmt = (t) => String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
-        window.runProgramme = function () {
-            const lines = document.getElementById('ttInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-            const ev = [], out = [];
-            lines.forEach((ln, i) => {
-                const c = ln.split(/\s*[|\t]\s*/);
-                const t = parseTime(c[0]);
-                if (c.length < 4 || t === null) { out.push(['bad', `Line ${i + 1} could not be read: "${ln}". Use time | event | round | group.`]); return; }
-                ev.push({ t, event: c[1], round: c[2], group: c[3].toLowerCase().replace(/\s+/g, ' '), groupLabel: c[3], note: c[4] || '', line: i + 1 });
-            });
-            const dist = (e) => { const m = /(?:^|\s)(100|200|400|800)\s?m(?!\s?h)/i.exec(' ' + e.event); return m ? m[1] : null; };
-            const isSprint = (e) => /^(100|200|400)\s?m(\s|$)/i.test(e.event.trim()) || /hurdle|\d+\s?m\s?h\b/i.test(e.event);
-            const groups = {}; ev.forEach(e => (groups[e.group] = groups[e.group] || []).push(e));
-            let problems = 0;
-            Object.keys(groups).forEach(g => {
-                const list = groups[g].slice().sort((a, b) => a.t - b.t), label = list[0].groupLabel;
-                // rule 1: 90 minutes between rounds of the same sprint event
-                const byEvent = {}; list.filter(isSprint).forEach(e => (byEvent[e.event.toLowerCase()] = byEvent[e.event.toLowerCase()] || []).push(e));
-                Object.keys(byEvent).forEach(k => { const r = byEvent[k]; for (let i = 1; i < r.length; i++) if (r[i].t - r[i - 1].t < 90) { problems++; out.push(['bad', `${label}: ${r[i].event} ${r[i - 1].round} at ${fmt(r[i - 1].t)} and ${r[i].round} at ${fmt(r[i].t)} are only ${r[i].t - r[i - 1].t} minutes apart (need 90).`]); } });
-                // rule 2: 400m right after the 100m
-                const h100 = list.filter(e => /^100\s?m(\s|$)/i.test(e.event.trim())), h400 = list.filter(e => /^400\s?m(\s|$)/i.test(e.event.trim()));
-                if (h100.length && h400.length) {
-                    const last100 = h100[h100.length - 1], first400 = h400[0];
-                    const between = list.filter(e => e !== last100 && !h400.includes(e) && !h100.includes(e) && e.t >= last100.t && e.t < first400.t);
-                    if (first400.t < last100.t) { problems++; out.push(['bad', `${label}: the 400m (${fmt(first400.t)}) starts before the 100m ${last100.round} (${fmt(last100.t)}).`]); }
-                    else if (between.length) { problems++; out.push(['warn', `${label}: ${between.map(e => e.event + ' ' + fmt(e.t)).join(', ')} sit between the 100m and the 400m. The 400m should follow the 100m directly.`]); }
-                }
-                // rule 3: no time-basis progression in sprints
-                list.filter(e => isSprint(e) && /time basis|by time|fastest|time qualifier|\bq\b.*\bq\b/i.test(e.note + ' ' + e.round)).forEach(e => { problems++; out.push(['bad', `${label}: ${e.event} ${e.round} (line ${e.line}) is progressed on time. Sprint rounds are never progressed on time.`]); });
-                // rule 4: same group, same start time
-                const seen = {}; list.forEach(e => { (seen[e.t] = seen[e.t] || []).push(e); });
-                Object.keys(seen).forEach(t => { if (seen[t].length > 1) { problems++; out.push(['bad', `${label}: ${seen[t].map(e => e.event + ' ' + e.round).join(' and ')} both start at ${fmt(+t)}.`]); } });
-            });
-            if (ev.length && !problems && !out.length) out.push(['ok', `All ${ev.length} lines pass the checks.`]);
-            else if (ev.length && !problems) out.unshift(['ok', 'No rule problems found in the lines that could be read.']);
-            else if (!ev.length) out.push(['bad', 'Nothing to check. Paste the timetable lines first.']);
-            document.getElementById('ttResultCard').style.display = 'block';
-            document.getElementById('ttResult').innerHTML = out.map(([c, t]) => `<div class="check ${c}"><i>${c === 'ok' ? '✓' : '!'}</i><span>${esc(t)}</span></div>`).join('');
-        };
-
         // ---------- PROFILE ----------
         window.saveMobile = async function () {
             const v = document.getElementById('pfMobile').value.replace(/[^0-9+]/g, '').slice(0, 15), msg = document.getElementById('pfMsg');
@@ -602,7 +525,7 @@
             const nm = `${profile.first_name || ''} ${profile.last_name || ''}`.trim() || 'Technical Chairman';
             document.getElementById('sidebarName').textContent = nm;
             document.getElementById('sidebarAvatar').textContent = (nm[0] || 'T').toUpperCase();
-            document.getElementById('welcomeLine').textContent = `Welcome, ${profile.first_name || nm}. Officials, nominations and programme checks for TAA meets.`;
+            document.getElementById('welcomeLine').textContent = `Welcome, ${profile.first_name || nm}. Officials and nominations for TAA meets.`;
             document.getElementById('pfName').textContent = nm;
             document.getElementById('pfRole').textContent = profile.role || 'Technical Chairman';
             document.getElementById('pfId').textContent = profile.afi_uid || '—';
