@@ -85,7 +85,7 @@
 
         .loading-screen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; font-family: 'Montserrat'; font-weight: 700; color: var(--primary-light); }
     </style>
-    <link rel="stylesheet" href="dash.css?v=3">
+    <link rel="stylesheet" href="dash.css?v=4">
 </head>
 <body>
 
@@ -143,8 +143,13 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><h3>Welcome to your Portal</h3></div>
-                    <p style="color: #64748b; line-height: 1.6;">Your TAA Coach Dashboard allows you to see your linked athletes, track your coaching certifications, and update your communication preferences. Athletes appear here once they link your AFI UID from their own dashboard.</p>
+                    <div class="card-header"><h3>Upcoming meets</h3></div>
+                    <div id="homeMeets"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Your profile</h3></div>
+                    <div id="homeChecklist"></div>
                 </div>
             </div>
 
@@ -153,6 +158,10 @@
                     <div class="card-header">
                         <h3>My Athlete Roster</h3>
                         <p style="margin-top:5px; font-size:0.85em; color:#64748b; text-transform:none;">Athletes who have actively linked your UID to their profiles.</p>
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:10px; margin:14px 0;">
+                        <input type="text" id="athSearch" class="form-control" style="max-width:280px;" placeholder="Search by name or ID" oninput="window.renderAthletes()">
+                        <button class="btn btn-primary" onclick="window.downloadAthletes()">Download list</button>
                     </div>
                     <div class="table-responsive">
                         <table>
@@ -212,7 +221,8 @@
                             <input type="email" id="editEmail" class="form-control">
                         </div>
                     </div>
-                    <button class="btn btn-primary" style="margin-top:20px;" onclick="window.updateContactInfo()">💾 Save Preferences</button>
+                    <button class="btn btn-primary" style="margin-top:20px;" onclick="window.updateContactInfo()">Save preferences</button>
+                    <div id="contactMsg" style="display:none;"></div>
                 </div>
             </div>
 
@@ -251,10 +261,10 @@
 
         // --- 2. POPULATE DASHBOARD UI ---
         window.populateDashboard = function() {
-            const fullName = `${window.currentUser.first_name} ${window.currentUser.last_name || ''}`.trim();
+            const fullName = `${window.currentUser.first_name || ''} ${window.currentUser.last_name || ''}`.trim() || 'Coach';
 
             document.getElementById('sidebarName').innerText = fullName;
-            document.getElementById('sidebarAvatar').innerText = window.currentUser.first_name.charAt(0).toUpperCase();
+            document.getElementById('sidebarAvatar').innerText = ((window.currentUser.first_name || fullName || 'C').charAt(0) || 'C').toUpperCase();
             document.getElementById('uidBadge').innerText = `UID: ${window.currentUser.afi_uid}`;
 
             document.getElementById('statusDisplay').innerText = window.currentUser.status || "Pending";
@@ -273,6 +283,21 @@
 
             document.getElementById('editMobile').value = window.currentUser.mobile || "";
             document.getElementById('editEmail').value = window.currentUser.email || "";
+
+            window.TAA_DASH.meets('homeMeets', 4);
+            const u = window.currentUser;
+            window.TAA_DASH.checklist('homeChecklist', [
+                { ok: u.status === 'Approved' || u.status === 'Verified', text: 'TAA verification of your registration' },
+                { ok: window.TAA_DASH.validMobile(u.mobile), text: 'A valid mobile number', tab: 'tab-vault' },
+                { ok: window.TAA_DASH.validEmail(u.email), text: 'A valid email address', tab: 'tab-vault' },
+                { ok: !!u.level, text: 'Coaching level recorded' },
+                { ok: !!u.specialty, text: 'Specialisation recorded' },
+                { ok: !!u.pending_certification_url, text: 'A certification document uploaded for review', tab: 'tab-certifications' }
+            ]);
+            if (u.pending_certification_uploaded_at) {
+                const d = new Date(u.pending_certification_uploaded_at);
+                if (!isNaN(d)) window.TAA_DASH.say('certUploadMsg', 'Last document sent for review on ' + d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) + '.', true);
+            }
         };
 
         // --- 3. FETCH LINKED ATHLETES (from the public directory — `users` is locked per-owner) ---
@@ -295,6 +320,14 @@
             }
 
             document.getElementById('athleteCountDisplay').innerText = myAthletes.length;
+            window.myAthletes = myAthletes;
+            window.renderAthletes();
+        };
+
+        window.renderAthletes = function() {
+            const tbody = document.getElementById('athletesBody');
+            const q = (document.getElementById('athSearch').value || '').toLowerCase().trim();
+            const myAthletes = (window.myAthletes || []).filter(a => !q || String(a.full_name || '').toLowerCase().includes(q) || String(a.afi_uid || '').toLowerCase().includes(q));
 
             if (myAthletes.length === 0) {
                 tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:20px; color:#64748b;">No athletes are currently linked to your profile. Instruct your athletes to add your AFI UID in their dashboard's Coaching Timeline tab.</td></tr>`;
@@ -313,15 +346,22 @@
             `).join('');
         };
 
+        window.downloadAthletes = function() {
+            const list = window.myAthletes || [];
+            if (!list.length) { alert('No linked athletes to download yet.'); return; }
+            window.TAA_DASH.csv('My_athletes.csv', [['Name', 'AFI UID', 'Events', 'District']].concat(list.map(a => [a.full_name, a.afi_uid, (a.events && a.events.join(', ')) || a.event || '', a.district || ''])));
+        };
+
         // --- 4. VAULT SAVE LOGIC (CLOUD) ---
         window.updateContactInfo = async function() {
-            window.currentUser.mobile = document.getElementById('editMobile').value;
-            window.currentUser.email = document.getElementById('editEmail').value;
-
-            if (!window.currentDocId || !window.db) {
-                alert("Not connected to TAA secure servers. Please refresh and try again.");
-                return;
-            }
+            const mobile = document.getElementById('editMobile').value.trim();
+            const email = document.getElementById('editEmail').value.trim();
+            const say = (t, ok) => window.TAA_DASH.say('contactMsg', t, ok);
+            if (!window.TAA_DASH.validMobile(mobile)) { say('Enter a valid 10-digit mobile number.', false); return; }
+            if (!window.TAA_DASH.validEmail(email)) { say('Enter a valid email address.', false); return; }
+            if (!window.currentDocId || !window.db) { say('Not connected. Please refresh and try again.', false); return; }
+            window.currentUser.mobile = mobile;
+            window.currentUser.email = email;
 
             try {
                 const docRef = doc(window.db, "users", window.currentDocId);
@@ -329,10 +369,10 @@
                     mobile: window.currentUser.mobile,
                     email: window.currentUser.email
                 });
-                alert("Communication preferences updated successfully in the cloud!");
+                say("Saved.", true); window.populateDashboard();
             } catch (e) {
                 console.error("Failed to update cloud profile:", e);
-                alert("Error saving preferences to the database.");
+                say("Could not save. Please try again.", false);
             }
         };
 
@@ -354,6 +394,8 @@
             };
 
             if (!file) { showMsg("Please choose a file first.", false); return; }
+            if (file.size > 5 * 1024 * 1024) { showMsg("The file is larger than 5 MB. Please send a smaller scan or photo.", false); return; }
+            if (!/^(application\/pdf|image\/)/.test(file.type)) { showMsg("Only PDF or image files can be uploaded.", false); return; }
             if (!window.currentDocId || !window.db || !window.storage) {
                 showMsg("Not connected to TAA secure servers. Please refresh and try again.", false);
                 return;
@@ -386,6 +428,8 @@
             }
         };
     </script>
+<script src="calendar-data.js"></script>
+<script src="dash-extras.js"></script>
 <script src="dash.js?v=2" defer></script>
 </body>
 </html>
