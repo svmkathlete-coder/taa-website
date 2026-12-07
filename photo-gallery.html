@@ -16,7 +16,7 @@
     <link rel="canonical" href="https://telanganaathletics.in/photo-gallery">
         <link rel="stylesheet" href="taa.css?v=10">
     <link rel="stylesheet" href="events.css?v=5">
-    <link rel="stylesheet" href="media.css?v=1">
+    <link rel="stylesheet" href="media.css?v=4">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
 </head>
@@ -24,6 +24,7 @@
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
+    <script src="gallery-albums.js?v=1"></script>
 
     <main id="top">
     <section class="evb">
@@ -36,12 +37,13 @@
     </section>
     <div class="mx"><div class="mx-in">
         <div class="mbar"><div class="mtabs"><a href="photo-gallery" class="on">Photo gallery</a><a href="videos">Videos</a><a href="press-releases">Press releases</a><a href="press-articles">In the news</a></div><div class="cyr" id="yrs"></div></div>
-        <div class="mpn" style="display:block"><div class="mh"><h2 class="disp">Photo gallery</h2><p>Albums from state and national meets. Open an album to see its cover photo.</p></div>
+        <div class="mpn" style="display:block"><div class="mh"><h2 class="disp">Photo gallery</h2><p>Albums from state and national meets. Open an album to browse its photos.</p></div>
         
         <div class="agrid" id="grid"></div>
         </div>
     </div></div>
     <div class="vmod" id="lb"><button type="button" class="vm-x" id="lbx" aria-label="Close"></button><div class="vm-in"><div class="vm-pl"><img class="lb-img" id="lbi" alt=""></div><div class="vm-h"><span id="lbm"></span><b class="disp" id="lbt"></b></div><button type="button" class="vm-c" id="lbc">Close &#10005;</button></div></div>
+    <div class="avw" id="av" role="dialog" aria-modal="true" aria-label="Photo album"><div class="avw-top"><div><span class="mono" id="avm"></span><b class="disp" id="avt"></b></div><button type="button" id="avx" class="avw-x" aria-label="Close album">Close &#10005;</button></div><div class="avw-stage"><button type="button" class="avw-n avw-p" id="avp" aria-label="Previous photo">&#8249;</button><img id="avi" alt=""><button type="button" class="avw-n avw-nx" id="avn" aria-label="Next photo">&#8250;</button></div><div class="avw-bar"><span class="mono" id="avc"></span></div><div class="avw-strip" id="avs"></div></div>
     </main>
 
     <div id="footer-container"></div>
@@ -58,6 +60,7 @@
         
         const items = [];
         try { if (window.db && getDocs) { const snap = await getDocs(collection(window.db, 'gallery')); snap.forEach(s => { const d = s.data(); if (d && d.title) items.push({ t: d.title, d: d.date || '', lv: d.level || 'State', img: safeUrl(d.img), n: +d.photosCount || 0, _y: String(d.categoryYear || yearOf(d.date)) }); }); } } catch (e) { console.warn('Cloud gallery sync pending.'); }
+        (window.TAA_ALBUMS || []).forEach(a => { const f = n => a.dir + a.prefix + String(n).padStart(2, '0'); const ph = []; for (let n = 1; n <= a.count; n++) ph.push({ f: f(n) + '.jpg', t: f(n) + '-t.jpg' }); items.unshift({ t: a.title, d: a.date + (a.place ? ' · ' + a.place : ''), lv: a.level, img: f(a.cover || 1) + '-t.jpg', n: a.count, _y: String(a.categoryYear), photos: ph }); });
         const st = { y: '' };
         
         function seasons(items, st, draw) {
@@ -74,7 +77,15 @@
         }
         seasons(items, st, draw); draw();
         const lb = document.getElementById('lb'), lbi = document.getElementById('lbi');
-        document.getElementById('grid').onclick = e => { const b = e.target.closest('.al'); if (!b) return; const i = items[+b.dataset.k]; if (!i.img) return; lbi.src = i.img; document.getElementById('lbt').textContent = i.t; document.getElementById('lbm').textContent = i.d + ' · ' + i.lv; lb.classList.add('on'); };
+        document.getElementById('grid').onclick = e => { const b = e.target.closest('.al'); if (!b) return; const i = items[+b.dataset.k]; if (i.photos) { openAlbum(i); return; } if (!i.img) return; lbi.src = i.img; document.getElementById('lbt').textContent = i.t; document.getElementById('lbm').textContent = i.d + ' · ' + i.lv; lb.classList.add('on'); };
+        const av = document.getElementById('av'), avi = document.getElementById('avi'); let cur = null, pos = 0;
+        function show(k) { pos = (k + cur.photos.length) % cur.photos.length; avi.src = cur.photos[pos].f; avi.alt = cur.t + ', photo ' + (pos + 1); document.getElementById('avc').textContent = (pos + 1) + ' / ' + cur.photos.length; document.querySelectorAll('#avs button').forEach((b, j) => b.classList.toggle('on', j === pos)); const on = document.querySelector('#avs button.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' }); const nx = cur.photos[(pos + 1) % cur.photos.length]; new Image().src = nx.f; }
+        function openAlbum(a) { cur = a; document.getElementById('avt').textContent = a.t; document.getElementById('avm').textContent = a.d + ' · ' + a.lv; document.getElementById('avs').innerHTML = a.photos.map((p, j) => '<button type="button" data-j="' + j + '" aria-label="Photo ' + (j + 1) + '"><img src="' + esc(p.t) + '" alt="" loading="lazy"></button>').join(''); av.classList.add('on'); document.body.style.overflow = 'hidden'; show(0); }
+        function closeAlbum() { av.classList.remove('on'); document.body.style.overflow = ''; avi.src = ''; cur = null; }
+        document.getElementById('avs').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.j); };
+        document.getElementById('avp').onclick = () => show(pos - 1); document.getElementById('avn').onclick = () => show(pos + 1); document.getElementById('avx').onclick = closeAlbum;
+        let tx = null; avi.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true }); avi.addEventListener('touchend', e => { if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 40) show(pos + (dx < 0 ? 1 : -1)); tx = null; });
+        document.addEventListener('keydown', e => { if (!cur) return; if (e.key === 'ArrowRight') show(pos + 1); else if (e.key === 'ArrowLeft') show(pos - 1); else if (e.key === 'Escape') closeAlbum(); });
         const close = () => { lb.classList.remove('on'); lbi.src = ''; };
         document.getElementById('lbx').onclick = close; document.getElementById('lbc').onclick = close; document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
         
