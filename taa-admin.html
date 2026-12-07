@@ -151,6 +151,7 @@
         <div class="nav-links">
             <div class="nav-item active" onclick="window.switchTab('tab-database', this)"><span class="nav-icon">👥</span> Member Database</div>
             <div class="nav-item" onclick="window.switchTab('tab-dob', this)"><span class="nav-icon">🪪</span> DOB Verification</div>
+            <div class="nav-item" onclick="window.switchTab('tab-duplicates', this)"><span class="nav-icon">👯</span> Duplicate Check</div>
             <div class="nav-item" onclick="window.switchTab('tab-district-change', this)"><span class="nav-icon">🔁</span> District Changes</div>
             <div class="nav-item" onclick="window.switchTab('tab-role-requests', this)"><span class="nav-icon">🧩</span> Role Requests</div>
             <div class="nav-item" onclick="window.switchTab('tab-afi-bot', this)"><span class="nav-icon">🤖</span> AFI Auto-Bot</div>
@@ -302,6 +303,32 @@
                 </div>
             </div>
 
+            <div id="tab-duplicates" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3>Duplicate Check</h3>
+                            <p style="margin:0; font-size:0.85em; color:#64748b; text-transform:none;">Finds accounts that may belong to the same person: same name and date of birth, same father and district, the same email written with dots or + tags, the same Aadhaar last 4 digits with the same date of birth, or the same mobile number. Compare the photographs and certificates before removing anyone.</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group"><label>Show</label>
+                            <select id="dupLevel" class="form-control" onchange="window.TAA_PEOPLE.renderDuplicates()"><option>All</option><option selected>High</option><option>Medium</option><option>Low</option></select>
+                        </div>
+                        <div class="form-group"><label>Search name, AFI ID or mobile</label><input type="text" id="dupSearch" class="form-control" oninput="window.TAA_PEOPLE.renderDuplicates()"></div>
+                        <div class="form-group"><label><input type="checkbox" id="dupHidden" onchange="window.TAA_PEOPLE.renderDuplicates()"> Include ones marked "not a duplicate" on this device</label></div>
+                        <div class="form-group" style="justify-content:flex-end;"><button class="btn btn-clear" onclick="window.TAA_PEOPLE.loadDuplicates()">Check again</button></div>
+                    </div>
+                    <p id="dupCounts" style="font-weight:700; margin:12px 0;"></p>
+                    <div class="table-responsive">
+                        <table>
+                            <thead><tr><th>Match</th><th>Account A</th><th>Account B</th><th>Why</th><th></th></tr></thead>
+                            <tbody id="dupBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
             <div id="tab-district-change" class="tab-content">
                 <div class="card">
                     <div class="card-header"><div><h3>District change requests</h3><p style="margin:5px 0 0; font-size:0.85em; color:#64748b;">An athlete competes for the district they registered with until you approve a move. Approving changes their district everywhere, including the public directory.</p></div></div>
@@ -338,7 +365,7 @@
                     <p id="dobCounts" style="font-weight:700; margin:12px 0;"></p>
                     <div class="table-responsive">
                         <table>
-                            <thead><tr><th>Athlete</th><th>Father</th><th>District / Academy</th><th>Certificate</th><th>Date of birth</th><th>Decision</th></tr></thead>
+                            <thead><tr><th>Athlete</th><th>Father / Family</th><th>District / Academy</th><th>Photo and documents</th><th>Date of birth</th><th>Decision</th></tr></thead>
                             <tbody id="dobBody"></tbody>
                         </table>
                     </div>
@@ -1019,6 +1046,7 @@
             document.getElementById(tabId).classList.add('active');
             document.getElementById('topbarTitle').innerText = btn.innerText.substring(2).trim(); 
             if (tabId === 'tab-dob') window.loadDobQueue();
+            if (tabId === 'tab-duplicates' && window.TAA_PEOPLE) window.TAA_PEOPLE.loadDuplicates();
             if (tabId === 'tab-district-change') window.loadDistrictChanges();
             if (tabId === 'tab-role-requests') window.loadRoleRequests();
             if (tabId === 'tab-results-sync') window.loadResultsList();
@@ -1346,6 +1374,7 @@ Give these to the person yourself and ask them to change the password.`);
                 const snap = await getDocs(collection(window.db, "users"));
                 window.cloudUsersCache = [];
                 snap.forEach(d => window.cloudUsersCache.push({ id: d.id, ...d.data() }));
+                if (window.TAA_PEOPLE) window.TAA_PEOPLE.setUsers(window.cloudUsersCache);
             } catch(e) {
                 console.error(e);
                 tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#b91c1c;">Could not load members from the cloud. Please refresh and try again.</td></tr>';
@@ -1380,7 +1409,7 @@ Give these to the person yourself and ask them to change the password.`);
                         <td style="font-weight:600;">${esc(item.first_name || '')} ${esc(item.last_name || '')}</td>
                         <td><span class="badge ${type==='Athlete'?'bg-blue': (type==='District'||type==='District_Admin')?'bg-purple': (type==='Admin'||type==='Master_Admin'||type==='Technical Chairman')?'bg-orange':'bg-green'}">${esc(type)}</span></td>
                         <td><span class="badge bg-green">${esc(item.status || 'Verified')}</span></td>
-                        <td><button class="btn btn-view" onclick="window.toggleDetails('${rowId}')">Edit Profile</button></td>
+                        <td style="white-space:nowrap;"><button class="btn btn-view" style="background:#0056b3;" onclick="window.TAA_PEOPLE.open('${esc(item.id || '')}')">Full record</button> <button class="btn btn-view" onclick="window.toggleDetails('${rowId}')">Edit Profile</button>${window.TAA_PEOPLE && window.TAA_PEOPLE.flagCount(item.id) ? ` <span title="Possible duplicate" style="color:#dc2626;font-weight:800;">⚠ ${window.TAA_PEOPLE.flagCount(item.id)}</span>` : ''}</td>
                     </tr>
                     <tr id="${rowId}" class="detail-row"><td colspan="6"><div class="detail-container">
                         <div class="detail-item"><b>AFI UID</b><input type="text" class="form-control" id="uid-${key}" value="${esc(uid)}" disabled style="background:#e2e8f0; cursor:not-allowed;"></div>
@@ -2346,8 +2375,9 @@ Give these to the person yourself and ask them to change the password.`);
             body.innerHTML = '<tr><td colspan="6" style="text-align:center;">Loading...</td></tr>';
             try {
                 const snap = await getDocs(collection(window.db, "users"));
-                window.dobUsers = [];
-                snap.forEach(d => { const u = d.data(); if ((u.role || u.regType) === 'Athlete') window.dobUsers.push({ id: d.id, ...u }); });
+                window.dobUsers = []; const everyone = [];
+                snap.forEach(d => { const u = d.data(); everyone.push({ id: d.id, ...u }); if ((u.role || u.regType) === 'Athlete') window.dobUsers.push({ id: d.id, ...u }); });
+                if (window.TAA_PEOPLE) window.TAA_PEOPLE.setUsers(everyone);
             } catch(e) { console.error(e); body.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#b91c1c;">Could not load athletes from the cloud. Please refresh.</td></tr>'; return; }
             window.renderDobQueue();
         };
@@ -2360,14 +2390,18 @@ Give these to the person yourself and ask them to change the password.`);
                 .sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
             document.getElementById('dobBody').innerHTML = list.length ? list.map(u => {
                 const st = dobState(u), id = esc(u.id);
-                const link = /^https:\/\//.test(u.dob_proof_url || '') ? `<a href="${esc(u.dob_proof_url)}" target="_blank" rel="noopener noreferrer">Open certificate</a>` : '<span style="color:#b91c1c;">None</span>';
+                const docLink = (url, text) => /^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}</a>` : `<span style="color:#b91c1c;">${text}: none</span>`;
+                const photo = /^https:\/\//.test(u.photo_url || '') ? `<a href="${esc(u.photo_url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u.photo_url)}" alt="Photo" loading="lazy" referrerpolicy="no-referrer" style="width:54px;height:66px;object-fit:cover;border:1px solid #cbd5e1;"></a>` : '<span style="color:#b91c1c;">No photo</span>';
+                const link = `<div style="display:flex;gap:10px;align-items:flex-start;">${photo}<div style="line-height:1.7;">${docLink(u.dob_proof_url, 'Birth certificate')}<br>${docLink(u.aadhaar_proof_url, 'Aadhaar document')}<br><a href="#" onclick="window.TAA_PEOPLE.open('${id}'); return false;">Full record</a></div></div>`;
+                const flag = window.TAA_PEOPLE && window.TAA_PEOPLE.firstPair(u.id);
+                const dupChip = flag ? `<br><a href="#" onclick="window.TAA_PEOPLE.compare('${esc(flag.a)}','${esc(flag.b)}'); return false;" style="color:#dc2626;font-weight:800;font-size:.8em;">⚠ Possible duplicate (${esc(flag.level)}). Compare</a>` : '';
                 const decide = st === 'Verified'
                     ? `<small>Verified ${esc(String(u.dob_verified_at || '').split('T')[0])}</small><br><button class="btn btn-clear" data-id="${id}" onclick="window.reopenDob(this.dataset.id)">Reopen</button>`
                     : st === 'None' ? '<small>Waiting for the athlete</small>'
                     : `<input type="text" class="form-control" id="dobr-${id}" placeholder="Reason, if sending back" value="${esc(st === 'Rejected' ? (u.dob_reject_reason || '') : '')}">
                        <div style="margin-top:6px; display:flex; gap:6px;"><button class="btn btn-primary" data-id="${id}" onclick="window.verifyDob(this.dataset.id)">Verify</button><button class="btn btn-reject" data-id="${id}" onclick="window.rejectDob(this.dataset.id)">Send back</button></div>`;
-                return `<tr><td><strong>${esc(u.first_name || '')} ${esc(u.last_name || '')}</strong><br><small>${esc(u.afi_uid || '')} · ${esc(st === 'None' ? 'no certificate' : st)}</small></td>
-                    <td>${esc(u.father_name || '')}</td><td>${esc(u.district || '')}${u.academy ? `<br><small>Academy: ${esc(u.academy)}</small>` : ''}</td><td>${link}</td>
+                return `<tr><td><strong>${esc(u.first_name || '')} ${esc(u.last_name || '')}</strong><br><small>${esc(u.afi_uid || '')} · ${esc(st === 'None' ? 'no certificate' : st)}<br>${esc(u.gender || '')}${u.blood_group ? ' · ' + esc(u.blood_group) : ''}<br>${esc(u.mobile || '')}</small>${dupChip}</td>
+                    <td>${esc(u.father_name || '')}${u.guardian_name ? `<br><small>Guardian: ${esc(u.guardian_name)}</small>` : ''}</td><td>${esc(u.district || '')}${u.academy ? `<br><small>Academy: ${esc(u.academy)}</small>` : ''}</td><td>${link}</td>
                     <td>${st === 'Verified' ? esc(u.dob || '') : `<input type="date" class="form-control" id="dobv-${id}" value="${esc(u.dob || '')}">`}</td><td>${decide}</td></tr>`;
             }).join('') : '<tr><td colspan="6" style="text-align:center; padding:20px; color:#64748b;">Nothing here.</td></tr>';
         };
@@ -2777,6 +2811,7 @@ Give these to the person yourself and ask them to change the password.`);
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         };
     </script>
+<script type="module" src="admin-people.js?v=1"></script>
 <script src="dash.js?v=2" defer></script>
 </body>
 </html>
