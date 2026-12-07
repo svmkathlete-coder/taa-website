@@ -84,6 +84,7 @@
         const okUrl = u => /^(https?:\/\/|results\/[\w\-\/]+\.pdf$)/i.test(u || '');
         if (!m) {
             document.title = 'Meet not found - Telangana Athletics Association';
+            { const nx = document.createElement('meta'); nx.name = 'robots'; nx.content = 'noindex'; document.head.appendChild(nx); }
             document.getElementById('mt').textContent = 'Meet not found';
             body.innerHTML = '<p class="mp-note">We could not find that competition. See the full list on the <a href="events.html">Events page</a>.</p>';
         } else {
@@ -94,6 +95,12 @@
             const pdf = [m.resultsPdf, m.live_results_url].find(u => okUrl(u) && isPdf(u)) || '';
             const on = !held && !cancelled && r.start <= now && r.end >= now;
             document.title = t + ' - Telangana Athletics Association';
+            try {
+                const url = 'https://telanganaathletics.in/meet?m=' + encodeURIComponent(new URLSearchParams(location.search).get('m') || '');
+                let c = document.querySelector('link[rel="canonical"]');
+                if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
+                c.href = url;
+            } catch (e) { /* the page still works without it */ }
             document.getElementById('bc').textContent = t;
             document.getElementById('mt').textContent = t;
             document.getElementById('mv').textContent = [m.venue, m.fullDate].filter(Boolean).join('  ·  ');

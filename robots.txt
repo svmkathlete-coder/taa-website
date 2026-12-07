@@ -6,7 +6,9 @@ Disallow: /coach-dashboard
 Disallow: /official-dashboard
 Disallow: /district-dashboard
 Disallow: /technical-chairman
-Disallow: /login
+Disallow: /add-role
+Disallow: /auth-action
+Disallow: /home-map.html
 Disallow: /legacy-home
 
 Sitemap: https://telanganaathletics.in/sitemap.xml
