@@ -16,7 +16,7 @@
     <link rel="canonical" href="https://telanganaathletics.in/videos">
         <link rel="stylesheet" href="taa.css?v=10">
     <link rel="stylesheet" href="events.css?v=5">
-    <link rel="stylesheet" href="media.css?v=1">
+    <link rel="stylesheet" href="media.css?v=6">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
 </head>
@@ -24,6 +24,7 @@
 
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
+    <script src="video-list.js?v=1"></script>
 
     <main id="top">
     <section class="evb">
@@ -59,6 +60,7 @@
         const ytId = u => { u = String(u || ''); let v = ''; if (u.includes('v=')) v = u.split('v=')[1].substring(0, 11); else if (u.includes('youtu.be/')) v = u.split('youtu.be/')[1].substring(0, 11); else if (/^[\w-]{11}$/.test(u)) v = u; return /^[\w-]{11}$/.test(v) ? v : ''; };
         const items = [];
         try { if (window.db && getDocs) { const snap = await getDocs(query(collection(window.db, 'media'), where('type', '==', 'videos.html'))); snap.forEach(s => { const d = s.data(), id = ytId(d.url); if (id) items.push({ t: d.title || 'Untitled video', d: d.date || '', lv: d.level || 'State', id, th: safeUrl(d.thumbnail) || 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg', _y: String(d.categoryYear || yearOf(d.date)) }); }); } } catch (e) { console.warn('Cloud video sync pending.'); }
+        (window.TAA_VIDEOS || []).forEach(v => items.unshift({ t: v.title, d: v.date, lv: v.level, src: v.src, th: v.poster, cr: v.credit || '', _y: String(v.categoryYear) }));
         const st = { y: '' };
         
         function seasons(items, st, draw) {
@@ -75,7 +77,7 @@
         }
         seasons(items, st, draw); draw();
         const md = document.getElementById('md'), pl = document.getElementById('pl');
-        document.getElementById('grid').onclick = e => { const b = e.target.closest('.vd'); if (!b) return; const i = items[+b.dataset.k]; pl.innerHTML = '<iframe src="https://www.youtube.com/embed/' + i.id + '?autoplay=1" title="' + esc(i.t) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; document.getElementById('mt').textContent = i.t; document.getElementById('mm').textContent = i.d + ' · ' + i.lv; md.classList.add('on'); };
+        document.getElementById('grid').onclick = e => { const b = e.target.closest('.vd'); if (!b) return; const i = items[+b.dataset.k]; pl.innerHTML = i.src ? '<video src="' + esc(i.src) + '" poster="' + esc(i.th) + '" controls autoplay playsinline preload="metadata" style="width:100%;height:100%;display:block;background:#000;object-fit:contain"></video>' : '<iframe src="https://www.youtube.com/embed/' + i.id + '?autoplay=1" title="' + esc(i.t) + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>'; document.getElementById('mt').textContent = i.t; document.getElementById('mm').textContent = i.d + ' · ' + i.lv + (i.cr ? ' · ' + i.cr : ''); md.classList.add('on'); };
         const close = () => { md.classList.remove('on'); pl.innerHTML = ''; };
         document.getElementById('mx').onclick = close; document.getElementById('mc').onclick = close; document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
         

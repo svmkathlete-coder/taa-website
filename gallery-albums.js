@@ -8,7 +8,7 @@ window.TAA_ALBUMS = [
         place: "Narayanpet",
         dir: "media/2026/cross-country-narayanpet/",
         prefix: "xc-",
-        count: 82,
+        count: 83,
         cover: 17
     }
 ];

@@ -32,7 +32,7 @@
 .vd-p{position:absolute;left:50%;top:50%;width:74px;height:74px;margin:-37px 0 0 -37px;border-radius:50%;background:#FF8C00;color:#0A1428;display:grid;place-items:center;padding-left:4px;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .25s}
 .vd:hover .vd-p{transform:scale(1.14);background:#fff}
 .vd-t{position:absolute;right:14px;bottom:14px;background:rgba(10,20,40,.85);padding:4px 8px;font-size:12px}
-.vmod{display:none;position:fixed;inset:0;z-index:90;place-items:center;background:rgba(10,20,40,.88)}
+.vmod{display:none;position:fixed;inset:0;z-index:20000;place-items:center;background:rgba(10,20,40,.88)}
 .vm-x{position:absolute;inset:0;cursor:pointer}
 .vm-in{position:relative;width:min(900px,86vw);background:#0A1428;color:#fff;border-top:6px solid #FF8C00}
 .vm-pl{aspect-ratio:16/9;display:grid;place-items:center;align-content:center;gap:14px;background:#050B18;color:rgba(255,255,255,.7);font-size:12px}
