@@ -84,7 +84,7 @@
 
         .loading-screen { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 9999; font-family: 'Montserrat'; font-weight: 700; color: var(--primary-light); }
     </style>
-    <link rel="stylesheet" href="dash.css?v=3">
+    <link rel="stylesheet" href="dash.css?v=4">
 </head>
 <body>
 
@@ -128,11 +128,11 @@
                 <div class="grid-3">
                     <div class="stat-card">
                         <span class="stat-title">Registration Status</span>
-                        <span class="stat-value" style="color:var(--success);" id="statusDisplay">Verified</span>
+                        <span class="stat-value" style="color:var(--success);" id="statusDisplay">…</span>
                     </div>
                     <div class="stat-card" style="border-left-color: var(--accent);">
                         <span class="stat-title">Age Category</span>
-                        <span class="stat-value" id="categoryDisplay">Loading...</span>
+                        <span class="stat-value" id="categoryDisplay">…</span>
                     </div>
                     <div class="stat-card">
                         <span class="stat-title">Current Coach</span>
@@ -141,8 +141,13 @@
                 </div>
 
                 <div class="card">
-                    <div class="card-header"><h3>Welcome to your Portal</h3></div>
-                    <p style="color: #64748b; line-height: 1.6;">Your TAA Athlete Dashboard allows you to manage your coaching history, update communication preferences, and securely view your historical meet performances. Keep your profile updated to ensure seamless registration for upcoming state meets.</p>
+                    <div class="card-header"><h3>Upcoming meets</h3></div>
+                    <div id="homeMeets"></div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3>Your profile</h3></div>
+                    <div id="homeChecklist"></div>
                 </div>
             </div>
 
@@ -170,6 +175,7 @@
                         <input type="text" id="coachIdInput" class="form-control" placeholder="Enter Coach AFI UID (e.g. AFI2026...)">
                         <button class="btn btn-primary" onclick="window.transferCoach()">Update Link</button>
                     </div>
+                    <div id="coachMsg" style="display:none;"></div>
                 </div>
 
                 <div class="card">
@@ -206,6 +212,7 @@
                                 <div class="info-vault"><small>Birth certificate (photo or PDF)</small><input type="file" id="dobProofFile" class="form-control" accept="image/*,application/pdf"></div>
                             </div>
                             <button class="btn btn-primary" style="margin-top:10px;" onclick="window.submitDobProof(this)">Submit for verification</button>
+                            <div id="dobMsg" style="display:none;"></div>
                         </div>
                     </div>
                 </div>
@@ -222,6 +229,7 @@
                             <div class="info-vault" style="grid-column: span 2;"><small>Reason (for example: moved house, school transfer)</small><input type="text" id="dcReason" class="form-control" maxlength="500"></div>
                         </div>
                         <button class="btn btn-primary" style="margin-top:10px;" onclick="window.submitDistrictChange(this)">Send request to TAA</button>
+                        <div id="dcMsg" style="display:none;"></div>
                     </div>
                 </div>
 
@@ -237,7 +245,8 @@
                             <input type="email" id="editEmail" class="form-control">
                         </div>
                     </div>
-                    <button class="btn btn-primary" style="margin-top:20px;" onclick="window.updateContactInfo()">💾 Save Preferences</button>
+                    <button class="btn btn-primary" style="margin-top:20px;" onclick="window.updateContactInfo()">Save preferences</button>
+                    <div id="contactMsg" style="display:none;"></div>
                 </div>
             </div>
 
@@ -298,9 +307,10 @@
         };
         window.submitDistrictChange = async function(btn) {
             const to = document.getElementById('dcTo').value, reason = document.getElementById('dcReason').value.trim();
-            if (!to) return alert("Please choose the district you want to move to.");
-            if (to === window.currentUser.district) return alert("That is already your district.");
-            if (!reason) return alert("Please give a short reason.");
+            const say = (t, ok) => window.TAA_DASH.say('dcMsg', t, ok);
+            if (!to) return say("Please choose the district you want to move to.", false);
+            if (to === window.currentUser.district) return say("That is already your district.", false);
+            if (!reason) return say("Please give a short reason.", false);
             btn.disabled = true;
             try {
                 await setDoc(doc(window.db, "district_change_requests", window.currentDocId), {
@@ -310,20 +320,20 @@
                     requestedAt: new Date().toISOString()
                 });
                 document.getElementById('dcReason').value = '';
-            } catch (e) { console.error(e); alert("Could not send the request. Please try again."); }
+            } catch (e) { console.error(e); say("Could not send the request. Please try again.", false); }
             btn.disabled = false;
             window.loadDistrictChange();
         };
 
         // --- 2. POPULATE DASHBOARD UI ---
         window.populateDashboard = async function() {
-            const fullName = `${window.currentUser.first_name} ${window.currentUser.last_name || ''}`.trim();
+            const fullName = `${window.currentUser.first_name || ''} ${window.currentUser.last_name || ''}`.trim() || 'Athlete';
 
             document.getElementById('sidebarName').innerText = fullName;
-            document.getElementById('sidebarAvatar').innerText = window.currentUser.first_name.charAt(0).toUpperCase();
+            document.getElementById('sidebarAvatar').innerText = ((window.currentUser.first_name || fullName).charAt(0) || 'A').toUpperCase();
             document.getElementById('uidBadge').innerText = `UID: ${window.currentUser.afi_uid}`;
 
-            document.getElementById('statusDisplay').innerText = window.currentUser.status || "Verified";
+            document.getElementById('statusDisplay').innerText = window.currentUser.status || "Pending";
             document.getElementById('categoryDisplay').innerText = window.calculateCategory(window.currentUser.dob);
 
             // Coach name comes from the public-safe directory, not the private users collection
@@ -360,6 +370,16 @@
 
             document.getElementById('editMobile').value = window.currentUser.mobile || "";
             document.getElementById('editEmail').value = window.currentUser.email || "";
+
+            window.TAA_DASH.meets('homeMeets', 4);
+            const u = window.currentUser;
+            window.TAA_DASH.checklist('homeChecklist', [
+                { ok: u.status === 'Approved' || u.status === 'Verified', text: 'TAA approval of your registration' },
+                { ok: u.dob_status === 'Verified', text: 'Date of birth verified from your birth certificate', tab: 'tab-vault' },
+                { ok: window.TAA_DASH.validMobile(u.mobile), text: 'A valid mobile number', tab: 'tab-vault' },
+                { ok: window.TAA_DASH.validEmail(u.email), text: 'A valid email address', tab: 'tab-vault' },
+                { ok: !!u.current_coach_id, text: 'A coach linked to your profile (optional)', tab: 'tab-coaching' }
+            ]);
         };
 
         // Date of birth is confirmed by TAA from the birth certificate and then locked.
@@ -378,8 +398,9 @@
         };
         window.submitDobProof = async function(btn) {
             const file = document.getElementById('dobProofFile').files[0], dob = document.getElementById('dobFix').value;
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return alert("Enter your date of birth as it appears on the certificate.");
-            if (!file || file.size >= 10 * 1024 * 1024 || !/^(image\/|application\/pdf)/.test(file.type)) return alert("Choose a photo or PDF of the birth certificate, under 10 MB.");
+            const say = (t, ok) => window.TAA_DASH.say('dobMsg', t, ok);
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return say("Enter your date of birth as it appears on the certificate.", false);
+            if (!file || file.size >= 10 * 1024 * 1024 || !/^(image\/|application\/pdf)/.test(file.type)) return say("Choose a photo or PDF of the birth certificate, under 10 MB.", false);
             if (window.currentUser.dob_status === 'Verified') return;
             btn.disabled = true;
             try {
@@ -391,16 +412,16 @@
                 Object.assign(window.currentUser, { dob, dob_proof_url: url, dob_status: 'Pending', dob_reject_reason: '' });
                 document.getElementById('viewDob').innerText = dob;
                 window.renderDobStatus();
-                alert("Submitted. TAA will verify your date of birth.");
+                window.TAA_DASH.say("dobMsg", "Submitted. TAA will verify your date of birth.", true);
             } catch (e) {
                 console.error(e);
-                alert("Could not submit right now. Please try again.");
+                say("Could not submit right now. Please try again.", false);
             }
             btn.disabled = false;
         };
 
         window.calculateCategory = function(dobString) {
-            if (!dobString) return "Seniors";
+            if (!dobString || isNaN(new Date(dobString))) return "Not set";
             const birthYear = new Date(dobString).getFullYear();
             const currentYear = new Date().getFullYear();
             const age = currentYear - birthYear;
@@ -417,12 +438,12 @@
             const tbody = document.getElementById('resultsBody');
             let myResults = [];
 
-            if (window.currentUser.pb || window.currentUser.latest_meet) {
+            if (window.currentUser.latest_meet && window.currentUser.pb) {
                 myResults.push({
-                    date: window.currentUser.latest_date || "2026",
-                    competition_name: window.currentUser.latest_meet || "State Meet",
-                    event: window.currentUser.event || "Athletics",
-                    performance: window.currentUser.pb || "N/A",
+                    date: window.currentUser.latest_date || "",
+                    competition_name: window.currentUser.latest_meet,
+                    event: window.currentUser.event || "",
+                    performance: window.currentUser.pb,
                     position: window.currentUser.latest_position || "-"
                 });
             }
@@ -451,7 +472,7 @@
             const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             tbody.innerHTML = myResults.map(r => `
                 <tr>
-                    <td>${esc(r.date || 'Unknown')}</td>
+                    <td>${esc(r.date || '—')}</td>
                     <td style="font-weight:700; color:var(--primary-light);">${esc(r.competition_name)}</td>
                     <td>${esc(r.event)}</td>
                     <td style="font-weight:800; color:var(--accent);">${esc(r.performance || r.mark)}</td>
@@ -462,50 +483,44 @@
 
         // --- 4. COACHING LOGIC (looks up coach via public directory) ---
         window.transferCoach = async function() {
+            const say = (t, ok) => window.TAA_DASH.say('coachMsg', t, ok);
             const newCid = document.getElementById('coachIdInput').value.trim().toUpperCase();
-            if (!newCid) return alert("Please enter a Coach AFI UID.");
+            if (!newCid) return say("Please enter a Coach AFI UID.", false);
+            if (newCid === window.currentUser.current_coach_id) return say("You are already linked to this coach.", false);
 
             let newCoach = null;
             try {
                 if (window.db) {
                     const qCoach = query(collection(window.db, "public_profiles"), where("afi_uid", "==", newCid));
                     const snapCoach = await getDocs(qCoach);
-
                     if (!snapCoach.empty) {
                         const found = snapCoach.docs[0].data();
-                        if (found.role === "Coach") {
-                            newCoach = found;
-                        }
+                        if (found.role === "Coach") newCoach = found;
                     }
                 }
             } catch (e) {
                 console.error(e);
-                return alert("Database lookup failed.");
+                return say("Database lookup failed. Please try again.", false);
             }
+            if (!newCoach) return say("Coach not found on the TAA Portal. Please check the UID.", false);
 
-            if (!newCoach) return alert("Coach not found on TAA Portal. Please check the UID.");
-
-            const today = new Date().toLocaleDateString();
-
-            if (window.currentUser.current_coach_id) {
-                if (!window.currentUser.coaching_history) window.currentUser.coaching_history = [];
-                window.currentUser.coaching_history.push({
-                    name: window.currentUser.cached_coach_name || "Unknown",
-                    id: window.currentUser.current_coach_id,
-                    start: window.currentUser.coaching_start_date || "Unknown",
-                    end: today
-                });
+            const before = { id: window.currentUser.current_coach_id, start: window.currentUser.coaching_start_date, hist: (window.currentUser.coaching_history || []).slice() };
+            const today = new Date().toLocaleDateString('en-IN');
+            if (before.id) {
+                window.currentUser.coaching_history = before.hist.concat([{ name: window.currentUser.cached_coach_name || "Unknown", id: before.id, start: before.start || "Unknown", end: today }]);
             }
-
             window.currentUser.current_coach_id = newCoach.afi_uid;
             window.currentUser.coaching_start_date = today;
 
-            await window.saveUserToCloud();
-
-            alert(`Success! You are now linked to Coach ${newCoach.full_name}.`);
+            const saved = await window.saveUserToCloud();
+            if (!saved) {
+                window.currentUser.current_coach_id = before.id; window.currentUser.coaching_start_date = before.start; window.currentUser.coaching_history = before.hist;
+                return say("Could not save the link. Please try again.", false);
+            }
             await window.populateDashboard();
             window.renderHistory();
             document.getElementById('coachIdInput').value = "";
+            say(`You are now linked to Coach ${newCoach.full_name || newCoach.afi_uid}.`, true);
         };
 
         window.renderHistory = function() {
@@ -515,16 +530,16 @@
             if (window.currentUser.current_coach_id) {
                 const coachName = window.currentUser.cached_coach_name || 'Unknown';
                 html += `<tr style="background: #f0fdf4;">
-                    <td><b>${coachName}</b></td>
-                    <td>${window.currentUser.current_coach_id}</td>
-                    <td>${window.currentUser.coaching_start_date || 'Recent'} - Present</td>
+                    <td><b>${dcEsc(coachName)}</b></td>
+                    <td>${dcEsc(window.currentUser.current_coach_id)}</td>
+                    <td>${dcEsc(window.currentUser.coaching_start_date || 'Recent')} - Present</td>
                     <td><span class="badge bg-green">Active</span></td>
                 </tr>`;
             }
 
             if (window.currentUser.coaching_history && window.currentUser.coaching_history.length > 0) {
                 [...window.currentUser.coaching_history].reverse().forEach(h => {
-                    html += `<tr><td>${h.name}</td><td>${h.id}</td><td>${h.start} - ${h.end}</td><td><span class="badge" style="background:#e2e8f0; color:#475569;">Archived</span></td></tr>`;
+                    html += `<tr><td>${dcEsc(h.name)}</td><td>${dcEsc(h.id)}</td><td>${dcEsc(h.start)} - ${dcEsc(h.end)}</td><td><span class="badge" style="background:#e2e8f0; color:#475569;">Archived</span></td></tr>`;
                 });
             }
 
@@ -533,18 +548,18 @@
 
         // --- 5. VAULT SAVE LOGIC ---
         window.updateContactInfo = async function() {
-            window.currentUser.mobile = document.getElementById('editMobile').value;
-            window.currentUser.email = document.getElementById('editEmail').value;
-
-            await window.saveUserToCloud();
-            alert("Communication preferences updated successfully in the cloud!");
+            const say = (t, ok) => window.TAA_DASH.say('contactMsg', t, ok);
+            const mobile = document.getElementById('editMobile').value.trim(), email = document.getElementById('editEmail').value.trim();
+            if (!window.TAA_DASH.validMobile(mobile)) return say("Enter a valid 10-digit mobile number.", false);
+            if (!window.TAA_DASH.validEmail(email)) return say("Enter a valid email address.", false);
+            const old = { m: window.currentUser.mobile, e: window.currentUser.email };
+            window.currentUser.mobile = mobile; window.currentUser.email = email;
+            if (await window.saveUserToCloud()) { say("Saved.", true); window.populateDashboard(); }
+            else { window.currentUser.mobile = old.m; window.currentUser.email = old.e; say("Could not save. Please try again.", false); }
         };
 
         window.saveUserToCloud = async function() {
-            if (!window.currentDocId || !window.db) {
-                alert("Not connected to TAA secure servers. Please refresh and try again.");
-                return;
-            }
+            if (!window.currentDocId || !window.db) return false;
             try {
                 const docRef = doc(window.db, "users", window.currentDocId);
                 await updateDoc(docRef, {
@@ -562,14 +577,17 @@
                 await updateDoc(publicRef, {
                     current_coach_id: window.currentUser.current_coach_id || null
                 });
+                return true;
             } catch (e) {
                 console.error("Failed to save changes:", e);
-                alert("Error saving data to the cloud.");
+                return false;
             }
         };
     </script>
 
     <div id="footer-container"></div>
+<script src="calendar-data.js"></script>
+<script src="dash-extras.js"></script>
 <script src="dash.js?v=2" defer></script>
 </body>
 </html>
