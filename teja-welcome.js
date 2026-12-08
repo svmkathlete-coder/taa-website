@@ -18,12 +18,11 @@
     if(done)return;done=true;timers.forEach(clearTimeout);
     root.classList.add('out');
     document.documentElement.style.overflow='';
-    try{if(vid)vid.pause()}catch(e){}
-    setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root)},1600);
+    setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root)},2400);
   }
   var quick=(mode==='quick');
   root.className='tj';root.setAttribute('role','dialog');root.setAttribute('aria-label','Welcome to Telangana Athletics Association');
-  root.innerHTML='<canvas class="tj-bg" width="64" height="36" aria-hidden="true"></canvas><video muted playsinline preload="auto" poster="'+BASE+(quick?'qposter.jpg':'poster.jpg')+'"><source src="'+BASE+'intro.mp4'+(quick?'#t=4.4':'')+'" type="video/mp4"></video>'
+  root.innerHTML='<canvas class="tj-bg" width="64" height="36" aria-hidden="true"></canvas><video muted playsinline preload="auto" poster="'+BASE+(quick?'qposter.jpg':'poster.jpg')+'"><source src="'+BASE+'intro.mp4'+(quick?'#t=4.2':'')+'" type="video/mp4"></video>'
    +'<div class="tj-shine"></div>'
    +(quick?'':'<button type="button" class="tj-btn tj-snd" aria-label="Turn sound on">Sound on</button>')
    +'<button type="button" class="tj-btn tj-skip">Skip</button>'
@@ -36,8 +35,11 @@
   root.addEventListener('click',finish);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')finish()});
   vid=root.querySelector('video');
-  var T1=4.7,T2=5.7,T3=6.8;
-  if(quick){T1=4.9;T2=5.4;T3=5.9;vid.addEventListener('loadedmetadata',function(){try{vid.currentTime=4.4}catch(e){}})}
+  /* WELCOME TO arrives with the namaskar sparkles; the logo and name land with the folded-arms pose */
+  var T1=8.6,T2=9.4,T3=11.3,QS=quick?4.2:0;
+  /* return visits start at the namaskar; the film stays hidden until it is there, even if the seek is late */
+  function qseek(){try{if(vid.currentTime<QS-0.3)vid.currentTime=QS}catch(e){}}
+  if(quick){if(vid.readyState>=1)qseek();vid.addEventListener('loadedmetadata',qseek);vid.addEventListener('playing',qseek)}
   /* Wide laptop screens: the backdrop beside the film is a live, blurred copy of the film itself */
   var bg=root.querySelector('.tj-bg'),bx=bg.getContext('2d');
   function paintBg(){
@@ -51,7 +53,7 @@
   }
   requestAnimationFrame(paintBg);
   /* Tall phone screens only show a slice of the wide film, so follow Teja across the frame */
-  var CX=[0.463, 0.462, 0.461, 0.462, 0.462, 0.462, 0.463, 0.465, 0.466, 0.466, 0.462, 0.46, 0.458, 0.457, 0.457, 0.458, 0.459, 0.459, 0.454, 0.446, 0.436, 0.423, 0.403, 0.383, 0.367, 0.355, 0.344, 0.335, 0.328, 0.326, 0.325, 0.323, 0.323, 0.322, 0.322, 0.322, 0.322, 0.321, 0.321, 0.32, 0.32, 0.323, 0.326, 0.33, 0.335, 0.34, 0.345, 0.348, 0.35, 0.35, 0.352, 0.353, 0.354, 0.355, 0.357, 0.358, 0.358, 0.359, 0.359, 0.358, 0.357, 0.355, 0.354, 0.354, 0.353, 0.353, 0.354, 0.354, 0.355, 0.356, 0.357, 0.358, 0.358, 0.359, 0.36, 0.361, 0.361, 0.362, 0.363, 0.364, 0.364, 0.365, 0.365, 0.366, 0.366];
+  var CX=[0.469,0.468,0.468,0.468,0.467,0.467,0.466,0.466,0.465,0.464,0.463,0.462,0.460,0.458,0.455,0.451,0.447,0.442,0.437,0.431,0.424,0.416,0.408,0.400,0.392,0.384,0.376,0.369,0.362,0.356,0.350,0.346,0.342,0.339,0.336,0.334,0.334,0.336,0.339,0.344,0.349,0.355,0.359,0.363,0.365,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366,0.366];
   function follow(){
     if(done)return;
     var vw=root.clientWidth,vh=root.clientHeight,wd=vh*16/9;
@@ -69,10 +71,14 @@
     if(t>=T1&&shown<1){shown=1;root.classList.add('s1')}
     if(t>=T2&&shown<2){shown=2;root.classList.add('s2')}
     if(t>=T3&&shown<3){shown=3;root.classList.add('s3')}});
-  vid.addEventListener('ended',function(){root.classList.add('s1','s2','s3');later(finish,quick?1900:2700)});
+  /* start the fade while the film is still moving, so it melts into the page */
+  vid.addEventListener('timeupdate',function(){if(vid.duration&&vid.currentTime>=vid.duration-2.3){root.classList.add('s1','s2','s3');finish()}});
+  vid.addEventListener('ended',function(){root.classList.add('s1','s2','s3');finish()});
   vid.addEventListener('error',finish);
+  function showv(){if(vid.currentTime>=QS-0.3)root.classList.add('on')}
+  vid.addEventListener('timeupdate',showv);
   vid.addEventListener('playing',function(){
-    root.classList.add('on');
+    showv();
     if(!quick){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}
   });
   var p=vid.play();if(p&&p.catch)p.catch(finish);

@@ -1,6 +1,6 @@
 /* Welcome film (home page opening). Plays in full once a week; a short version on other visits. */
 .tj{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:30000;background:#04202b;overflow:hidden;opacity:1;cursor:pointer}
-.tj.out{opacity:0;pointer-events:none;transition:opacity 1.4s cubic-bezier(.4,0,.3,1)}
+.tj.out{opacity:0;pointer-events:none;transition:opacity 2.2s cubic-bezier(.4,0,.3,1)}
 .tj video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:33% 0%;opacity:0;transition:opacity .8s ease}.tj.on video,.tj.on .tj-still{opacity:1}
 .tj::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 35% 45%,transparent 55%,rgba(2,12,20,.55) 100%)}
 .tj-bg{display:none;position:absolute;left:-6%;top:-6%;width:112%;height:112%;filter:blur(22px) saturate(1.05)}
