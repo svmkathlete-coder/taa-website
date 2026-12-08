@@ -362,7 +362,7 @@ async function officialLookup(uid, typedName, req) {
     try {
       const p = dec(await get('https://indianathletics.in/technical-official-view/?id=' + hit.id));
       level = (p.match(/LEVEL\s+([A-Z][A-Za-z0-9 .\-]{1,30}?)\s+AGE/i) || [])[1] || '';
-      state = (p.match(/GENDER\s+\w+\s+STATE\s+([A-Za-z &.\-]{2,40}?)\s+Athletics Federation/) || p.match(/\bSTATE\s+([A-Z][a-z][A-Za-z &.\-]{1,38}?)\s+Athletics Federation/) || [])[1] || '';
+      state = (p.match(/Gender\s+\w+\s+State\s+([A-Za-z &.\-]{2,40}?)\s+Athletics Federation/i) || [])[1] || '';
     } catch (_) {}
     out = { found: true, format: true, name: clean(hit.name.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()), 80), level: clean(level, 30), state: clean(state, 40), afiId: hit.id };
   }
