@@ -279,7 +279,7 @@ exports.removeMember = functions.region('asia-south1').runWith({ secrets: ['BREV
  * so it is rate-limited per visitor and every answer is kept for 3 days to keep traffic to the AFI site small.
  * It only returns what the AFI page itself shows publicly: name, state and age group.
  */
-exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 5, timeoutSeconds: 20, memory: '256MB' }).https.onRequest(async (req, res) => {
+exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 5, timeoutSeconds: 40, memory: '256MB' }).https.onRequest(async (req, res) => {
   res.set('Access-Control-Allow-Origin', '*');
   if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST'); res.set('Access-Control-Allow-Headers', 'Content-Type'); return res.status(204).send(''); }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
@@ -294,7 +294,7 @@ exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 5,
     const cached = await cacheRef.get();
     if (cached.exists && Date.now() - cached.get('at') < 3 * 24 * 3600 * 1000) return res.json(Object.assign({ ok: true }, cached.get('r')));
 
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 30000);
     let html;
     try {
       const r = await fetch('https://indianathletics.in/athlete-profiles/?aq=' + encodeURIComponent(uid),
