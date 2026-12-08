@@ -23,7 +23,7 @@
 
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
-    <script src="calendar-download.js?v=1"></script>
+    <script src="calendar-download.js?v=5"></script>
     <script src="district-colors.js"></script>
     <script src="navbar.js"></script>
 
@@ -110,7 +110,7 @@
         function level(m) {
             const t = name(m);
             if (/camp/i.test(t)) return 'camp';
-            if (/indian athletics series|south zone/i.test(t)) return 'national';
+            if (/indian athletics series/i.test(t)) return 'national';
             return 'state';
         }
         const LV = { state: 'State', national: 'National', camp: 'Camp' };

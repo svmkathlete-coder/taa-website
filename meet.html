@@ -106,7 +106,7 @@
             document.getElementById('mv').textContent = [m.venue, m.fullDate].filter(Boolean).join('  ·  ');
             document.getElementById('chips').innerHTML = '<span class="mp-chip' + (on ? ' live' : '') + '">' + (cancelled ? 'Cancelled' : on ? 'Live now' : held ? 'Completed' : (m.status === 'Postponed' ? 'Postponed' : 'Upcoming')) + '</span><span class="mp-chip">Season ' + esc(m.categoryYear) + '–' + String(+m.categoryYear + 1).slice(2) + '</span>';
             const dOnly = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), days = Math.round((dOnly(r.end) - dOnly(r.start)) / 86400000) + 1;
-            let h = '<div class="mp-facts"><div><span>Date</span><b>' + esc(m.fullDate || m.date || '') + '</b></div><div><span>Venue</span><b>' + esc(m.venue || 'To be announced') + '</b></div><div><span>Days</span><b>' + days + '</b></div><div><span>Level</span><b>' + (/indian athletics series|south zone/i.test(t) ? 'National' : /camp/i.test(t) ? 'Camp' : 'State') + '</b></div></div>';
+            let h = '<div class="mp-facts"><div><span>Date</span><b>' + esc(m.fullDate || m.date || '') + '</b></div><div><span>Venue</span><b>' + esc(m.venue || 'To be announced') + '</b></div><div><span>Days</span><b>' + days + '</b></div><div><span>Level</span><b>' + (/indian athletics series/i.test(t) ? 'National' : /camp/i.test(t) ? 'Camp' : 'State') + '</b></div></div>';
             if (!held && !cancelled && !on) {
                 const left = Math.ceil((r.start - now) / 86400000);
                 h += '<p class="mp-cd">' + (left <= 0 ? 'Today' : left === 1 ? 'Tomorrow' : 'In ' + left + ' days') + '</p>';
