@@ -43,35 +43,38 @@
         return '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n') + '\r\n';
     }
     function pdfHtml(list, y) {
-        var lab = CAL.seasonLabel(y), DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
-        var groups = [], cur = null;
-        list.forEach(function (m, i) {
+        var lab = CAL.seasonLabel(y), DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'], MS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+        var groups = [], cur = null, O = location.origin;
+        list.forEach(function (m) {
             var r = CAL.range(m), key = r.start.getFullYear() + '-' + r.start.getMonth();
             if (!cur || cur.key !== key) { cur = { key: key, label: MON[r.start.getMonth()] + ' ' + r.start.getFullYear(), rows: [] }; groups.push(cur); }
-            var a = r.start, b = r.end, same = a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
-            var day = same ? p2(a.getDate()) : (a.getMonth() === b.getMonth() ? p2(a.getDate()) + '–' + p2(b.getDate()) : p2(a.getDate()) + ' ' + MS[a.getMonth()] + ' – ' + p2(b.getDate()) + ' ' + MS[b.getMonth()]);
-            var dow = same ? DOW[a.getDay()] : (a.getMonth() === b.getMonth() ? DOW[a.getDay()] + ' – ' + DOW[b.getDay()] : '');
-            cur.rows.push('<div class="r"><div class="d"><b>' + day + '</b><span>' + dow + '</span></div><div class="m"><div class="t">' + esc(name(m)) + '</div><div class="v">' + esc(m.venue || '') + '</div></div></div>');
+            var a = r.start, b = r.end, same = a.getDate() === b.getDate() && a.getMonth() === b.getMonth(), sm = a.getMonth() === b.getMonth();
+            var day = same ? String(a.getDate()) : sm ? a.getDate() + '–' + b.getDate() : a.getDate() + ' ' + MS[a.getMonth()] + ' –<br>' + b.getDate() + ' ' + MS[b.getMonth()];
+            var dow = same ? DOW[a.getDay()] : sm ? DOW[a.getDay()] + ' – ' + DOW[b.getDay()] : '';
+            cur.rows.push('<div class="r"><div class="d' + (same || sm ? '' : ' x') + '"><b>' + day + '</b><span>' + dow + '</span></div><div class="m"><div class="t">' + esc(name(m)) + '</div><div class="v">' + esc(m.venue || '') + '</div></div></div>');
         });
         var body = groups.map(function (g) { return '<section><h2>' + g.label + '</h2>' + g.rows.join('') + '</section>'; }).join('');
-        var logo = location.origin + '/media/teja/welcome/logo-round.png';
+        var lanes = ''; for (var i = 0; i < 7; i++) { lanes += '<path d="M' + (128 + i * 6) + ' 70 C' + (158 + i * 6) + ' 34 ' + (190 + i * 6) + ' 8 ' + (270 + i * 6) + ' -6" fill="none" stroke="' + (i % 2 ? '#fff' : '#FF8C00') + '" stroke-width="' + (i % 2 ? .35 : 2.2) + '" opacity="' + (i % 2 ? .55 : 1) + '"/>'; }
         return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>TAA Competition Calendar ' + lab + '</title><style>' +
+            '@font-face{font-family:D;font-weight:900;src:url(' + O + '/fonts/big-shoulders-display-latin-900-normal.woff2)}@font-face{font-family:D;font-weight:700;src:url(' + O + '/fonts/big-shoulders-display-latin-700-normal.woff2)}' +
+            '@font-face{font-family:S;font-weight:400;src:url(' + O + '/fonts/ibm-plex-sans-latin-400-normal.woff2)}@font-face{font-family:S;font-weight:600;src:url(' + O + '/fonts/ibm-plex-sans-latin-600-normal.woff2)}@font-face{font-family:S;font-weight:700;src:url(' + O + '/fonts/ibm-plex-sans-latin-700-normal.woff2)}' +
             '@page{size:A4 portrait;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
-            'body{font:12px/1.35 "Liberation Sans",Arial,Helvetica,sans-serif;color:#14213D;margin:0}.pg{padding:0 14mm 6mm;overflow:hidden}' +
-            '.b{padding:10px 14mm}.b button{font:600 13px Arial;padding:8px 16px;background:#14213D;color:#fff;border:0;cursor:pointer}' +
-            '.top{background:#14213D;color:#fff;padding:8mm 14mm 5mm;margin:0 -14mm 4mm;display:flex;align-items:center;gap:16px;border-bottom:5px solid #FF8C00}' +
-            '.top img{width:62px;height:62px;background:#fff;border-radius:50%;padding:2px}.top small{display:block;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#C9D2E6}' +
-            '.top h1{margin:3px 0 0;font-size:27px;line-height:1.05;font-weight:700;letter-spacing:.01em}.top .s{margin-left:auto;text-align:right;font-size:11px;color:#C9D2E6}.top .s b{display:block;font-size:26px;color:#fff;line-height:1}' +
-            'section{break-inside:avoid;margin-bottom:2.6mm}h2{margin:0 0 1px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#14213D;border-bottom:2px solid #14213D;padding-bottom:3px}' +
-            '.r{display:grid;grid-template-columns:32mm 1fr;gap:4mm;padding:3px 0;border-bottom:.5pt solid #D5DAE5;break-inside:avoid}' +
-            '.d b{display:block;font-size:15px;line-height:1.1;font-weight:700}.d span{display:block;font-size:10px;color:#6A7490;margin-top:1px;text-transform:uppercase;letter-spacing:.06em}' +
-            '.t{font-weight:700;font-size:12.5px}.v{color:#4A5570;font-size:11px;margin-top:1px}' +
-            '.l{font-size:9px;letter-spacing:.1em;text-transform:uppercase;text-align:right;color:#6A7490;padding-top:3px;font-weight:700}.l-national{color:#C25E00}' +
-            '.f{margin-top:2mm;font-size:10px;color:#6A7490;display:flex;justify-content:space-between;border-top:.5pt solid #D5DAE5;padding-top:6px}' +
-            '@media print{.b{display:none}}</style></head><body><div class="b"><button onclick="window.print()">Print or save as PDF</button></div><div class="pg">' +
-            '<div class="top"><img src="' + logo + '" alt=""><div><small>Telangana Athletics Association</small><h1>Competition Calendar<br>' + lab + '</h1></div><div class="s"><b>' + list.length + '</b>meets<br>' + CAL.seasonSpan(y) + '</div></div>' + body +
-            '<div class="f"><span>Dates may change. Check the latest circular at telanganaathletics.in</span><span>Printed ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div></div>' +
-            '<script>window.onload=function(){setTimeout(function(){window.print()},500)}<\/script></body></html>';
+            'body{font:11px/1.35 S,"Liberation Sans",Arial,sans-serif;color:#0A1B3D;margin:0}.b{padding:10px 14mm}.b button{font:600 13px Arial;padding:8px 16px;background:#0A1B3D;color:#fff;border:0;cursor:pointer}' +
+            '.top{position:relative;background:#0A1B3D;color:#fff;height:62mm;overflow:hidden;padding:9mm 14mm 0}.top svg{position:absolute;right:0;top:0;width:210mm;height:62mm}' +
+            '.top .lg{display:flex;align-items:center;gap:9px;position:relative}.top img{width:34px;height:34px;background:#fff;border-radius:50%;padding:1px}.top small{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase}' +
+            '.top h1{position:relative;margin:7mm 0 0;font:900 52px/.92 D,Impact,sans-serif;text-transform:uppercase;letter-spacing:.005em}.top h1 em{font-style:normal;color:#FF8C00}' +
+            '.top p{position:relative;margin:3mm 0 0;font-size:11px;color:#D8E0F0}' +
+            '.pg{padding:7mm 14mm 6mm}.cols{column-count:2;column-gap:11mm}section{break-inside:avoid;margin-bottom:5mm}' +
+            'h2{margin:0 0 2px;font:700 10px S;letter-spacing:.16em;text-transform:uppercase;color:#0A1B3D;border-bottom:2px solid #FF8C00;padding-bottom:3px}' +
+            '.r{display:grid;grid-template-columns:19mm 1fr;gap:3mm;padding:5px 0;border-bottom:.5pt solid #D5DAE5;break-inside:avoid}' +
+            '.d b{display:block;font:900 24px/1 D,Impact,sans-serif;color:#0A1B3D}.d.x b{font-size:15px;line-height:1.05}.d span{display:block;font-size:8.5px;letter-spacing:.08em;color:#6A7490;margin-top:2px}' +
+            '.t{font-weight:700;font-size:11.5px;line-height:1.25}.v{color:#4A5570;font-size:10px;margin-top:2px}' +
+            '.f{margin-top:2mm;font-size:9.5px;color:#6A7490;display:flex;justify-content:space-between;border-top:.5pt solid #D5DAE5;padding-top:6px}' +
+            '@media print{.b{display:none}}</style></head><body><div class="b"><button onclick="window.print()">Print or save as PDF</button></div>' +
+            '<div class="top"><svg viewBox="0 0 210 62" preserveAspectRatio="none">' + lanes + '</svg><div class="lg"><img src="' + O + '/media/teja/welcome/logo-round.png" alt=""><small>Telangana Athletics Association</small></div>' +
+            '<h1>Competition<br>Calendar <em>' + lab + '</em></h1><p>' + CAL.seasonSpan(y) + ' · ' + list.length + ' meets</p></div>' +
+            '<div class="pg"><div class="cols">' + body + '</div><div class="f"><span>Dates may change. Check the latest circular at telanganaathletics.in</span><span>Printed ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div></div>' +
+            '<script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print()},300)})}<\/script></body></html>';
     }
     function save(text, type, file) {
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: type })); a.download = file;
