@@ -224,6 +224,7 @@ async function openMember(id) {
           <div class="pm-row" style="margin-top:14px;">
             <select id="pmStatus" class="form-control" style="max-width:170px;padding:8px;">${statusOpts}</select>
             <button class="pm-btn" onclick="window.TAA_PEOPLE.setStatus('${esc(id)}')">Save status</button>
+            ${u.role === 'Athlete' && u.afi_uid ? `<button class="pm-btn" data-afi="${esc(u.afi_uid)}" data-name="${esc(fullName(u))}" onclick="window.TAA_PEOPLE.afiCheck(this)">Check AFI UID</button>` : ''}
             <button class="pm-btn red" id="pmRemove" data-id="${esc(id)}" data-name="${esc(fullName(u))}" data-afi="${esc(u.afi_uid || '')}" onclick="window.removeMember(this)">Remove member</button>
           </div>
           <div class="pm-msg" id="pmMsg"></div>
@@ -295,8 +296,22 @@ function renderDuplicates() {
 }
 function dismiss(key) { const s = dismissed(); if (s.has(key)) s.delete(key); else s.add(key); saveDismissed(s); renderDuplicates(); }
 
+// Admin: look a member's AFI UID up on the public Indian Athletics athlete search.
+async function afiCheck(btn) {
+  const uid = btn.dataset.afi, name = btn.dataset.name || '', old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Checking...';
+  try {
+    const o = await fetch('https://asia-south1-taa-portal-v3.cloudfunctions.net/checkAfiUid', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ uid }) }).then(r => r.json());
+    if (!o.ok) alert('Indian Athletics could not be reached. Try again in a minute.');
+    else if (o.format === false) alert(`${uid} is not an AFI UID (an AFI UID is 4 letters and 6 numbers). Ask ${name} for the UID printed on their AFI ID.`);
+    else if (!o.found) alert(`${uid} was not found on Indian Athletics.`);
+    else alert(`${uid} on Indian Athletics:\n${o.name}\n${[o.state, o.group].filter(Boolean).join(' · ')}\n\nRegistered here as: ${name}`);
+  } catch (e) { alert('Indian Athletics could not be reached. Try again in a minute.'); }
+  btn.disabled = false; btn.textContent = old;
+}
+
 window.TAA_PEOPLE = {
-  open: openMember, compare, close, setStatus, setUsers, loadDuplicates, renderDuplicates, dismiss,
+  afiCheck, open: openMember, compare, close, setStatus, setUsers, loadDuplicates, renderDuplicates, dismiss,
   flagCount: (id) => pairsFor(id).length,
   flagLevel: (id) => { const p = pairsFor(id); return p.length ? p[0].level : ''; },
   firstPair: (id) => { const p = pairsFor(id); return p.length ? p[0] : null; }
