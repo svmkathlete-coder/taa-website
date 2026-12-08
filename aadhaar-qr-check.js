@@ -35,14 +35,14 @@ async function readQr(source) {
 }
 
 const CSS = `
-.aq{margin:10px 0 4px;padding:12px 14px;border:1px solid #d6dbe6;border-radius:8px;background:#f7f9fc;font-size:.92em;line-height:1.45;color:#1d2a44}
+.aq{margin:10px 0 4px;padding:14px 16px;border:2px solid #0A1428;border-left-width:6px;border-radius:0;background:#f7f9fc;font-size:.92em;line-height:1.45;color:#1d2a44}
 .aq b{font-weight:700}.aq-st{display:flex;gap:8px;align-items:flex-start;margin-top:6px}
-.aq-dot{flex:0 0 10px;height:10px;border-radius:50%;margin-top:5px;background:#9aa4b5}
-.aq.ok{border-color:#2e9d5b;background:#eef9f2}.aq.ok .aq-dot{background:#2e9d5b}
-.aq.warn{border-color:#d99a1e;background:#fff8ea}.aq.warn .aq-dot{background:#d99a1e}
+.aq-dot{flex:0 0 10px;height:10px;margin-top:5px;background:#9aa4b5}
+.aq.ok{border-color:#059669;background:#eef9f2}.aq.ok .aq-dot{background:#2e9d5b}
+.aq.warn{border-color:#D97706;background:#fff8ea}.aq.warn .aq-dot{background:#d99a1e}
 .aq-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.aq-btn{font:inherit;font-weight:600;padding:7px 12px;border-radius:6px;border:1px solid #1d3d8f;background:#fff;color:#1d3d8f;cursor:pointer}
-.aq-btn:hover{background:#1d3d8f;color:#fff}
+.aq-btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:0;border:2px solid #0A1428;background:#fff;color:#0A1428;cursor:pointer}
+.aq-btn:hover{background:#0A1428;color:#fff}
 .aq label.aq-btn,.aq .aq-btn{text-transform:none;letter-spacing:normal;font-size:.95em;display:inline-block;margin:0}
 .aq-note{margin-top:8px;color:#5b6577;font-size:.88em}
 .aq-cam{position:fixed;inset:0;z-index:9999;background:rgba(6,14,30,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}

@@ -13,91 +13,15 @@
     <meta property="og:title" content="Athlete Registration - TAA">
     <meta property="og:description" content="Register as an athlete with the Telangana Athletics Association.">
     <title>Athlete Registration - TAA</title>
-    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="taa.css?v=12">
+    <link rel="stylesheet" href="register.css?v=1">
+    <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <script type="module" src="firebase-init.js"></script>
     <script type="module" src="event-master.js"></script>
 
-    <style>
-        :root {
-            --primary: #0056b3;
-            --secondary: #35CAFE;
-            --accent: #FF8C00;
-            --white: #ffffff;
-            --dark-blue: #001a35;
-        }
 
-        /* Gold Standard Layout */
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Open Sans', sans-serif; background: #f4f7f6; color: #333; line-height: 1.6; }
 
-        /* --- Standard TAA Navigation Styles for navbar.js --- */
-        .navbar { background: var(--white); box-shadow: 0 4px 20px rgba(0,0,0,0.08); position: sticky; top: 0; z-index: 9999; padding: 5px 0; }
-        .nav-container { max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
-        .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-        .nav-logo img { width: 55px; height: 55px; }
-        .logo-text { display: flex; flex-direction: column; }
-        .main-title { color: var(--primary); font-weight: 800; font-size: 1.1em; line-height: 1; font-family: 'Montserrat'; }
-        .sub-title { color: #64748b; font-weight: 600; font-size: 0.75em; letter-spacing: 1px; }
-        .nav-menu { display: flex; list-style: none; gap: 15px; align-items: center; margin: 0; padding: 0; }
-        .nav-menu li { position: relative; }
-        .nav-menu a { text-decoration: none; color: #1a1a1a; font-weight: 700; font-size: 0.82em; transition: 0.3s; padding: 15px 5px; font-family: 'Montserrat'; text-transform: uppercase; display: block; }
-        .nav-menu a:hover { color: var(--accent); }
-        .dropdown-content { display: none; position: absolute; background-color: var(--white); min-width: 220px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); z-index: 1; top: 100%; left: 0; border-top: 3px solid var(--accent); }
-        .dropdown-content a { color: #333; padding: 12px 16px; text-decoration: none; display: block; text-transform: none; font-size: 0.85em; border-bottom: 1px solid #f1f1f1; }
-        .dropdown-content a:hover { background-color: #f9f9f9; color: var(--primary); }
-        .dropdown:hover .dropdown-content { display: block; }
-        .ors-btn { background: var(--primary) !important; color: white !important; padding: 10px 22px !important; border-radius: 50px; margin-left: 10px; box-shadow: 0 4px 12px rgba(0, 86, 179, 0.2); display: inline-block !important; }
-        @media (max-width: 768px) { .nav-menu { display: none; } }
-
-        /* Stepper UI */
-        .stepper-container { position: relative; max-width: 400px; margin: 40px auto; }
-        .progress-line { position: absolute; top: 50%; left: 0; right: 0; height: 4px; background: #ddd; transform: translateY(-50%); z-index: 1; }
-        .progress-line-fill { position: absolute; top: 0; left: 0; height: 100%; width: 0%; background: #28a745; transition: 0.4s ease; }
-        .stepper { display: flex; justify-content: space-between; position: relative; z-index: 2; }
-        .step { width: 45px; height: 45px; border-radius: 50%; background: #fff; border: 3px solid #ddd; display: flex; align-items: center; justify-content: center; font-weight: bold; transition: 0.4s; color: #888; }
-        .step.active { border-color: #FF8C00; color: #FF8C00; }
-        .step.completed { background: #28a745; border-color: #28a745; color: white; }
-
-        /* Hero Styling */
-        .hero { background: linear-gradient(135deg, #35CAFE 0%, #0056b3 100%); color: white; padding: 40px 20px; text-align: center; }
-        .hero-content { display: flex; align-items: center; justify-content: center; max-width: 1200px; margin: 0 auto; gap: 30px; }
-        .hero-logo { width: 120px; height: 120px; background: white; border-radius: 50%; padding: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); object-fit: contain; }
-        .hero-text h1 { font-family: 'Montserrat', sans-serif; font-size: 2.2em; text-transform: uppercase; margin: 0; }
-
-        /* Form Styling */
-        .reg-container { max-width: 900px; margin: 0 auto 50px; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); border-top: 6px solid #FF8C00; }
-        .form-section { display: none; }
-        .form-section.active { display: block; }
-
-        h3 { font-family: 'Montserrat', sans-serif; color: #0056b3; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; margin-top: 20px; text-transform: uppercase; font-size: 1.1em; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .input-group { margin-bottom: 15px; }
-        label { display: block; font-weight: 700; font-size: 0.8em; margin-bottom: 8px; color: #555; text-transform: uppercase; }
-        input, select, textarea { width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; outline: none; transition: 0.3s; font-size: 0.95em; }
-        input:focus { border-color: #35CAFE; box-shadow: 0 0 8px rgba(53, 202, 254, 0.1); }
-
-        .disclaimer-box { background: #fef9e7; padding: 25px; border-radius: 10px; margin-top: 20px; border-left: 5px solid #f1c40f; }
-        .disclaimer-item { display: flex; align-items: flex-start; margin-bottom: 15px; font-size: 0.9em; line-height: 1.5; }
-        .disclaimer-item input { width: 20px; height: 20px; margin-right: 15px; cursor: pointer; flex-shrink: 0; }
-
-        .btn-row { display: flex; justify-content: space-between; margin-top: 40px; }
-        .btn { padding: 16px 45px; border: none; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 700; cursor: pointer; transition: 0.4s; text-transform: uppercase; letter-spacing: 1px; }
-        .btn-next { background: #0056b3; color: white; }
-        .btn-next:hover { background: #FF8C00; transform: translateY(-2px); }
-        .btn-next:disabled { background: #94a3b8; cursor: not-allowed; transform: none; }
-        .btn-prev { background: #888; color: white; }
-        .btn-prev:hover { background: #555; }
-
-        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    </style>
-<style>
-.afi-check{font-size:.86em;line-height:1.35;margin-top:6px;min-height:1.2em;display:flex;gap:7px;align-items:flex-start}
-.afi-check:empty{display:none}.afi-check i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff;margin-top:1px}
-.afi-check.ok{color:#047857}.afi-check.ok i{background:#059669}.afi-check.bad{color:#b91c1c}.afi-check.bad i{background:#dc2626}
-.afi-check.warn{color:#92400e}.afi-check.warn i{background:#d97706}.afi-check.wait{color:#64748b}.afi-check.wait i{background:#94a3b8}
-#reg_afi_uid.afi-ok{border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.15)}#reg_afi_uid.afi-bad{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
-</style>
 <script>
 /* Live AFI UID check: looks the UID up on the public Indian Athletics athlete search (through the TAA server) and shows whose it is. */
 (function () {
@@ -149,33 +73,41 @@
     <div id="navbar-container"></div>
     <script src="navbar.js"></script>
 
-    <header class="hero">
-        <div class="hero-content">
-            <a href="/"><img src="LOGO.jfif" alt="TAA Logo" class="hero-logo"></a>
-            <div class="hero-text">
-                <h1>Athlete Registration</h1>
-                <p>Telangana Athletics Association</p>
-            </div>
-        </div>
-    </header>
-
-    <div class="stepper-container">
-        <div class="progress-line"><div class="progress-line-fill" id="line-fill"></div></div>
-        <div class="stepper">
-            <div class="step active" id="s1">1</div>
-            <div class="step" id="s2">2</div>
-        </div>
-    </div>
-
-    <div class="reg-container">
-        <form id="regForm">
+    <main class="rg" id="top">
+    <div class="rg-in">
+        <nav class="rg-crumb" aria-label="Breadcrumb"><a href="index.html">Home</a><i>/</i><a href="join">Join TAA</a><i>/</i><span>Athlete</span></nav>
+        <div class="rg-g">
+            <aside class="rg-p">
+                <svg class="lns" viewBox="0 0 600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="rotate(-12 300 450)" stroke="rgba(255,255,255,.10)" stroke-width="3" fill="none"><ellipse cx="560" cy="980" rx="420" ry="300"/><ellipse cx="560" cy="980" rx="480" ry="350"/><ellipse cx="560" cy="980" rx="540" ry="400"/><ellipse cx="560" cy="980" rx="600" ry="450"/></g></svg>
+                <div class="rg-l">Join TAA · Athlete</div>
+                <h1>Athlete<br>registration</h1>
+                <p>About 10 minutes. Register once; TAA checks your birth certificate and approves you in 7 to 15 days.</p>
+                <ol class="rg-steps">
+                    <li class="step active" id="s1"><b>01</b><span>About you<small>Name, birth date, contact, district</small></span></li>
+                    <li class="step" id="s2"><b>02</b><span>Athletics and account<small>AFI UID, events, password, documents</small></span></li>
+                </ol>
+                <div class="rg-bar"><i id="line-fill"></i></div>
+                <div class="rg-kr">Keep ready</div>
+                <ul>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>Your AFI UID (4 letters and 6 numbers)</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>Birth certificate, photo or PDF</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>Aadhaar number and a photo of the card</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>A passport-size photograph</li>
+                    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>Parent or guardian's name, if you are under 18</li>
+                </ul>
+                <div class="rg-help">Already registered? <a href="login">Sign in</a> · Stuck? <a href="contact">Ask TAA</a></div>
+            </aside>
+            <div class="rg-f">
+                <form id="regForm">
             <div class="form-section active" id="step1">
-                <h3>Personal Information</h3>
+                <h2 class="rg-h">About you</h2>
+                <p class="rg-sub">Enter your details exactly as they appear on your birth certificate and Aadhaar card.</p>
+                <h3>Personal information</h3>
                 <div class="grid">
                     <div class="input-group"><label>First Name*</label><input type="text" name="first_name" required></div>
                     <div class="input-group"><label>Last Name*</label><input type="text" name="last_name" required></div>
                     <div class="input-group"><label>Father's Name*</label><input type="text" name="father_name" maxlength="80" required></div>
-                    <div class="input-group"><label>Date of Birth* <small style="font-weight:400; color:#888;">(as on your birth certificate - locked after registration)</small></label><input type="date" name="dob" required></div>
+                    <div class="input-group"><label>Date of birth* <small>As on your birth certificate. Locked once TAA verifies it.</small></label><input type="date" name="dob" required></div>
                     <div class="input-group">
                         <label>Gender*</label>
                         <select name="gender" required><option value="">Select</option><option>Male</option><option>Female</option></select>
@@ -187,7 +119,7 @@
                     <div class="input-group"><label>Aadhaar Number*</label><input type="text" name="aadhaar" maxlength="12" inputmode="numeric" autocomplete="off" placeholder="12 Digit Number" required></div>
                 </div>
 
-                <h3>Contact Information</h3>
+                <h3>Contact</h3>
                 <div class="grid">
                     <div class="input-group"><label>Mobile Number*</label><input type="tel" name="mobile" maxlength="10" required></div>
                     <div class="input-group">
@@ -197,12 +129,12 @@
                     </div>
                 </div>
 
-                <h3>Communication Address</h3>
+                <h3>Address and district</h3>
                 <div class="input-group"><label>Full Address*</label><textarea name="address" rows="2" required></textarea></div>
                 <div class="grid">
                     <div class="input-group">
                         <label>District*</label>
-                        <select name="district" required style="width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; outline: none; font-size: 0.95em;">
+                        <select name="district" required>
                             <option value="">Select District</option>
                             <option value="Adilabad">Adilabad</option>
                             <option value="Bhadradri Kothagudem">Bhadradri Kothagudem</option>
@@ -241,7 +173,7 @@
                     </div>
                     <div class="input-group">
                         <label>Academy (only if you train at one)</label>
-                        <select name="academy" id="reg_academy" style="width: 100%; padding: 12px; border: 2px solid #eee; border-radius: 8px; outline: none; font-size: 0.95em;">
+                        <select name="academy" id="reg_academy">
                             <option value="">I do not train at an academy</option>
                         </select>
                         <small style="display:block; margin-top:4px; color:#888; font-weight:600;">Your home district stays the one selected here. In a competition you can be entered by your academy or by your district, not both.</small>
@@ -251,12 +183,14 @@
 
                 <div class="btn-row">
                     <div></div>
-                    <button type="button" class="btn btn-next" onclick="window.nextStep()">Next Step</button>
+                    <button type="button" class="btn btn-next" onclick="window.nextStep()">Continue</button>
                 </div>
             </div>
 
             <div class="form-section" id="step2">
-                <h3>Athletic Details</h3>
+                <h2 class="rg-h">Athletics and account</h2>
+                <p class="rg-sub">Your AFI UID is checked with Indian Athletics as you type.</p>
+                <h3>Athletic details</h3>
                 <div class="grid">
                     <div class="input-group">
                         <label>AFI UID (Username)*</label>
@@ -267,15 +201,15 @@
                     <div class="input-group"><label>Weight (kg)</label><input type="number" name="weight"></div>
                 </div>
 
-                <h3>Your Events</h3>
+                <h3>Your events</h3>
                 <div class="input-group">
                     <label>Select up to 3 events*</label>
-                    <div id="eventsHint" style="font-size:0.85em; color:#888; margin-bottom:10px;">Based on the AFI rulebook for your age category and gender — complete Step 1 first.</div>
-                    <div id="eventsGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(170px,1fr)); gap:10px; max-height:240px; overflow-y:auto; padding:12px; border:2px solid #eee; border-radius:8px; background:#fafafa;"></div>
-                    <div id="eventsError" style="display:none; color:#ef4444; font-weight:700; font-size:0.85em; margin-top:8px;">Please select at least 1 event.</div>
+                    <div id="eventsHint" class="rg-note">Based on the AFI rulebook for your age category and gender — complete Step 1 first.</div>
+                    <div id="eventsGrid" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(190px,1fr)); gap:8px; max-height:280px; overflow-y:auto; padding:12px;"></div>
+                    <div id="eventsError" class="error-msg">Please select at least 1 event.</div>
                 </div>
 
-                <h3>Account Security</h3>
+                <h3>Password</h3>
                 <div class="grid">
                     <div class="input-group">
                         <label>Create Password*</label>
@@ -287,54 +221,48 @@
                     </div>
                 </div>
 
-                <h3>Document Uploads</h3>
+                <h3>Documents</h3>
                 <div class="grid">
                     <div class="input-group"><label>Photograph*</label><input type="file" name="photo" accept="image/*" required></div>
                     <div class="input-group"><label>Aadhaar Proof*</label><input type="file" name="doc" accept="image/*" required></div>
                     <div class="input-group"><label>Birth Certificate*</label><input type="file" name="dob_proof" accept="image/*,application/pdf" required></div>
                 </div>
-                <p style="font-size:0.8em; color:#888; margin-top:-10px;">Upload your birth certificate (photo or PDF, under 10 MB). TAA checks it against the date of birth you entered; once verified, the date of birth cannot be changed.</p>
-                <p style="font-size:0.8em; color:#888; margin-top:-10px;">These are uploaded securely and are visible only to you and TAA administrators.</p>
+                <p class="rg-note">Upload your birth certificate (photo or PDF, under 10 MB). TAA checks it against the date of birth you entered; once verified, the date of birth cannot be changed.</p>
+                <p class="rg-note">These are uploaded securely and are visible only to you and TAA administrators.</p>
 
                 <div class="disclaimer-box">
                     <div class="disclaimer-item"><input type="checkbox" required><span>I certify that all information is true to the best of my knowledge.</span></div>
                     <div class="disclaimer-item"><input type="checkbox" required><span>I agree to TAA Rules and Regulations.</span></div>
                     <div class="disclaimer-item"><input type="checkbox" name="consent_privacy" value="yes" required><span>I have read the <a href="privacy" target="_blank" rel="noopener">Privacy Notice</a> and I agree to TAA using my information as described there.</span></div>
-                    <div class="disclaimer-item" style="flex-direction:column; align-items:stretch; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:12px;">
+                    <div class="disclaimer-item rg-guard">
                         <strong style="margin-bottom:6px;">If you are under 18 (parent or guardian)</strong>
-                        <input type="text" name="guardian_name" maxlength="100" placeholder="Parent or guardian's full name" style="width:100%; height:auto; margin:0 0 8px; padding:10px; border:1px solid #cbd5e1; border-radius:6px;">
+                        <input type="text" name="guardian_name" maxlength="100" placeholder="Parent or guardian's full name">
                         <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer;"><input type="checkbox" name="consent_guardian" value="yes" style="width:20px; height:20px; margin:2px 0 0; flex-shrink:0;"><span>I am the parent or guardian. I have read the Privacy Notice and I agree to this registration.</span></label>
                     </div>
                 </div>
 
-                <div id="regError" class="error-msg" style="display:none; color:#ef4444; font-weight:700; background:#fee2e2; padding:12px; border-radius:8px; margin-top:15px;"></div>
+                <div id="regError" class="error-msg"></div>
 
                 <div class="btn-row">
-                    <button type="button" class="btn btn-prev" onclick="window.prevStep()">Previous</button>
-                    <button type="submit" class="btn btn-next" id="submitBtn">Submit</button>
+                    <button type="button" class="btn btn-prev" onclick="window.prevStep()">Back</button>
+                    <button type="submit" class="btn btn-next" id="submitBtn">Register</button>
                 </div>
             </div>
         </form>
-    </div>
-
-    <div id="successModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,10,30,0.85); z-index:10000; align-items:center; justify-content:center; backdrop-filter: blur(5px);">
-        <div style="background:white; padding:40px; border-radius:15px; text-align:center; max-width:450px; width:90%; border-top: 8px solid #28a745; box-shadow: 0 15px 35px rgba(0,0,0,0.2);">
-            <div style="width: 70px; height: 70px; background: #dcfce7; color: #28a745; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2em; margin: 0 auto 20px;">✓</div>
-            <h2 style="color:#28a745; font-family:'Montserrat', sans-serif; margin-bottom:15px; font-size:1.8em;">Registration Successful!</h2>
-            <p style="margin-bottom:20px; font-weight:600; color:#333;">Welcome to the Telangana Athletics Association.</p>
-
-            <div style="background:#f4f7f6; padding:20px; border-radius:10px; margin-bottom:25px; border: 1px solid #e2e8f0;">
-                <span style="display:block; font-size:0.85em; color:#64748b; text-transform:uppercase; font-weight:800; margin-bottom: 5px;">Your AFI UID:</span>
-                <strong id="popupUID" style="font-size:1.8em; color:#0056b3; font-family:'Montserrat', sans-serif; letter-spacing: 1px;"></strong>
             </div>
-
-            <p style="font-size:0.9em; color:#555; margin-bottom:12px; line-height: 1.5;">TAA will check your birth certificate and approve your registration. This usually takes <b>7 to 15 days</b>. You cannot be entered in competitions until then.</p>
-            <p style="font-size:0.9em; color:#555; margin-bottom:25px; line-height: 1.5;">You can log in any time with the <b>email</b> and <b>password</b> you just created to check where things stand.</p>
-
-            <button onclick="window.location.href='login'" class="btn btn-next" style="width:100%; padding: 15px; font-size: 1.1em;">Go to Secure Login ➞</button>
         </div>
     </div>
-
+    </main>
+    <div id="successModal" class="rg-done" role="dialog" aria-modal="true" aria-labelledby="doneH">
+        <div>
+            <div class="rg-l">Registration received</div>
+            <h2 id="doneH">Welcome to TAA</h2>
+            <p>Your account is created. TAA will now check your birth certificate and approve your registration, usually within <b>7 to 15 days</b>. You cannot be entered in competitions until then.</p>
+            <div class="rg-uid"><span>Your AFI UID</span><strong id="popupUID"></strong></div>
+            <p>Sign in at any time with the e-mail and password you just created to see where things stand.</p>
+            <a href="login">Go to sign in <span aria-hidden="true">&rarr;</span></a>
+        </div>
+    </div>
 <script type="module">
     import { createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
@@ -426,7 +354,7 @@
 
         hint.innerText = `Age category: ${result.category} — choose up to ${MAX_EVENTS} events.`;
         grid.innerHTML = result.list.map((e, i) => `
-            <label style="display:flex; align-items:center; gap:8px; font-weight:600; font-size:0.85em; text-transform:none; cursor:pointer; background:white; padding:8px 10px; border-radius:6px; border:1px solid #eee;">
+            <label>
                 <input type="checkbox" class="event-cb" value="${e.event}" data-group="${e.group}" style="width:16px; height:16px; margin:0;">
                 ${e.event} <span style="color:#aaa; font-weight:400;">(${e.group})</span>
             </label>
