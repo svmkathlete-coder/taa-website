@@ -1,5 +1,5 @@
 /* Welcome film (home page opening). Plays in full once a week; a short version on other visits. */
-.tj{position:fixed;inset:0;z-index:30000;background:#04202b;overflow:hidden;opacity:1;cursor:pointer}
+.tj{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:30000;background:#04202b;overflow:hidden;opacity:1;cursor:pointer}
 .tj.out{opacity:0;pointer-events:none;transition:opacity 1.4s cubic-bezier(.4,0,.3,1)}
 .tj video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:33% 0%;opacity:0;transition:opacity .8s ease}.tj.on video,.tj.on .tj-still{opacity:1}
 .tj::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 100% at 35% 45%,transparent 55%,rgba(2,12,20,.55) 100%)}
@@ -37,7 +37,7 @@
 @media (max-width:820px){
  .tj-n1{font-size:clamp(38px,13.5vw,72px);letter-spacing:.03em}.tj-n2{justify-content:center;font-size:clamp(10px,3vw,14px);letter-spacing:.22em;gap:8px}.s3 .tj-n2 i{width:clamp(14px,6vw,30px)}
  .tj video{object-position:30% 50%}
- .tj-words{left:0;width:100%;top:auto;bottom:11%;transform:none;text-align:center;padding:0 16px}
+ .tj-words{left:0;width:100%;top:auto;bottom:calc(11% + env(safe-area-inset-bottom,0px));transform:none;text-align:center;padding:0 16px}
  .tj-hi{font-size:clamp(44px,14vw,84px)}.tj-to{justify-content:center;margin:10px 0 0}
   .tj::after{background:linear-gradient(transparent 45%,rgba(2,12,20,.75) 100%)}
  .tj-snd{right:90px}
