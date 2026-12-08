@@ -271,3 +271,54 @@ exports.removeMember = functions.region('asia-south1').runWith({ secrets: ['BREV
     return res.json({ ok: false, error: 'could not remove' });
   }
 });
+
+/**
+ * checkAfiUid: looks an AFI UID up on the public Indian Athletics athlete search
+ * (indianathletics.in/athlete-profiles/?aq=UID) so the registration page can show, while the person types,
+ * whether the UID really exists and whose it is. No sign-in needed (it runs before an account exists),
+ * so it is rate-limited per visitor and every answer is kept for 3 days to keep traffic to the AFI site small.
+ * It only returns what the AFI page itself shows publicly: name, state and age group.
+ */
+exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 5, timeoutSeconds: 20, memory: '256MB' }).https.onRequest(async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST'); res.set('Access-Control-Allow-Headers', 'Content-Type'); return res.status(204).send(''); }
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const uid = String(body.uid || '').trim().toUpperCase();
+    if (!/^[A-Z]{4}\d{6}$/.test(uid)) return res.json({ ok: true, found: false, format: false });
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || 'x').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'x';
+    if (!(await allow('afi_ip_' + ip.replace(/[:.]/g, '_'), 40, 3600))) return res.json({ ok: false, error: 'too many checks, try again later' });
+
+    const cacheRef = db.collection('afi_uid_checks').doc(uid);
+    const cached = await cacheRef.get();
+    if (cached.exists && Date.now() - cached.get('at') < 3 * 24 * 3600 * 1000) return res.json(Object.assign({ ok: true }, cached.get('r')));
+
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+    let html;
+    try {
+      const r = await fetch('https://indianathletics.in/athlete-profiles/?aq=' + encodeURIComponent(uid),
+        { headers: { 'User-Agent': 'TAA-registration-check/1.0 (+https://telanganaathletics.in)', Accept: 'text/html' }, signal: ctl.signal });
+      if (!r.ok) throw new Error('AFI answered ' + r.status);
+      html = await r.text();
+    } finally { clearTimeout(timer); }
+
+    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li|a|span|h\d)>/gi, '\n').replace(/<[^>]+>/g, ' ')
+      .replace(/&amp;/g, '&').replace(/&#183;|&middot;/g, '·').replace(/&#8250;|&rsaquo;/g, '›').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ');
+    let out;
+    if (/NO ATHLETES FOUND/i.test(text)) out = { found: false, format: true };
+    else {
+      const m = text.match(/(\d+)\s*ATHLETES?\s+FOUND\s*\n([\s\S]{0,400})/i);
+      if (!m) throw new Error('AFI page layout not recognised');
+      const lines = m[2].split('\n').map(s => s.trim()).filter(Boolean);
+      const name = lines[0] || '', where = (lines[1] || '').split('·').map(s => s.trim()), masked = lines[2] || '';
+      const maskOk = masked.length >= 5 && masked.slice(0, 4).toUpperCase() === uid.slice(0, 4) && masked.slice(-1) === uid.slice(-1);
+      out = (+m[1] === 1 && maskOk) ? { found: true, format: true, name: clean(name, 80), state: clean(where[0], 40), group: clean(where[1], 20) } : { found: false, format: true };
+    }
+    await cacheRef.set({ at: Date.now(), r: out });
+    return res.json(Object.assign({ ok: true }, out));
+  } catch (err) {
+    functions.logger.warn('checkAfiUid failed', String(err && err.message || err));
+    return res.json({ ok: false, error: 'AFI site not reachable' });
+  }
+});

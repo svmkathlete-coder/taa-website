@@ -91,6 +91,58 @@
 
         @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
     </style>
+<style>
+.afi-check{font-size:.86em;line-height:1.35;margin-top:6px;min-height:1.2em;display:flex;gap:7px;align-items:flex-start}
+.afi-check:empty{display:none}.afi-check i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:12px;color:#fff;margin-top:1px}
+.afi-check.ok{color:#047857}.afi-check.ok i{background:#059669}.afi-check.bad{color:#b91c1c}.afi-check.bad i{background:#dc2626}
+.afi-check.warn{color:#92400e}.afi-check.warn i{background:#d97706}.afi-check.wait{color:#64748b}.afi-check.wait i{background:#94a3b8}
+#reg_afi_uid.afi-ok{border-color:#059669;box-shadow:0 0 0 3px rgba(5,150,105,.15)}#reg_afi_uid.afi-bad{border-color:#dc2626;box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+</style>
+<script>
+/* Live AFI UID check: looks the UID up on the public Indian Athletics athlete search (through the TAA server) and shows whose it is. */
+(function () {
+  var URL_ = 'https://asia-south1-taa-portal-v3.cloudfunctions.net/checkAfiUid', seq = 0, timer;
+  window.afiCheck = { uid: '', state: 'empty' };
+  function words(s) { return String(s || '').toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }); }
+  function nameMatches(afiName) {
+    var f = document.querySelector('[name=first_name]'), l = document.querySelector('[name=last_name]');
+    var mine = words((f && f.value) + ' ' + (l && l.value)), theirs = words(afiName);
+    if (!mine.length) return null;
+    return mine.some(function (w) { return theirs.indexOf(w) >= 0; });
+  }
+  function show(cls, icon, html) { var b = document.getElementById('afiCheck'), inp = document.getElementById('reg_afi_uid'); b.className = 'afi-check ' + cls; b.innerHTML = '<i>' + icon + '</i><span>' + html + '</span>'; inp.classList.toggle('afi-ok', cls === 'ok'); inp.classList.toggle('afi-bad', cls === 'bad'); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function judge() {
+    var c = window.afiCheck; if (c.state !== 'found' && c.state !== 'mismatch') return;
+    var m = nameMatches(c.name), where = [c.st, c.group].filter(Boolean).join(' · ');
+    if (m === false) { c.state = 'mismatch'; show('bad', '!', 'This UID belongs to <b>' + esc(c.name) + '</b>' + (where ? ' (' + esc(where) + ')' : '') + ' on Indian Athletics, not to the name you entered. Check your UID, or your name as written on your AFI ID.'); }
+    else { c.state = 'found'; show('ok', '✓', 'Found on Indian Athletics: <b>' + esc(c.name) + '</b>' + (where ? ' · ' + esc(where) : '') + (c.st && !/telangana/i.test(c.st) ? '<br><span style="color:#92400e">This UID is registered with ' + esc(c.st) + '. A transfer to Telangana needs TAA approval.</span>' : '')); }
+  }
+  function run() {
+    var inp = document.getElementById('reg_afi_uid'), v = inp.value.trim().toUpperCase(), my = ++seq;
+    window.afiCheck = { uid: v, state: 'empty' };
+    if (!v) { document.getElementById('afiCheck').innerHTML = ''; document.getElementById('afiCheck').className = 'afi-check'; inp.classList.remove('afi-ok', 'afi-bad'); return; }
+    if (/^\d+$/.test(v)) { window.afiCheck.state = 'bad'; return show('bad', '✕', 'That looks like a phone number. Your AFI UID has 4 letters and 6 numbers, for example ATSM123456.'); }
+    if (!/^[A-Z]{4}\d{6}$/.test(v)) { window.afiCheck.state = 'typing'; return show('wait', '…', 'An AFI UID is 4 letters followed by 6 numbers, for example ATSM123456.'); }
+    window.afiCheck.state = 'checking'; show('wait', '…', 'Checking with Indian Athletics…');
+    fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ uid: v }) })
+      .then(function (r) { return r.json(); })
+      .then(function (o) {
+        if (my !== seq) return;
+        if (!o.ok) { window.afiCheck = { uid: v, state: 'unchecked' }; return show('warn', '!', 'Indian Athletics could not be reached just now. You can still register; TAA will check your UID before approving you.'); }
+        if (!o.found) { window.afiCheck = { uid: v, state: 'notfound' }; return show('bad', '✕', 'No athlete with this UID on Indian Athletics. Check the UID printed on your AFI ID card. If you do not have one yet, register first at indianathletics.in.'); }
+        window.afiCheck = { uid: v, state: 'found', name: o.name, st: o.state, group: o.group }; judge();
+      })
+      .catch(function () { if (my !== seq) return; window.afiCheck = { uid: v, state: 'unchecked' }; show('warn', '!', 'Indian Athletics could not be reached just now. You can still register; TAA will check your UID before approving you.'); });
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var inp = document.getElementById('reg_afi_uid'); if (!inp) return;
+    inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 600); });
+    inp.addEventListener('blur', function () { clearTimeout(timer); if (inp.value.trim().toUpperCase() !== window.afiCheck.uid) run(); });
+    ['first_name', 'last_name'].forEach(function (n) { var e = document.querySelector('[name=' + n + ']'); if (e) e.addEventListener('change', judge); });
+  });
+})();
+</script>
 </head>
 <body>
 
@@ -208,7 +260,8 @@
                 <div class="grid">
                     <div class="input-group">
                         <label>AFI UID (Username)*</label>
-                        <input type="text" id="reg_afi_uid" name="afi_uid" placeholder="As printed on your Indian Athletics ID" required style="text-transform: uppercase;">
+                        <input type="text" id="reg_afi_uid" name="afi_uid" placeholder="As printed on your Indian Athletics ID" required style="text-transform: uppercase;" maxlength="10" autocomplete="off">
+                        <div id="afiCheck" class="afi-check" aria-live="polite"></div>
                     </div>
                     <div class="input-group"><label>Height (cm)</label><input type="number" name="height"></div>
                     <div class="input-group"><label>Weight (kg)</label><input type="number" name="weight"></div>
@@ -490,6 +543,14 @@
                 : /^\d+$/.test(enteredUID) ? "That looks like a phone number, not an AFI UID. Your AFI UID has letters and numbers (for example ATSM164101) and is printed on your Indian Athletics ID."
                 : (mob && enteredUID === mob) ? "Your AFI UID cannot be your mobile number. Enter the UID printed on your Indian Athletics ID." : "";
             if (uidErr) { errorBox.innerText = uidErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
+            const ac = window.afiCheck || {};
+            const acErr = ac.uid !== enteredUID || ac.state === 'checking' || ac.state === 'typing' || ac.state === 'empty' ? "Please wait a moment while your AFI UID is checked with Indian Athletics, then press Register again."
+                : ac.state === 'notfound' ? "Your AFI UID was not found on Indian Athletics. Check the UID printed on your AFI ID card."
+                : ac.state === 'mismatch' ? "This AFI UID belongs to another athlete on Indian Athletics (" + (ac.name || '') + "). Check your UID and your name."
+                : ac.state === 'bad' ? "Enter your AFI UID, not your phone number." : "";
+            if (acErr) { errorBox.innerText = acErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
+            data.afi_check = ac.state === 'found' ? 'Found on Indian Athletics' : 'Not checked (AFI site unreachable)';
+            if (ac.state === 'found') { data.afi_name = String(ac.name || '').slice(0, 80); data.afi_state = String(ac.st || '').slice(0, 40); }
         }
 
         const aadhaarVal = (data.aadhaar || "").trim();
