@@ -13,8 +13,10 @@
         return Object.keys(s).filter(Boolean).sort(function (a, b) { return b - a; });
     }
     function listFor(meets, y) {
+        var seen = {};
         return meets.filter(function (m) { return seasonOf(m) === String(y) && m.status !== 'Cancelled'; })
-            .sort(function (a, b) { return CAL.range(a).start - CAL.range(b).start; });
+            .sort(function (a, b) { return CAL.range(a).start - CAL.range(b).start; })
+            .filter(function (m) { var k = name(m).toLowerCase().replace(/[^a-z0-9]+/g, '') + CAL.range(m).start.getTime(); if (seen[k]) return false; seen[k] = 1; return true; });
     }
     function dateText(m) {
         var r = CAL.range(m), a = r.start, b = r.end;

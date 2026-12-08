@@ -23,7 +23,7 @@
 
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
-    <script src="calendar-download.js?v=8"></script>
+    <script src="calendar-download.js?v=9"></script>
     <script src="district-colors.js"></script>
     <script src="navbar.js"></script>
 
@@ -93,7 +93,11 @@
                 const snap = await getDocs(collection(window.db, 'competitions'));
                 snap.forEach(d => {
                     const c = d.data();
-                    if (c.startDate) {
+                    const num0 = (String(c.title || '').match(/^(\d+)\./) || [])[1], y0 = String(c.categoryYear || (c.startDate ? CAL.seasonOf(c.startDate) : ''));
+                    const same = num0 && meets.find(f => f.categoryYear === y0 && f.title.startsWith(num0 + '.') && plain(f.title).toLowerCase() === plain(c.title).toLowerCase());
+                    if (same) {
+                        ['venue', 'date', 'fullDate', 'status', 'startDate', 'endDate', 'resultsPdf'].forEach(k => { if (c[k] && !(k === 'status' && same.status === 'Completed')) same[k] = c[k]; });
+                    } else if (c.startDate) {
                         const y = c.categoryYear || CAL.seasonOf(c.startDate);
                         if (!y) return;
                         meets.push({ categoryYear: String(y), title: c.title, venue: c.venue, date: c.date || c.startDate, fullDate: c.fullDate || c.startDate, status: c.status, startDate: c.startDate, resultsPdf: c.resultsPdf });
