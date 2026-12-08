@@ -67,18 +67,18 @@
         var wt = groups.map(function (g) { return 1.2 + g.w; }), tot = wt.reduce(function (a, b) { return a + b; }, 0), acc = 0, cut = secs.length;
         for (var k = 0; k < wt.length; k++) { if (acc + wt[k] / 2 > tot / 2) { cut = k; break; } acc += wt[k]; }
         if (cut === 0) cut = 1;
-        var body = '<div class="c">' + secs.slice(0, cut).join('') + '</div><div class="c">' + secs.slice(cut).join('') + '</div>';
+        var body = '<i class="vr"></i><div class="c">' + secs.slice(0, cut).join('') + '</div><div class="c">' + secs.slice(cut).join('') + '</div>';
         return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>TAA Competition Calendar ' + lab + '</title><style>' +
             '@font-face{font-family:"TAA Display";font-weight:900;src:url(' + O + '/fonts/big-shoulders-display-latin-900-normal.woff2)}@font-face{font-family:"TAA Display";font-weight:700;src:url(' + O + '/fonts/big-shoulders-display-latin-700-normal.woff2)}' +
             '@font-face{font-family:"TAA Sans";font-weight:400;src:url(' + O + '/fonts/ibm-plex-sans-latin-400-normal.woff2)}@font-face{font-family:"TAA Sans";font-weight:600;src:url(' + O + '/fonts/ibm-plex-sans-latin-600-normal.woff2)}@font-face{font-family:"TAA Sans";font-weight:700;src:url(' + O + '/fonts/ibm-plex-sans-latin-700-normal.woff2)}' +
             '@page{size:A4 portrait;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}' +
             'body{font:12px/1.3 "TAA Sans","Liberation Sans",Arial,sans-serif;color:#122747;margin:0}.b{padding:10px 14mm}.b button{font:600 13px Arial;padding:8px 16px;background:#122747;color:#fff;border:0;cursor:pointer}' +
-            '.sheet{width:794px;min-height:1122px;position:relative;display:flex;flex-direction:column}' +
+            '.sheet{width:794px;height:1122px;position:relative;display:flex;flex-direction:column}' +
             '.top{position:relative;flex:none;background:#0F2142;color:#fff;height:311px;overflow:hidden}.top img.bn{position:absolute;left:0;top:0;width:794px;height:311px}' +
             '.top small{position:absolute;left:43px;top:24px;font:600 15px "TAA Sans";letter-spacing:.23em;text-transform:uppercase}' +
             '.top h1{position:absolute;left:40px;top:50px;margin:0;font:800 84px/.82 "TAA Display",Impact,sans-serif;text-transform:uppercase}.top h1 em{display:block;font-style:normal;color:#F9A31F;margin-top:2px}' +
             '.top p{position:absolute;left:44px;top:273px;margin:0;font:600 15px "TAA Sans";color:#fff}' +
-            '.pg{flex:1;display:flex;flex-direction:column;padding:16px 30px 10px 44px}.cols{flex:1;display:flex;gap:0}.c{width:50%;padding-right:22px}.c+.c{padding:0 0 0 24px;border-left:1.5px solid #C9CED6}' +
+            '.pg{flex:1;display:flex;flex-direction:column;padding:16px 30px 10px 44px}.cols{flex:1;display:flex;gap:0;position:relative}.vr{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#AEB6BF}.c{width:50%;padding-right:22px}.c+.c{padding:0 0 0 24px}' +
             'section{break-inside:avoid;padding-bottom:7px;margin-bottom:9px;position:relative}section:after{content:"";position:absolute;left:0;bottom:0;width:100%;height:1.5px;background:#C9CED6}' +
             'h2{margin:0 0 4px;font:800 20px/1.1 "TAA Display",Impact,sans-serif;text-transform:uppercase;color:#122747;letter-spacing:.01em}' +
             '.r{display:grid;grid-template-columns:72px 1fr;gap:8px;padding:2px 0 6px;break-inside:avoid}' +
@@ -147,9 +147,7 @@
     // Menu: pick a season, pick a format. getMeets() gives the meets; preferred is the season to start on.
     function attach(btn, menu, getMeets, preferred) {
         menu.innerHTML = '<div class="dl-h"><label for="dlSel">Season</label><select id="dlSel"></select><span id="dlN"></span></div>' +
-            '<button type="button" data-f="pdf"><b>PDF</b><span>Opens anywhere. Print it or save it.</span></button>' +
-            '<button type="button" data-f="csv"><b>Excel sheet (.csv)</b><span>Opens in Excel, Google Sheets, Numbers.</span></button>' +
-            '<button type="button" data-f="ics"><b>Phone calendar (.ics)</b><span>Adds every meet to Google or Apple Calendar.</span></button>';
+            '<button type="button" data-f="pdf"><b>Download PDF</b><span>The full season on one page. Print it or share it.</span></button>';
         var sel = menu.querySelector('#dlSel'), n = menu.querySelector('#dlN');
         function fill() {
             var m = getMeets(), ys = seasons(m), want = sel.value || (preferred && preferred()) || '';

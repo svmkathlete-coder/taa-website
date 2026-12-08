@@ -63,7 +63,7 @@
 .ev-v i{width:9px;height:9px;border-radius:50%;flex:none}
 .ev-r{display:flex;justify-content:flex-end;text-align:right}
 .ev-in{font:400 13px var(--tx-mono);color:var(--tx-soft);white-space:nowrap}
-.ev-acts{display:flex;gap:6px;margin-top:14px;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .3s;flex-wrap:wrap}
+.ev-acts{position:relative;z-index:3;display:flex;gap:6px;margin-top:14px;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .3s;flex-wrap:wrap}
 .ev:hover .ev-acts,.ev:focus-within .ev-acts,.ev.hot .ev-acts{opacity:1;transform:none}
 .ev-act{position:relative;z-index:3;font:400 12px var(--tx-mono);padding:6px 9px;border:1px solid rgba(255,255,255,.45);white-space:nowrap;background:none;color:#fff;cursor:pointer;text-decoration:none;transition:background .2s,color .2s}
 .ev-act:hover{background:#fff;color:var(--tx-ink)}
@@ -137,3 +137,5 @@
 .dl-menu button[data-f] b{color:#0A1B3D!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--tx-sans)!important}
 .dl-menu button[data-f] span{color:#5A6682!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--tx-sans)!important}
 .dl-h b{color:#0A1B3D!important}
+/* row link sits under the text; action buttons stay clickable even while the row slides on hover */
+.ev-m{position:relative;z-index:3;pointer-events:none}.ev-acts{pointer-events:auto}

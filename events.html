@@ -15,7 +15,7 @@
     <title>Telangana Athletics Events and Championships Calendar | TAA</title>
     <link rel="canonical" href="https://telanganaathletics.in/events">
         <link rel="stylesheet" href="taa.css?v=11">
-    <link rel="stylesheet" href="events.css?v=10">
+    <link rel="stylesheet" href="events.css?v=12">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
 </head>
@@ -23,7 +23,7 @@
 
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
-    <script src="calendar-download.js?v=19"></script>
+    <script src="calendar-download.js?v=21"></script>
     <script src="district-colors.js"></script>
     <script src="navbar.js"></script>
 
@@ -175,7 +175,7 @@
             const href = meetHref(m);
             const acts = held
                 ? '<a class="ev-act" href="' + (pdfOk(m) ? esc(m.resultsPdf) + '" target="_blank" rel="noopener' : 'results.html') + '">Results</a><a class="ev-act" href="photo-gallery.html">Photos</a>'
-                : '<a class="ev-act" href="circulars.html">Circular</a><a class="ev-act" href="login.html">Enter</a><button type="button" class="ev-act" data-ics="' + m._i + '">+ Calendar</button>';
+                : '<a class="ev-act" href="circulars.html">Circular</a><a class="ev-act" href="login.html">Enter</a><button type="button" class="ev-act" data-ics="' + m._i + '">+ Add to calendar</button>';
             const side = held ? (kind === 'dn' ? '<span class="ev-in" style="color:rgba(255,255,255,.55)">Held</span>' : '') : (flag ? '' : '<span class="ev-in">' + inDays(m) + '</span>');
             return '<div class="' + cls + '" data-i="' + m._i + '" data-lv="' + lv + '"><a class="ev-l" href="' + href + '" aria-label="' + esc(name(m)) + '"></a>' +
                 '<span class="ev-d"><b>' + d[0] + '</b><span class="mono">' + d[1] + '</span></span>' +
