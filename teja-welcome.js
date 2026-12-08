@@ -38,6 +38,19 @@
   vid=root.querySelector('video');
   var T1=4.7,T2=5.7,T3=6.8;
   if(quick){T1=4.9;T2=5.4;T3=5.9;vid.addEventListener('loadedmetadata',function(){try{vid.currentTime=4.4}catch(e){}})}
+  /* Tall phone screens only show a slice of the wide film, so follow Teja across the frame */
+  var CX=[0.463, 0.462, 0.461, 0.462, 0.462, 0.462, 0.463, 0.465, 0.466, 0.466, 0.462, 0.46, 0.458, 0.457, 0.457, 0.458, 0.459, 0.459, 0.454, 0.446, 0.436, 0.423, 0.403, 0.383, 0.367, 0.355, 0.344, 0.335, 0.328, 0.326, 0.325, 0.323, 0.323, 0.322, 0.322, 0.322, 0.322, 0.321, 0.321, 0.32, 0.32, 0.323, 0.326, 0.33, 0.335, 0.34, 0.345, 0.348, 0.35, 0.35, 0.352, 0.353, 0.354, 0.355, 0.357, 0.358, 0.358, 0.359, 0.359, 0.358, 0.357, 0.355, 0.354, 0.354, 0.353, 0.353, 0.354, 0.354, 0.355, 0.356, 0.357, 0.358, 0.358, 0.359, 0.36, 0.361, 0.361, 0.362, 0.363, 0.364, 0.364, 0.365, 0.365, 0.366, 0.366];
+  function follow(){
+    if(done)return;
+    var vw=root.clientWidth,vh=root.clientHeight,wd=vh*16/9;
+    if(wd>vw*1.15&&vh>vw){
+      var i=Math.max(0,Math.min(CX.length-1,vid.currentTime*10)),a=Math.floor(i),b=Math.min(CX.length-1,a+1),c=CX[a]+(CX[b]-CX[a])*(i-a);
+      var pp=(c*wd-vw/2)/(wd-vw);pp=Math.max(0,Math.min(1,pp));
+      vid.style.objectPosition=(pp*100).toFixed(1)+'% 50%';
+    }
+    requestAnimationFrame(follow);
+  }
+  requestAnimationFrame(follow);
   var sb=root.querySelector('.tj-snd');
   if(sb)sb.addEventListener('click',function(e){e.stopPropagation();vid.muted=!vid.muted;this.textContent=vid.muted?'Sound on':'Sound off'});
   vid.addEventListener('timeupdate',function(){var t=vid.currentTime;
