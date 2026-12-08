@@ -286,7 +286,9 @@ exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 10
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const uid = String(body.uid || '').trim().toUpperCase();
+    const role = body.role === 'Official' ? 'Official' : 'Athlete';
     if (!/^[A-Z]{4}\d{6}$/.test(uid)) return res.json({ ok: true, found: false, format: false });
+    if (role === 'Official') return res.json(Object.assign({ ok: true }, await officialLookup(uid, String(body.name || ''), req)));
     const ip = String(req.headers['x-forwarded-for'] || req.ip || 'x').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'x';
     if (!(await allow('afi_ip_' + ip.replace(/[:.]/g, '_'), 40, 3600))) return res.json({ ok: false, error: 'too many checks, try again later' });
 
@@ -321,3 +323,49 @@ exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 10
     return res.json({ ok: false, error: 'AFI site not reachable', why: clean(err && err.message, 60) });
   }
 });
+
+// Officials: the AFI officials directory searches by name only and shows each official's UID masked (first 4 + last character).
+// So search by the surname the person typed, keep the cards whose visible UID characters and name match, then read level and state from the profile.
+async function officialLookup(uid, typedName, req) {
+  const words = String(typedName).toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
+  if (!words.length) return { found: false, format: true, needName: true };
+  const ip = String(req.headers['x-forwarded-for'] || req.ip || 'x').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').replace(/[:.]/g, '_').slice(0, 45) || 'x';
+  if (!(await allow('afi_ip_' + ip, 40, 3600))) throw new Error('too many checks');
+  const key = 'TO_' + uid + '_' + words.slice().sort().join('_').slice(0, 80);
+  const cacheRef = db.collection('afi_uid_checks').doc(key);
+  const cached = await cacheRef.get();
+  if (cached.exists && Date.now() - cached.get('at') < 3 * 24 * 3600 * 1000) return cached.get('r');
+  const get = async url => {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
+    try { const r = await fetch(url, { headers: { 'User-Agent': 'TAA-registration-check/1.0 (+https://telanganaathletics.in)', Accept: 'text/html' }, signal: ctl.signal }); if (!r.ok) throw new Error('AFI answered ' + r.status); return await r.text(); }
+    finally { clearTimeout(timer); }
+  };
+  const dec = t => String(t || '').replace(/&amp;/g, '&').replace(/&#039;|&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const tries = words.slice().sort((a, b) => b.length - a.length).slice(0, 2);
+  let hit = null;
+  for (const w of tries) {
+    const html = await get('https://indianathletics.in/technical-official/?state_id=&fname=' + encodeURIComponent(w) + '&search=Search');
+    const re = /<h3>([^<]*)<\/h3>\s*<span class="pro">([^<]*)<\/span>[\s\S]*?technical-official-view\/\?id=(\d+)/g;
+    let m;
+    while ((m = re.exec(html))) {
+      const nm = dec(m[1]), masked = dec(m[2]).toUpperCase();
+      if (masked.slice(0, 4) !== uid.slice(0, 4) || masked.slice(-1) !== uid.slice(-1)) continue;
+      const theirs = nm.toUpperCase().split(/\s+/);
+      const shared = words.filter(x => theirs.indexOf(x) >= 0).length;
+      if (shared >= Math.min(2, words.length) && (!hit || shared > hit.shared)) hit = { name: nm, id: m[3], shared };
+    }
+    if (hit) break;
+  }
+  let out = { found: false, format: true };
+  if (hit) {
+    let level = '', state = '';
+    try {
+      const p = dec(await get('https://indianathletics.in/technical-official-view/?id=' + hit.id));
+      level = (p.match(/LEVEL\s+([A-Z][A-Za-z0-9 .\-]{1,30}?)\s+AGE/i) || [])[1] || '';
+      state = (p.match(/GENDER\s+\w+\s+STATE\s+([A-Za-z &.\-]{2,40}?)\s+Athletics Federation/) || p.match(/\bSTATE\s+([A-Z][a-z][A-Za-z &.\-]{1,38}?)\s+Athletics Federation/) || [])[1] || '';
+    } catch (_) {}
+    out = { found: true, format: true, name: clean(hit.name.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase()), 80), level: clean(level, 30), state: clean(state, 40), afiId: hit.id };
+  }
+  await cacheRef.set({ at: Date.now(), r: out });
+  return out;
+}

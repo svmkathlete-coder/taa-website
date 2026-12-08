@@ -138,14 +138,14 @@ const LABELS = {
   current_coach_id: 'Coach AFI ID', coaching_start_date: 'Coaching since', school: 'School / college', class: 'Class', pb: 'Personal best',
   photo_url: 'Photograph', aadhaar_proof_url: 'Aadhaar document', dob_proof_url: 'Birth certificate', pending_certification_url: 'Certificate sent for review (not yet checked)',
   pending_certification_uploaded_at: 'Certificate sent on', uid: 'Account ID',
-  afi_check: 'AFI UID check', afi_name: 'Name on Indian Athletics', afi_state: 'State on Indian Athletics'
+  afi_check: 'AFI UID check', afi_name: 'Name on Indian Athletics', afi_state: 'State on Indian Athletics', afi_level: 'Level on Indian Athletics'
 };
 const label = (k) => LABELS[k] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 const HIDE = new Set(['password', 'aadhaar', 'coaching_history', 'id']);
 const GROUPS = [
   ['Identity', ['first_name', 'last_name', 'father_name', 'gender', 'dob', 'blood_group', 'district', 'academy', 'school', 'class']],
   ['Contact', ['mobile', 'email', 'address', 'pincode']],
-  ['Registration', ['role', 'regType', 'afi_uid', 'afi_check', 'afi_name', 'afi_state', 'status', 'timestamp', 'event', 'specialty', 'level', 'official_type', 'experience', 'coaching_place', 'pb', 'current_coach_id', 'coaching_start_date']],
+  ['Registration', ['role', 'regType', 'afi_uid', 'afi_check', 'afi_name', 'afi_state', 'afi_level', 'status', 'timestamp', 'event', 'specialty', 'level', 'official_type', 'experience', 'coaching_place', 'pb', 'current_coach_id', 'coaching_start_date']],
   ['Parent or guardian (under 18)', ['guardian_name', 'consent_guardian']],
   ['Aadhaar', ['aadhaar_last4']],
   ['Date of birth check and history', ['dob_status', 'dob_verified_by', 'dob_verified_at', 'dob_reject_reason', 'dob_changed_from', 'dob_changed_at', 'dob_changed_by']]
