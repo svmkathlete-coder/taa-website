@@ -72,9 +72,9 @@
             '.top small{position:relative;display:block;font:600 14px "TAA Sans";letter-spacing:.05em}' +
             '.top h1{position:relative;margin:2mm 0 0;font:900 80px/.8 "TAA Display",Impact,sans-serif;text-transform:uppercase}.top h1 em{display:block;font-style:normal;color:#F9A31F;margin-top:3mm}' +
             '.top p{position:absolute;left:11mm;bottom:4.5mm;margin:0;font:600 13px "TAA Sans";color:#fff}' +
-            '.pg{padding:5mm 12mm 4mm}.cols{column-count:2;column-gap:12mm;column-rule:1px solid #D5DAE5}section{break-inside:avoid;margin-bottom:3.6mm}' +
+            '.pg{padding:5mm 12mm 4mm}.cols{column-count:2;column-gap:12mm;column-rule:1px solid #D5DAE5}section{break-inside:avoid;margin-bottom:3.2mm}' +
             'h2{margin:0 0 3px;font:700 15px "TAA Sans";color:#122747;letter-spacing:-.005em}' +
-            '.r{display:grid;grid-template-columns:23mm 1fr;gap:2mm;padding:5px 0;border-top:.7pt solid #C9D0DC;break-inside:avoid}.r:first-of-type{border-top:0}' +
+            '.r{display:grid;grid-template-columns:23mm 1fr;gap:2mm;padding:5px 0 6px;border-bottom:1.6px solid #AEB6BF;break-inside:avoid}' +
             '.d b{display:block;font:900 29px/.9 "TAA Display",Impact,sans-serif;color:#122747}.d.x b{font-size:16px;line-height:1.02}.d span{display:block;font:700 9.5px "TAA Sans";letter-spacing:.04em;color:#122747;margin-top:3px}' +
             '.t{font-weight:700;font-size:12px;line-height:1.25}.v{color:#4C5C70;font-size:10.5px;margin-top:2px;font-weight:600}' +
             '.f{margin-top:3mm;font-size:10px;color:#4C5C70;text-align:center;font-weight:500}.f b{color:#122747}' +
