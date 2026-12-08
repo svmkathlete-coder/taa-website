@@ -79,3 +79,8 @@ window.TAA_CAL.upcoming = function (list, now) {
 
 // The 33 districts, in alphabetical order, for display.
 window.TAA_DISTRICTS = ["Adilabad","Bhadradri Kothagudem","Hanumakonda","Hyderabad","Jagtial","Jangaon","Jayashankar Bhupalpally","Jogulamba Gadwal","Kamareddy","Karimnagar","Khammam","Komaram Bheem Asifabad","Mahabubabad","Mahabubnagar","Mancherial","Medak","Medchal-Malkajgiri","Mulugu","Nagarkurnool","Nalgonda","Narayanpet","Nirmal","Nizamabad","Peddapalli","Rajanna Sircilla","Ranga Reddy","Sangareddy","Siddipet","Suryapet","Vikarabad","Wanaparthy","Warangal","Yadadri Bhuvanagiri"];
+
+// Seasons run from March to February: a meet in January 2027 belongs to season 2026-27.
+window.TAA_CAL.seasonOf = function (d) { var t = new Date(d); if (isNaN(t)) return null; return String(t.getMonth() >= 2 ? t.getFullYear() : t.getFullYear() - 1); };
+window.TAA_CAL.seasonLabel = function (y) { return y + "\u2013" + String(+y + 1).slice(2); };
+window.TAA_CAL.seasonSpan = function (y) { return "March " + y + " \u2013 February " + (+y + 1); };

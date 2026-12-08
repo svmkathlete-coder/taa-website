@@ -15,8 +15,8 @@
     <title>Telangana Athletics Results: State Championships | TAA</title>
     <link rel="canonical" href="https://telanganaathletics.in/results">
         <link rel="stylesheet" href="taa.css?v=11">
-    <link rel="stylesheet" href="events.css?v=5">
-    <link rel="stylesheet" href="results.css?v=1">
+    <link rel="stylesheet" href="events.css?v=9">
+    <link rel="stylesheet" href="results.css?v=2">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
 </head>
@@ -89,7 +89,7 @@
                     const url = c.live_results_url || c.resultsPdf || '';
                     if (i > -1) meets[i] = Object.assign({}, meets[i], c, { _url: url || meets[i]._url });
                     else if (c.title && (c.startDate || c.categoryYear)) {
-                        const y = c.categoryYear || String(new Date(c.startDate).getFullYear());
+                        const y = c.categoryYear || CAL.seasonOf(c.startDate);
                         meets.push(Object.assign({}, c, { categoryYear: String(y), date: c.date || c.startDate, fullDate: c.fullDate || c.startDate, _url: url }));
                     }
                 });
@@ -101,7 +101,7 @@
         const urlOf = m => okUrl(m._url) ? m._url : '';
         const held = m => m.status === 'Completed' || (m.status !== 'Cancelled' && CAL.range(m).end < new Date());
         const dot = m => '<i style="background:' + esc(window.TAA_DCOL.of(m.venue)) + '"></i>';
-        const season = y => y + '–' + String(+y + 1).slice(2);
+        const season = y => CAL.seasonLabel(y);
         function dparts(m) {
             const r = CAL.range(m), a = r.start, b = r.end, same = a.getDate() === b.getDate() && a.getMonth() === b.getMonth();
             const sm = a.getMonth() === b.getMonth();
@@ -128,14 +128,14 @@
         function render() {
             const list = inYear(tab);
             const box = document.getElementById('rl'); box.className = 'rl rsp'; void box.offsetWidth;
-            box.innerHTML = list.length ? list.map(row).join('') : '<div class="rs-empty">No meets listed for this season yet.</div>';
+            box.innerHTML = '<div class="sx-h"><b>Season ' + season(tab) + '</b><span>' + CAL.seasonSpan(tab) + ' &middot; ' + list.length + ' meet' + (list.length === 1 ? '' : 's') + '</span></div>' + (list.length ? list.map(row).join('') : '<div class="rs-empty">No meets listed for this season yet.</div>');
             const hl = list.filter(m => held(m) && m.status !== 'Cancelled'), pub = hl.filter(m => urlOf(m)).length, pct = hl.length ? Math.round(pub * 100 / hl.length) : 0;
             const rc = document.getElementById('rc'); rc.className = 'rc';
             rc.innerHTML = '<div class="rc-l">Season ' + season(tab) + '</div><div class="rc-n">' + pub + '<small>/ ' + hl.length + '</small></div><div class="rc-s">meets held, results online</div><div class="rc-bar"><i style="width:' + pct + '%"></i></div><div class="rc-p">' + pct + '% published</div>';
         }
         function drawTabs() {
             const h = document.getElementById('ryr');
-            h.innerHTML = years.map(y => '<label><input type="radio" name="ry" value="' + y + '"' + (String(y) === tab ? ' checked' : '') + '><span><b>' + season(y) + '</b><em>' + meets.filter(m => m.categoryYear === String(y)).length + '</em></span></label>').join('');
+            h.innerHTML = '<span class="yrs-l">Season</span>' + years.map(y => '<label><input type="radio" name="ry" value="' + y + '"' + (String(y) === tab ? ' checked' : '') + '><span><b>' + season(y) + '</b><em>' + meets.filter(m => m.categoryYear === String(y)).length + '</em></span></label>').join('');
             h.querySelectorAll('input').forEach(i => i.onchange = () => { tab = i.value; render(); });
         }
 
