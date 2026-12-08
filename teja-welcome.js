@@ -1,0 +1,58 @@
+/* Welcome film on the home page: full film once every 7 days, short version on other visits. */
+(function(){
+  'use strict';
+  var BASE='media/teja/welcome/';
+  var KEY='taaIntroSeen',WEEK=7*864e5;
+  var q=location.search,mode='full',last=0;
+  try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  try{last=+localStorage.getItem(KEY)||0}catch(e){}
+  if(last&&Date.now()-last<WEEK)mode='quick';
+  if(/[?&]intro=1\b/.test(q))mode='full';
+  if(/[?&]intro=quick\b/.test(q))mode='quick';
+  if(/[?&]intro=0\b/.test(q))return;
+  if(!document.body)return;
+
+  var timers=[],root=document.createElement('div'),vid,done=false,shown=0;
+  function later(f,m){timers.push(setTimeout(f,m))}
+  function finish(){
+    if(done)return;done=true;timers.forEach(clearTimeout);
+    root.classList.add('out');
+    document.documentElement.style.overflow='';
+    try{if(vid)vid.pause()}catch(e){}
+    setTimeout(function(){if(root.parentNode)root.parentNode.removeChild(root)},1600);
+  }
+  var quick=(mode==='quick');
+  root.className='tj';root.setAttribute('role','dialog');root.setAttribute('aria-label','Welcome to Telangana Athletics Association');
+  root.innerHTML='<video muted playsinline preload="auto" poster="'+BASE+(quick?'qposter.jpg':'poster.jpg')+'"><source src="'+BASE+'intro.mp4'+(quick?'#t=4.4':'')+'" type="video/mp4"></video>'
+   +'<div class="tj-shine"></div>'
+   +(quick?'':'<button type="button" class="tj-btn tj-snd" aria-label="Turn sound on">Sound on</button>')
+   +'<button type="button" class="tj-btn tj-skip">Skip</button>'
+   +'<div class="tj-words"><img class="tj-logo" src="'+BASE+'logo-round.png" alt="" aria-hidden="true"><span class="tj-hi">Welcome</span><span class="tj-to">to</span>'
+   +'<span class="tj-nm" aria-label="Telangana Athletics Association"><span class="tj-n1" aria-hidden="true">TELANGANA</span><span class="tj-n2" aria-hidden="true"><i></i>Athletics Association<i></i></span></span></div>';
+  document.documentElement.style.overflow='hidden';
+  document.body.appendChild(root);
+  var n1=root.querySelector('.tj-n1');
+  n1.innerHTML=n1.textContent.split('').map(function(c,i){return '<b style="--i:'+i+'">'+c+'</b>'}).join('');
+  root.addEventListener('click',finish);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')finish()});
+  vid=root.querySelector('video');
+  var T1=4.7,T2=5.7,T3=6.8;
+  if(quick){T1=4.9;T2=5.4;T3=5.9;vid.addEventListener('loadedmetadata',function(){try{vid.currentTime=4.4}catch(e){}})}
+  var sb=root.querySelector('.tj-snd');
+  if(sb)sb.addEventListener('click',function(e){e.stopPropagation();vid.muted=!vid.muted;this.textContent=vid.muted?'Sound on':'Sound off'});
+  vid.addEventListener('timeupdate',function(){var t=vid.currentTime;
+    if(t>=T1&&shown<1){shown=1;root.classList.add('s1')}
+    if(t>=T2&&shown<2){shown=2;root.classList.add('s2')}
+    if(t>=T3&&shown<3){shown=3;root.classList.add('s3')}});
+  vid.addEventListener('ended',function(){root.classList.add('s1','s2','s3');later(finish,400)});
+  vid.addEventListener('error',finish);
+  vid.addEventListener('playing',function(){
+    root.classList.add('on');
+    if(!quick){try{localStorage.setItem(KEY,String(Date.now()))}catch(e){}}
+  });
+  var p=vid.play();if(p&&p.catch)p.catch(finish);
+  /* if the film has not started within 4 seconds (slow network), let the visitor in */
+  later(function(){if(!root.classList.contains('on'))finish()},4000);
+  /* safety net */
+  later(finish,16000);
+})();
