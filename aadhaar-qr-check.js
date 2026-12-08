@@ -50,7 +50,7 @@ const CSS = `
 .aq-cam p{color:#fff;margin:0;text-align:center;max-width:520px}
 `;
 
-export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
+export function attachAadhaarCheck({ mount, fileInput, typed, optional, member }) {
   if (!document.getElementById('aq-css')) {
     const st = document.createElement('style'); st.id = 'aq-css'; st.textContent = CSS; document.head.appendChild(st);
   }
@@ -63,7 +63,7 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
       ${fileInput ? '' : '<label class="aq-btn">Choose photo or screenshot<input type="file" accept="image/*" hidden></label>'}
       <button type="button" class="aq-btn aq-scan">Scan the QR with camera</button>
     </div>
-    <div class="aq-note">We read the QR code on the Aadhaar to confirm the card is genuine (UIDAI's digital signature) and that it matches the name, date of birth and Aadhaar number on this form. We keep only the result, never the Aadhaar number, address or photo from the card. For a child, the parent or guardian is agreeing to this. ${optional ? 'If you prefer not to, skip this step and TAA will check your details by hand.' : 'If the QR cannot be checked, TAA checks the card photo by hand instead.'}</div>`;
+    <div class="aq-note">${member ? 'We read the QR code on your Aadhaar to confirm the card is genuine (UIDAI\'s digital signature) and that it matches the name and date of birth on your TAA profile. We keep only the result, never the Aadhaar number, address or photo from the card. For a child, the parent or guardian is agreeing to this.</div>' : `We read the QR code on the Aadhaar to confirm the card is genuine (UIDAI's digital signature) and that it matches the name, date of birth and Aadhaar number on this form. We keep only the result, never the Aadhaar number, address or photo from the card. For a child, the parent or guardian is agreeing to this. ${optional ? 'If you prefer not to, skip this step and TAA will check your details by hand.' : 'If the QR cannot be checked, TAA checks the card photo by hand instead.'}</div>`}`;
   mount.appendChild(box);
   const msg = box.querySelector('.aq-msg');
   const ownInput = box.querySelector('input[type=file]');
@@ -82,6 +82,7 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
       if (r.last4 === 'no') p.push('the Aadhaar number typed on this form is not the number on this card');
       if (r.name === 'no') p.push(`the name on the card${r.card_name ? ` (<b>${esc(r.card_name)}</b>)` : ''} does not match the name on this form`);
       if (r.dob === 'no') p.push(`the date of birth on the card${r.card_dob ? ` (<b>${fmt(r.card_dob)}</b>)` : ''} does not match the date on this form`);
+      if (member) return ['warn', `The card is genuine, but ${(p.join('; ') || 'some details do not match').replace(/this form/g, 'your TAA profile').replace('typed on your TAA profile', 'on your TAA profile')}. TAA has been told and will look into it. If your profile has a mistake, contact TAA to correct it.`];
       return ['warn', `The card is genuine, but ${p.join('; ') || 'some details do not match'}. Please check what you typed. If the form is right, you can still submit: TAA will look into it.`];
     }
     if (r.status === 'old_qr') return ['warn', 'This Aadhaar has the older QR code, which cannot be verified. Use e-Aadhaar (downloaded from myaadhaar.uidai.gov.in) or the QR in the Aadhaar app, or submit as it is and TAA will check by hand.'];
@@ -91,6 +92,15 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
 
   async function precheck() {
     if (!state.qr) return;
+    if (member) {   // signed-in member: the server compares with the saved profile and stores the result
+      show('', 'Checking with UIDAI\'s signature…');
+      let r = null;
+      try { r = await api.save(await member.getToken()); } catch (e) { r = null; }
+      state.result = r; state.verified = !!(r && r.ok && r.status === 'verified');
+      const [k, h] = explain(r); show(k, h);
+      if (state.verified && member.onVerified) member.onVerified(r);
+      return;
+    }
     const t = typed();
     if (!t.name || !t.dob || !t.last4) { show('', 'QR code read. Fill in your name, date of birth and Aadhaar number and we will compare them.'); return; }
     show('', 'Checking with UIDAI\'s signature…');
@@ -147,7 +157,7 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
     const el = document.querySelector(`[name="${n}"]`); if (el) el.addEventListener('change', () => { if (state.qr) precheck(); });
   });
 
-  return {
+  const api = {
     get verified() { return state.verified; },
     get attempted() { return !!state.qr; },
     async save(idToken) {
@@ -160,6 +170,7 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
       } catch (e) { return null; } finally { clearTimeout(t); }
     }
   };
+  return api;
 }
 
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }

@@ -401,12 +401,17 @@ exports.verifyAadhaar = functions.region('asia-south1').runWith({ maxInstances: 
     if (!snap.exists) return res.json({ ok: false, error: 'no profile' });
     const u = snap.data();
     if (u.aadhaar_check && u.aadhaar_check.status === 'verified') return res.json(Object.assign({ ok: true, already: true }, u.aadhaar_check));
-    const r = qr ? aadhaarQr.check(qr, { name: `${u.first_name || ''} ${u.last_name || ''}`, dob: u.dob || '', last4: String(u.aadhaar_last4 || '') })
+    // Older profiles may have no saved last 4 digits: then the UIDAI-signed card supplies them (it cannot be edited).
+    let last4 = String(u.aadhaar_last4 || '') || (typeof u.aadhaar === 'string' ? u.aadhaar.replace(/\D/g, '').slice(-4) : '');
+    let fromCard = false;
+    if (!last4 && qr) { try { const pq = aadhaarQr.parse(qr); if (pq.kind === 'secure' && pq.genuine && /^\d{4}$/.test(pq.last4)) { last4 = pq.last4; fromCard = true; } } catch (e) { /* checked below */ } }
+    const r = qr ? aadhaarQr.check(qr, { name: `${u.first_name || ''} ${u.last_name || ''}`, dob: u.dob || '', last4 })
                  : { status: 'not_checked' };
     const method = body.method === 'scan' ? 'camera scan' : 'card photo';
     const saved = { status: r.status, method, checkedAt: new Date().toISOString() };
     ['genuine', 'qr_version', 'last4', 'name', 'dob', 'card_dob'].forEach(k => { if (r[k] !== undefined) saved[k] = r[k]; });
     const upd = { aadhaar_check: saved };
+    if (fromCard && r.genuine) { upd.aadhaar_last4 = last4; saved.last4 = 'taken from the card (none saved before)'; }
     if (r.status === 'verified') {
       const [files] = await admin.storage().bucket().getFiles({ prefix: `users/${who.uid}/aadhaar-proof` });
       await Promise.all(files.map(f => f.delete().catch(() => null)));
