@@ -29,6 +29,11 @@
 .s2 .tj-to{opacity:1;transform:none;transition:opacity .6s ease,transform .6s ease}
 .s2 .tj-to::before,.s2 .tj-to::after{width:clamp(30px,6vw,110px)}
 @keyframes shine{0%{left:-40%;opacity:1}100%{left:130%;opacity:1}}
+/* Wide, short screens (laptops): show the whole frame so Teja's legs are not cut; feather the sides into the teal */
+@media (min-aspect-ratio:17/9){
+ .tj::before{content:"";position:absolute;inset:-6%;background:url(media/teja/welcome/qposter.jpg) center/cover;filter:blur(28px) saturate(1.1);opacity:.9}
+ .tj video{object-fit:contain;object-position:50% 50%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 13%,#000 87%,transparent 100%)}
+}
 @media (max-width:820px){
  .tj-n1{font-size:clamp(38px,13.5vw,72px);letter-spacing:.03em}.tj-n2{justify-content:center;font-size:clamp(10px,3vw,14px);letter-spacing:.22em;gap:8px}.s3 .tj-n2 i{width:clamp(14px,6vw,30px)}
  .tj video{object-position:30% 50%}
