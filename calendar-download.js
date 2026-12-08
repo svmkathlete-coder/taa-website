@@ -42,6 +42,12 @@
         list.forEach(function (m) { var r = CAL.range(m); rows.push([CAL.seasonLabel(seasonOf(m)), name(m), LV[level(m)], iso(r.start), iso(r.end), m.venue || '']); });
         return '\ufeff' + rows.map(function (r) { return r.map(q).join(','); }).join('\r\n') + '\r\n';
     }
+    function span(list, y) {
+        if (!list.length) return CAL.seasonSpan(y);
+        var a = CAL.range(list[0]).start, e = list.reduce(function (m, x) { var d = CAL.range(x).end; return d > m ? d : m; }, CAL.range(list[0]).end);
+        var f = function (d) { return MON[d.getMonth()] + ' ' + d.getFullYear(); };
+        return f(a) + ' – ' + f(e);
+    }
     function pdfHtml(list, y) {
         var lab = CAL.seasonLabel(y), DOW = ['SUN','MON','TUE','WED','THU','FRI','SAT'], MS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
         var groups = [], cur = null, O = location.origin;
@@ -72,7 +78,7 @@
             '.f{margin-top:2mm;font-size:9.5px;color:#6A7490;display:flex;justify-content:space-between;border-top:.5pt solid #D5DAE5;padding-top:6px}' +
             '@media print{.b{display:none}}</style></head><body><div class="b"><button onclick="window.print()">Print or save as PDF</button></div>' +
             '<div class="top"><svg viewBox="0 0 210 62" preserveAspectRatio="none">' + lanes + '</svg><div class="lg"><img src="' + O + '/media/teja/welcome/logo-round.png" alt=""><small>Telangana Athletics Association</small></div>' +
-            '<h1>Competition<br>Calendar <em>' + lab + '</em></h1><p>' + CAL.seasonSpan(y) + ' · ' + list.length + ' meets</p></div>' +
+            '<h1>Competition<br>Calendar <em>' + lab + '</em></h1><p>' + span(list, y) + ' · ' + list.length + ' meets</p></div>' +
             '<div class="pg"><div class="cols">' + body + '</div><div class="f"><span>Dates may change. Check the latest circular at telanganaathletics.in</span><span>Printed ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + '</span></div></div>' +
             '<script>window.onload=function(){(document.fonts?document.fonts.ready:Promise.resolve()).then(function(){setTimeout(function(){window.print()},300)})}<\/script></body></html>';
     }
