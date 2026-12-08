@@ -2424,7 +2424,7 @@ Give these to the person yourself and ask them to change the password.`);
                 // Admin checked the birth certificate: this is also the approval of the athlete's registration.
                 try {
                     await updateDoc(doc(window.db, "users", id), { status: 'Approved' }); u.status = 'Approved';
-                    try { await updateDoc(doc(window.db, "public_profiles", id), { status: 'Approved' }); } catch (e) { console.warn("Public listing not updated", e); }
+                    try { await updateDoc(doc(window.db, "public_profiles", id), { status: 'Approved', ...(/^https:\/\//.test(u.photo_url || '') ? { photo_url: u.photo_url } : {}) }); } catch (e) { console.warn("Public listing not updated", e); }
                     window.taaMail('approved', { targetUid: id });
                     alert("Date of birth verified and the athlete is approved.");
                 } catch (e) { console.error(e); alert("Date of birth verified, but the athlete could not be approved. Set the status in Member Database."); }
@@ -2496,7 +2496,7 @@ Give these to the person yourself and ask them to change the password.`);
                 await updateDoc(doc(window.db, "role_profiles", id), { status: approve ? 'Approved' : 'Rejected', decisionNote: note, decidedAt: new Date().toISOString(), decidedBy: window.currentDocId || '' });
                 if (approve) {
                     // List the member publicly in this role (separate entry per role: <uid>_<Role>)
-                    const pub = { uid: r.uid, full_name: ((m.first_name || '') + ' ' + (m.last_name || '')).trim(), role: r.role, status: 'Approved', afi_uid: r.afi_uid, district: m.district || '', level: r.level || '', specialty: r.specialty || '' };
+                    const pub = { uid: r.uid, full_name: ((m.first_name || '') + ' ' + (m.last_name || '')).trim(), role: r.role, status: 'Approved', afi_uid: r.afi_uid, district: m.district || '', level: r.level || '', specialty: r.specialty || '', ...(/^https:\/\//.test(m.photo_url || '') ? { photo_url: m.photo_url } : {}) };
                     if (r.role === 'Coach') pub.coaching_place = r.coaching_place || ''; else pub.official_type = r.official_type || '';
                     await setDoc(doc(window.db, "public_profiles", id), pub);
                 }

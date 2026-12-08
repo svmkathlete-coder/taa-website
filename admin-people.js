@@ -243,7 +243,7 @@ async function setStatus(id) {
   if (!confirm(`Set ${fullName(u)} to "${status}"?`)) return;
   try {
     await updateDoc(doc(window.db, 'users', id), { status });
-    try { await updateDoc(doc(window.db, 'public_profiles', id), { status }); } catch (e) { console.warn('Public listing not updated', e); }
+    try { await updateDoc(doc(window.db, 'public_profiles', id), { status, ...(isHttps(u.photo_url) ? { photo_url: u.photo_url } : {}) }); } catch (e) { console.warn('Public listing not updated', e); }
     if (u) u.status = status;
     say('Saved.', true);
     if (window.renderAdminUsers) window.renderAdminUsers();

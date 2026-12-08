@@ -452,6 +452,7 @@
 
                 // 3. Save the public-safe subset for directories/coach lookups
                 await setDoc(doc(window.db, "public_profiles", authId), {
+                ...(/^https:\/\/firebasestorage\.googleapis\.com\//.test(data.photo_url || '') ? { photo_url: data.photo_url } : {}),
                     full_name: `${data.first_name} ${data.last_name || ''}`.trim(),
                     role: "Coach",
                     status: data.status,

@@ -16,7 +16,7 @@
     <title>Profile - Telangana Athletics Association</title>
         <link rel="stylesheet" href="taa.css?v=11">
     <link rel="stylesheet" href="events.css?v=5">
-    <link rel="stylesheet" href="profiles.css?v=3">
+    <link rel="stylesheet" href="profiles.css?v=4">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
 </head>
@@ -50,7 +50,7 @@
                 const listed = snap.docs.filter(d => window.taaListed(d.data().status));
                 if (listed.length) {
                     const d = listed[0].data();
-                    user = { uid: d.afi_uid || 'PENDING', name: d.full_name || 'Unknown', role: d.role || 'Athlete', dist: d.district || 'N/A', event: d.event || d.specialty || '', events: Array.isArray(d.events) ? d.events.map(e => typeof e === 'string' ? e : (e && e.event) || '').filter(Boolean) : [], base: d.coaching_place || '', level: d.level || '', otype: d.official_type || '', academy: d.academy || '' };
+                    user = { photo: /^https:\/\/firebasestorage\.googleapis\.com\//.test(d.photo_url || '') ? d.photo_url : '', uid: d.afi_uid || 'PENDING', name: d.full_name || 'Unknown', role: d.role || 'Athlete', dist: d.district || 'N/A', event: d.event || d.specialty || '', events: Array.isArray(d.events) ? d.events.map(e => typeof e === 'string' ? e : (e && e.event) || '').filter(Boolean) : [], base: d.coaching_place || '', level: d.level || '', otype: d.official_type || '', academy: d.academy || '' };
                     const rs = await getDocs(query(collection(window.db, 'results_records'), where('afi_uid', '==', user.uid)));
                     rs.forEach(s => recs.push(s.data()));
                     recs.sort((a, b) => String(b.date).localeCompare(String(a.date)));
@@ -82,7 +82,7 @@
             const bestTbl = pb.size ? '<div class="tw"><table><thead><tr><th>Event</th><th>Personal best</th><th>Season best</th><th>Where</th></tr></thead><tbody>' + [...pb.values()].map(r => '<tr><td>' + esc(r.event) + '</td><td><b>' + mk(r) + '</b></td><td>' + mk(sb.get(r.event)) + '</td><td>' + esc(r.venue || '') + (r.venue ? ', ' : '') + esc(ymd(r.date)) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="sk-p">No verified results on record yet.</p>';
             const seasons = [...new Set(recs.map(r => String(r.date).slice(0, 4)))].sort().reverse();
             box.innerHTML = '<section class="evb"><div class="evb-in"><div class="evb-crumb"><a href="index.html">Home</a><i>/</i><a href="profiles">Profiles</a><i>/</i><span>' + esc(user.name) + '</span></div>' +
-                '<div class="hr"><span class="hr-m">' + esc(ini) + '</span><div><div class="hr-t"><span class="tg">Verified</span>' + tags.map(t => '<span class="tg">' + esc(t) + '</span>').join('') + '</div><h1 class="evb-h" style="font-size:min(128px,12vw);margin:0">' + esc(user.name) + '</h1><div class="hr-s">' + esc(user.dist) + ' · ' + esc(user.role) + '</div></div></div>' +
+                '<div class="hr"><span class="hr-m">' + esc(ini) + (user.photo ? '<img src="' + esc(user.photo) + '" alt="' + esc(user.name) + '" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span><div><div class="hr-t"><span class="tg">Verified</span>' + tags.map(t => '<span class="tg">' + esc(t) + '</span>').join('') + '</div><h1 class="evb-h" style="font-size:min(128px,12vw);margin:0">' + esc(user.name) + '</h1><div class="hr-s">' + esc(user.dist) + ' · ' + esc(user.role) + '</div></div></div>' +
                 '<div class="evb-st">' + stats.map(s => '<div><b>' + s[0] + '</b><span>' + s[1] + '</span></div>').join('') + '</div></div></section>' +
                 '<div class="dbody"><div class="dmain"><div class="atabs" id="at"><button type="button" data-t="o" class="on">Overview</button><button type="button" data-t="r">Results</button></div>' +
                 '<div id="to"><section class="dc"><div class="dc-l">Details</div><div class="dgrid">' + det.map(x => '<div><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b></div>').join('') + '</div></section>' + (isA ? '<section class="dc"><div class="dc-l">Events and bests</div>' + bestTbl + '</section>' : '') + '</div>' +

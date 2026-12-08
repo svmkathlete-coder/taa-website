@@ -16,7 +16,7 @@
     <link rel="canonical" href="https://telanganaathletics.in/profiles">
         <link rel="stylesheet" href="taa.css?v=11">
     <link rel="stylesheet" href="events.css?v=5">
-    <link rel="stylesheet" href="profiles.css?v=3">
+    <link rel="stylesheet" href="profiles.css?v=4">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="firebase-init.js"></script>
 </head>
@@ -65,7 +65,7 @@
                     if (!window.taaListed(d.status)) return; // pending, rejected or suspended members are not shown
                     const evs = Array.isArray(d.events) && d.events.length ? d.events.map(e => typeof e === 'string' ? e : (e && e.event) || '').filter(Boolean).join(', ') : (d.event || '');
                     const role = d.role || 'Athlete';
-                    P.push({ uid: d.afi_uid || 'PENDING', name: d.full_name || 'Unknown', dist: d.district || 'Unassigned', role,
+                    P.push({ uid: d.afi_uid || 'PENDING', name: d.full_name || 'Unknown', dist: d.district || 'Unassigned', role, photo: /^https:\/\/firebasestorage\.googleapis\.com\//.test(d.photo_url || '') ? d.photo_url : '',
                         line: role === 'Athlete' ? evs : role === 'Coach' ? [d.specialty, d.level].filter(Boolean).join(' · ') : [d.official_type, d.level].filter(Boolean).join(' · ') });
                 });
             }
@@ -82,7 +82,7 @@
             const rows = P.filter(p => p.role === st.r && p.name.toLowerCase().includes(st.q) && (!st.d || p.dist === st.d));
             document.getElementById('cnt').textContent = rows.length + ' ' + st.r.toLowerCase() + (rows.length === 1 ? '' : 's');
             document.getElementById('grid').innerHTML = rows.length ? rows.map((p, i) =>
-                '<a class="pc" href="profile-view?uid=' + encodeURIComponent(p.uid) + '"><span class="pc-m" style="background:' + BG[i % BG.length] + '">' + esc(ini(p.name)) + '</span><span class="pc-b"><b>' + esc(p.name) + '</b><span class="pc-d"><i style="background:' + dcol(p.dist) + '"></i>' + esc(p.dist) + '</span>' + (p.line ? '<span class="pc-l">' + esc(p.line) + '</span>' : '') + '</span><span class="pc-f"><span class="pc-t">' + esc(p.role) + '</span><span class="pc-u">' + esc(mask(p.uid)) + '</span></span><span class="pc-go"><span>View profile</span><span>&rarr;</span></span></a>').join('')
+                '<a class="pc" href="profile-view?uid=' + encodeURIComponent(p.uid) + '"><span class="pc-m" style="background:' + BG[i % BG.length] + '">' + esc(ini(p.name)) + (p.photo ? '<img class="pc-ph" src="' + esc(p.photo) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">' : '') + '</span><span class="pc-b"><b>' + esc(p.name) + '</b><span class="pc-d"><i style="background:' + dcol(p.dist) + '"></i>' + esc(p.dist) + '</span>' + (p.line ? '<span class="pc-l">' + esc(p.line) + '</span>' : '') + '</span><span class="pc-f"><span class="pc-t">' + esc(p.role) + '</span><span class="pc-u">' + esc(mask(p.uid)) + '</span></span><span class="pc-go"><span>View profile</span><span>&rarr;</span></span></a>').join('')
                 : '<div class="p-empty">' + (P.length ? 'No ' + st.r.toLowerCase() + 's found matching your search.' : 'Verified members will be listed here once they register.') + '</div>';
         }
         draw();
