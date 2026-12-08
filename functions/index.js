@@ -7,7 +7,7 @@
  *   3. the recipient is always an address taken from the database, never from the request.
  * Every message has fixed wording written here; the website can only choose which message and which person.
  *
- * Only three messages exist (kept few on purpose): approved, account_created, dob_rejected.
+ * Messages (kept few on purpose): approved, account_created, dob_rejected, role_approved, and the removal notice sent by removeMember.
  * Limits: 20 requests per person per hour, no repeat of the same message within hours, at most DAILY_LIMIT mails per day;
  * anything over the daily limit waits in the "mail_queue" collection and goes out the next day (never lost).
  * The Brevo key is stored in Secret Manager under the name BREVO_KEY (never in the code).
@@ -193,7 +193,7 @@ async function deliver(msg) {
  *   - never removes yourself or another Admin, and keeps published results and meet entries as history;
  *   - writes a short note to the private collection "removed_members" (who removed whom, when) and nothing personal beyond the name and AFI UID.
  */
-exports.removeMember = functions.region('asia-south1').runWith({ maxInstances: 3, timeoutSeconds: 60, memory: '256MB' }).https.onRequest(async (req, res) => {
+exports.removeMember = functions.region('asia-south1').runWith({ secrets: ['BREVO_KEY'], maxInstances: 3, timeoutSeconds: 60, memory: '256MB' }).https.onRequest(async (req, res) => {
   res.set('Access-Control-Allow-Origin', '*');
   if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST'); res.set('Access-Control-Allow-Headers', 'Content-Type'); return res.status(204).send(''); }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
@@ -237,6 +237,10 @@ exports.removeMember = functions.region('asia-south1').runWith({ maxInstances: 3
       await batch.commit();
     }
 
+    // The member's e-mail, read before the sign-in account is deleted, so they can be told.
+    let toEmail = validEmail(t.email) ? t.email : '';
+    if (!toEmail) { try { const au = await admin.auth().getUser(targetUid); if (validEmail(au.email)) toEmail = au.email; } catch (_) {} }
+
     let authGone = true;
     try { await admin.auth().deleteUser(targetUid); }
     catch (e) { if (!(e && e.code === 'auth/user-not-found')) { authGone = false; functions.logger.error('removeMember auth delete failed', String(e && e.message || e)); } }
@@ -248,8 +252,20 @@ exports.removeMember = functions.region('asia-south1').runWith({ maxInstances: 3
       afi_uid: clean(t.afi_uid, 40), role: clean(t.role, 40), district: clean(t.district, 60),
       removed: counts, signInRemoved: authGone, reason: clean(body.reason, 200)
     });
-    if (!authGone) return res.json({ ok: false, error: 'The profile was removed, but the sign-in account could not be deleted. Delete it in Firebase, Authentication.' });
-    return res.json({ ok: true, removed: counts });
+    // Tell the member. The wording is fixed here; only the Admin's reason is added.
+    let mailed = false;
+    if (toEmail) {
+      const why = clean(body.reason, 300);
+      const msg = { to: toEmail, subject: 'Your TAA account has been removed',
+        body: 'Hello ' + nm(t) + ',\n\nYour ' + (clean(t.role, 40) || 'member') + ' account on the Telangana Athletics Association website has been removed by TAA.'
+          + (t.afi_uid ? '\n\nAFI UID on the account: ' + clean(t.afi_uid, 40) : '')
+          + (why ? '\n\nReason: ' + why : '')
+          + '\n\nYou can no longer sign in with this account. If you think this is a mistake, or you want to register again with the correct details, write to ' + CFG.REPLY_TO + '.' };
+      try { mailed = await deliver(msg); if (!mailed) { await db.collection('mail_queue').add({ msg, at: Date.now() }); mailed = true; } }
+      catch (e) { functions.logger.warn('removal mail not sent', String(e && e.message || e)); }
+    }
+    if (!authGone) return res.json({ ok: false, mailed, error: 'The profile was removed, but the sign-in account could not be deleted. Delete it in Firebase, Authentication.' });
+    return res.json({ ok: true, removed: counts, mailed });
   } catch (err) {
     functions.logger.error('removeMember failed', String(err && err.message || err));
     return res.json({ ok: false, error: 'could not remove' });

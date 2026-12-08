@@ -1440,7 +1440,7 @@ Give these to the person yourself and ask them to change the password.`);
             if (!confirm(`Remove ${name}${afi ? ' (' + afi + ')' : ''} from the website?\n\nThis deletes their profile, public listing, extra roles and sign-in account, and frees their AFI UID so it can register again. Published results stay.\n\nThis cannot be undone.`)) return;
             const typed = prompt('To confirm, type REMOVE in capital letters.');
             if (typed !== 'REMOVE') { alert('Nothing was removed.'); return; }
-            const reason = (prompt('Reason (optional, kept in the removal note):') || '').trim();
+            const reason = (prompt('Reason for removal. This is e-mailed to the member and kept in the removal note:') || '').trim();
             const old = btn.textContent; btn.disabled = true; btn.textContent = 'Removing...';
             try {
                 const idToken = await window.auth.currentUser.getIdToken();
@@ -1451,7 +1451,7 @@ Give these to the person yourself and ask them to change the password.`);
                 });
                 const out = await res.json();
                 if (!out.ok) throw new Error(out.error || 'Could not remove');
-                alert(`${name} has been removed.`);
+                alert(`${name} has been removed.` + (out.mailed ? ' They have been e-mailed.' : ' No e-mail could be sent to them.'));
                 await window.renderAdminUsers();
             } catch (e) {
                 console.error(e);
