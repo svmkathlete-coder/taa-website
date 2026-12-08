@@ -124,7 +124,7 @@
     if (!v) { document.getElementById('afiCheck').innerHTML = ''; document.getElementById('afiCheck').className = 'afi-check'; inp.classList.remove('afi-ok', 'afi-bad'); return; }
     if (/^\d+$/.test(v)) { window.afiCheck.state = 'bad'; return show('bad', '✕', 'That looks like a phone number. Your AFI UID has 4 letters and 6 numbers, for example ATSM123456.'); }
     if (!/^[A-Z]{4}\d{6}$/.test(v)) { window.afiCheck.state = 'typing'; return show('wait', '…', 'An AFI UID is 4 letters followed by 6 numbers, for example ATSM123456.'); }
-    window.afiCheck.state = 'checking'; show('wait', '…', 'Checking with Indian Athletics…');
+    window.afiCheck.state = 'checking'; show('wait', '…', 'Checking with Indian Athletics… their site can take up to a minute. You can carry on filling the form.');
     fetch(URL_, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ uid: v }) })
       .then(function (r) { return r.json(); })
       .then(function (o) {
@@ -544,7 +544,7 @@
                 : (mob && enteredUID === mob) ? "Your AFI UID cannot be your mobile number. Enter the UID printed on your Indian Athletics ID." : "";
             if (uidErr) { errorBox.innerText = uidErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
             const ac = window.afiCheck || {};
-            const acErr = ac.uid !== enteredUID || ac.state === 'checking' || ac.state === 'typing' || ac.state === 'empty' ? "Please wait a moment while your AFI UID is checked with Indian Athletics, then press Register again."
+            const acErr = ac.uid !== enteredUID || ac.state === 'checking' || ac.state === 'typing' || ac.state === 'empty' ? "Your AFI UID is still being checked with Indian Athletics (their site can take up to a minute). Please wait for the green tick, then press Register again."
                 : ac.state === 'notfound' ? "Your AFI UID was not found on Indian Athletics. Check the UID printed on your AFI ID card."
                 : ac.state === 'mismatch' ? "This AFI UID belongs to another athlete on Indian Athletics (" + (ac.name || '') + "). Check your UID and your name."
                 : ac.state === 'bad' ? "Enter your AFI UID, not your phone number." : "";
