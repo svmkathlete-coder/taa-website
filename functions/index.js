@@ -303,22 +303,21 @@ exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 5,
       html = await r.text();
     } finally { clearTimeout(timer); }
 
-    const text = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(div|p|li|a|span|h\d)>/gi, '\n').replace(/<[^>]+>/g, ' ')
-      .replace(/&amp;/g, '&').replace(/&#183;|&middot;/g, '·').replace(/&#8250;|&rsaquo;/g, '›').replace(/&nbsp;/g, ' ').replace(/[ \t]+/g, ' ');
+    const dec = t => String(t || '').replace(/&amp;/g, '&').replace(/&#183;|&middot;/g, '·').replace(/&#039;|&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    const cards = [], re = /afi-ath__name"[^>]*>([^<]*)<\/span>\s*<span class="afi-ath__meta"[^>]*>([^<]*)<\/span>\s*<span class="afi-ath__uid"[^>]*>([^<]*)</g;
+    let c; while ((c = re.exec(html))) cards.push({ name: dec(c[1]), meta: dec(c[2]), masked: dec(c[3]).toUpperCase() });
+    const mine = cards.filter(k => k.masked.length >= 5 && k.masked.slice(0, 4) === uid.slice(0, 4) && k.masked.slice(-1) === uid.slice(-1));
     let out;
-    if (/NO ATHLETES FOUND/i.test(text)) out = { found: false, format: true };
-    else {
-      const m = text.match(/(\d+)\s*ATHLETES?\s+FOUND\s*\n([\s\S]{0,400})/i);
-      if (!m) throw new Error('AFI page layout not recognised');
-      const lines = m[2].split('\n').map(s => s.trim()).filter(Boolean);
-      const name = lines[0] || '', where = (lines[1] || '').split('·').map(s => s.trim()), masked = lines[2] || '';
-      const maskOk = masked.length >= 5 && masked.slice(0, 4).toUpperCase() === uid.slice(0, 4) && masked.slice(-1) === uid.slice(-1);
-      out = (+m[1] === 1 && maskOk) ? { found: true, format: true, name: clean(name, 80), state: clean(where[0], 40), group: clean(where[1], 20) } : { found: false, format: true };
-    }
+    if (mine.length === 1) {
+      const where = mine[0].meta.split('·').map(x => x.trim());
+      out = { found: true, format: true, name: clean(mine[0].name, 80), state: clean(where[0], 40), group: clean(where[1], 20) };
+    } else if (!cards.length && !/afi-ath__count/.test(html) && !/no athletes found/i.test(html)) {
+      throw new Error('AFI page layout not recognised');
+    } else out = { found: false, format: true };
     await cacheRef.set({ at: Date.now(), r: out });
     return res.json(Object.assign({ ok: true }, out));
   } catch (err) {
     functions.logger.warn('checkAfiUid failed', String(err && err.message || err));
-    return res.json({ ok: false, error: 'AFI site not reachable' });
+    return res.json({ ok: false, error: 'AFI site not reachable', why: clean(err && err.message, 60) });
   }
 });
