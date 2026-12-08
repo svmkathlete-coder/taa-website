@@ -306,6 +306,16 @@
 <script type="module">
     import { createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
+    import { attachAadhaarCheck } from "./aadhaar-qr-check.js";
+
+    // Aadhaar QR check: reads the Secure QR on the card and asks the server to check UIDAI's signature.
+    const _v = n => ((document.querySelector(`[name="${n}"]`) || {}).value || '').trim();
+    const aadhaarCheck = attachAadhaarCheck({
+        mount: (() => { const g = document.querySelector('[name="aadhaar"]').closest('.grid') || document.querySelector('[name="aadhaar"]').parentNode;
+                         const d = document.createElement('div'); g.parentNode.insertBefore(d, g.nextSibling); return d; })(),
+        optional: true,
+        typed: () => ({ name: `${_v('first_name')} ${_v('last_name')}`.trim(), dob: _v('dob'), last4: _v('aadhaar').replace(/\D/g, '').slice(-4) })
+    });
     import { doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 
@@ -472,6 +482,7 @@
             //    (via callerRole()) so they can enter results/manage competitions.
             submitBtn.innerText = "Creating Account...";
             await setDoc(doc(window.db, "users", authId), data);
+            try { await aadhaarCheck.save(await userCredential.user.getIdToken()); } catch (_) { /* the Admin can still check by hand */ }
 
             // 3. Save the public-safe subset for directories/lookups
             await setDoc(doc(window.db, "public_profiles", authId), {

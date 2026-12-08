@@ -138,6 +138,7 @@ const LABELS = {
   current_coach_id: 'Coach AFI ID', coaching_start_date: 'Coaching since', school: 'School / college', class: 'Class', pb: 'Personal best',
   photo_url: 'Photograph', aadhaar_proof_url: 'Aadhaar document', dob_proof_url: 'Birth certificate', pending_certification_url: 'Certificate sent for review (not yet checked)',
   pending_certification_uploaded_at: 'Certificate sent on', uid: 'Account ID',
+  aadhaar_check: 'Aadhaar QR check (UIDAI signature)',
   afi_check: 'AFI UID check', afi_name: 'Name on Indian Athletics', afi_state: 'State on Indian Athletics', afi_level: 'Level on Indian Athletics'
 };
 const label = (k) => LABELS[k] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
@@ -147,15 +148,37 @@ const GROUPS = [
   ['Contact', ['mobile', 'email', 'address', 'pincode']],
   ['Registration', ['role', 'regType', 'afi_uid', 'afi_check', 'afi_name', 'afi_state', 'afi_level', 'status', 'timestamp', 'event', 'specialty', 'level', 'official_type', 'experience', 'coaching_place', 'pb', 'current_coach_id', 'coaching_start_date']],
   ['Parent or guardian (under 18)', ['guardian_name', 'consent_guardian']],
-  ['Aadhaar', ['aadhaar_last4']],
+  ['Aadhaar', ['aadhaar_last4', 'aadhaar_check']],
   ['Date of birth check and history', ['dob_status', 'dob_verified_by', 'dob_verified_at', 'dob_reject_reason', 'dob_changed_from', 'dob_changed_at', 'dob_changed_by']]
 ];
 function val(v) {
   if (v === null || v === undefined || v === '') return '<span style="color:#94a3b8;">Not given</span>';
   if (Array.isArray(v)) return esc(v.join(', ')) || '<span style="color:#94a3b8;">Not given</span>';
+  if (typeof v === 'object' && v.status && v.checkedAt) return aadhaarCheckHtml(v);
   if (typeof v === 'object') return esc(JSON.stringify(v));
   if (v === true) return 'Yes'; if (v === false) return 'No';
   return esc(v);
+}
+// Aadhaar QR check result, in plain words for the Admin
+function aadhaarCheckHtml(c) {
+  const word = { match: 'matches', close: 'close (spelling differs slightly)', year: 'year of birth matches (card shows only the year)', no: 'does NOT match', missing: 'not on the card' };
+  const head = {
+    verified: '<span style="color:#15803d;">Verified: genuine card, details match</span>',
+    mismatch: '<span style="color:#b45309;">Genuine card, but details do not match</span>',
+    not_genuine: '<span style="color:#b91c1c;">QR failed UIDAI signature check</span>',
+    old_qr: '<span style="color:#b45309;">Old Aadhaar QR (cannot be verified), check by hand</span>',
+    unreadable: '<span style="color:#b45309;">Not an Aadhaar QR, check by hand</span>',
+    not_checked: '<span style="color:#64748b;">Not checked (no QR given), check by hand</span>'
+  }[c.status] || esc(c.status);
+  const parts = [];
+  if (c.genuine) {
+    if (c.name) parts.push('Name ' + (word[c.name] || c.name));
+    if (c.dob) parts.push('Date of birth ' + (word[c.dob] || c.dob) + (c.dob === 'no' && c.card_dob ? ' (card: ' + esc(c.card_dob) + ')' : ''));
+    if (c.last4) parts.push('Aadhaar last 4 ' + (word[c.last4] || c.last4));
+  }
+  const when = c.checkedAt ? new Date(c.checkedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  return head + (parts.length ? '<br><span style="font-weight:400;">' + esc(parts.join(' · ')) + '</span>' : '') +
+    '<br><span style="font-weight:400;color:#64748b;">' + esc([c.method, when].filter(Boolean).join(', ')) + '</span>';
 }
 const field = (k, v) => `<div class="pm-f"><small>${esc(label(k))}</small><b>${val(v)}</b></div>`;
 

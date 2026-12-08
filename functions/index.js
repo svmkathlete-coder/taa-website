@@ -369,3 +369,53 @@ async function officialLookup(uid, typedName, req) {
   await cacheRef.set({ at: Date.now(), r: out });
   return out;
 }
+
+/**
+ * verifyAadhaar: checks an Aadhaar Secure QR (read from the card photo or scanned with the camera) against UIDAI's
+ * digital signature and compares it with the registration details.
+ *   - Without sign-in (while the form is being filled): compares with what was typed and only answers; nothing is stored.
+ *   - With sign-in (right after the account is created): compares with the saved profile and stores the small result
+ *     on users/{uid}.aadhaar_check (status, which checks matched, when). The website itself cannot write that field.
+ *     When the result is "verified", any uploaded Aadhaar card image is deleted: UIDAI's signature is the proof.
+ *   - The Aadhaar number, address and photo are never stored.
+ */
+const aadhaarQr = require('./aadhaar-qr.js');
+exports.verifyAadhaar = functions.region('asia-south1').runWith({ maxInstances: 10, timeoutSeconds: 30, memory: '256MB' }).https.onRequest(async (req, res) => {
+  res.set('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST'); res.set('Access-Control-Allow-Headers', 'Content-Type'); return res.status(204).send(''); }
+  if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
+  try {
+    const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+    const qr = String(body.qr || '').slice(0, 9000);
+    const ip = String(req.headers['x-forwarded-for'] || req.ip || 'x').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'x';
+    if (!(await allow('aq_ip_' + ip.replace(/[:.]/g, '_'), 30, 3600))) return res.json({ ok: false, error: 'Too many checks. Please try again in an hour.' });
+
+    if (!body.idToken) {
+      const r = aadhaarQr.check(qr, { name: clean(body.name, 120), dob: String(body.dob || ''), last4: String(body.last4 || '').replace(/\D/g, '').slice(-4) });
+      return res.json(Object.assign({ ok: true }, r));
+    }
+
+    const who = await verify(String(body.idToken || ''));
+    if (!who) return res.json({ ok: false, error: 'not signed in' });
+    const ref = db.doc('users/' + who.uid), snap = await ref.get();
+    if (!snap.exists) return res.json({ ok: false, error: 'no profile' });
+    const u = snap.data();
+    if (u.aadhaar_check && u.aadhaar_check.status === 'verified') return res.json(Object.assign({ ok: true, already: true }, u.aadhaar_check));
+    const r = qr ? aadhaarQr.check(qr, { name: `${u.first_name || ''} ${u.last_name || ''}`, dob: u.dob || '', last4: String(u.aadhaar_last4 || '') })
+                 : { status: 'not_checked' };
+    const method = body.method === 'scan' ? 'camera scan' : 'card photo';
+    const saved = { status: r.status, method, checkedAt: new Date().toISOString() };
+    ['genuine', 'qr_version', 'last4', 'name', 'dob', 'card_dob'].forEach(k => { if (r[k] !== undefined) saved[k] = r[k]; });
+    const upd = { aadhaar_check: saved };
+    if (r.status === 'verified') {
+      const [files] = await admin.storage().bucket().getFiles({ prefix: `users/${who.uid}/aadhaar-proof` });
+      await Promise.all(files.map(f => f.delete().catch(() => null)));
+      if (u.aadhaar_proof_url) upd.aadhaar_proof_url = admin.firestore.FieldValue.delete();
+    }
+    await ref.update(upd);
+    return res.json(Object.assign({ ok: true }, r));
+  } catch (e) {
+    console.error('verifyAadhaar', e && e.message);
+    return res.json({ ok: false, error: 'The check could not be completed. TAA will check your Aadhaar by hand.' });
+  }
+});

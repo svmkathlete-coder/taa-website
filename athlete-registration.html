@@ -338,6 +338,15 @@
 <script type="module">
     import { createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
+    import { attachAadhaarCheck } from "./aadhaar-qr-check.js";
+
+    // Aadhaar QR check: reads the Secure QR on the card and asks the server to check UIDAI's signature.
+    const _v = n => ((document.querySelector(`[name="${n}"]`) || {}).value || '').trim();
+    const aadhaarCheck = attachAadhaarCheck({
+        mount: document.querySelector('[name="doc"]').closest('.input-group'),
+        fileInput: document.querySelector('[name="doc"]'),
+        typed: () => ({ name: `${_v('first_name')} ${_v('last_name')}`.trim(), dob: _v('dob'), last4: _v('aadhaar').replace(/\D/g, '').slice(-4) })
+    });
     import { doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
 
@@ -612,13 +621,14 @@
             // filename was ever recorded in Firestore.
             submitBtn.innerText = "Uploading Documents...";
             if (photoFile) data.photo_url = await uploadRegistrationFile(authId, photoFile, "photo");
-            if (docFile) data.aadhaar_proof_url = await uploadRegistrationFile(authId, docFile, "aadhaar-proof");
+            if (docFile && !aadhaarCheck.verified) data.aadhaar_proof_url = await uploadRegistrationFile(authId, docFile, "aadhaar-proof"); // a verified QR is proof enough: the card image is not kept
             // Unique file name so the certificate can never be replaced after TAA has checked it
             data.dob_proof_url = await uploadRegistrationFile(authId, dobProofFile, `dob-proof-${Date.now()}`);
 
             // 2. Save the private profile, keyed by the real account ID (not the AFI UID)
             submitBtn.innerText = "Creating Account...";
             await setDoc(doc(window.db, "users", authId), data);
+            try { await aadhaarCheck.save(await userCredential.user.getIdToken()); } catch (_) { /* the Admin can still check by hand */ }
 
             // 3. Save the public-safe subset for directories/rankings/coach lookups
             await setDoc(doc(window.db, "public_profiles", authId), {

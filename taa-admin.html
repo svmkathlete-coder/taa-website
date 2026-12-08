@@ -944,6 +944,16 @@
     </main>
 
     <script type="module">
+        // Aadhaar QR result for the date-of-birth queue: a verified card's date of birth is a second source next to the certificate
+        function aadhaarQueueNote(u, docLink) {
+            const c = u.aadhaar_check, e = t => String(t).replace(/[&<>"]/g, x => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[x]));
+            const fmt = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '') ? d.split('-').reverse().join('-') : (d || '');
+            if (c && c.status === 'verified') return `<span style="color:#15803d;font-weight:600;">Aadhaar verified (UIDAI)</span>, card DOB ${e(fmt(c.card_dob))}${c.dob === 'year' ? ' (year only)' : ''}`;
+            const doc = docLink(u.aadhaar_proof_url, 'Aadhaar document');
+            if (c && c.status === 'mismatch') return `${doc}<br><span style="color:#b45309;font-weight:600;">Aadhaar QR: details differ</span>${c.dob === 'no' && c.card_dob ? `, card DOB ${e(fmt(c.card_dob))}` : ''}`;
+            return `${doc}${c ? '<br><span style="color:#b45309;">Aadhaar QR not verified</span>' : ''}`;
+        }
+
         import { collection, getDocs, getDoc, doc, setDoc, updateDoc, addDoc, deleteDoc, serverTimestamp, query, where, writeBatch, deleteField } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { parseDate, eventKind, parseMark, measurementOf, parsePosition, recordId, isFinal, RESULTS_TEMPLATE_HEADER } from "./results-utils.js";
         import { ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
@@ -2392,7 +2402,7 @@ Give these to the person yourself and ask them to change the password.`);
                 const st = dobState(u), id = esc(u.id);
                 const docLink = (url, text) => /^https:\/\//.test(url || '') ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${text}</a>` : `<span style="color:#b91c1c;">${text}: none</span>`;
                 const photo = /^https:\/\//.test(u.photo_url || '') ? `<a href="${esc(u.photo_url)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u.photo_url)}" alt="Photo" loading="lazy" referrerpolicy="no-referrer" style="width:54px;height:66px;object-fit:cover;border:1px solid #cbd5e1;"></a>` : '<span style="color:#b91c1c;">No photo</span>';
-                const link = `<div style="display:flex;gap:10px;align-items:flex-start;">${photo}<div style="line-height:1.7;">${docLink(u.dob_proof_url, 'Birth certificate')}<br>${docLink(u.aadhaar_proof_url, 'Aadhaar document')}<br><a href="#" onclick="window.TAA_PEOPLE.open('${id}'); return false;">Full record</a></div></div>`;
+                const link = `<div style="display:flex;gap:10px;align-items:flex-start;">${photo}<div style="line-height:1.7;">${docLink(u.dob_proof_url, 'Birth certificate')}<br>${aadhaarQueueNote(u, docLink)}<br><a href="#" onclick="window.TAA_PEOPLE.open('${id}'); return false;">Full record</a></div></div>`;
                 const flag = window.TAA_PEOPLE && window.TAA_PEOPLE.firstPair(u.id);
                 const dupChip = flag ? `<br><a href="#" onclick="window.TAA_PEOPLE.compare('${esc(flag.a)}','${esc(flag.b)}'); return false;" style="color:#dc2626;font-weight:800;font-size:.8em;">⚠ Possible duplicate (${esc(flag.level)}). Compare</a>` : '';
                 const decide = st === 'Verified'
