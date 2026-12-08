@@ -102,7 +102,7 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
       const [k, h] = explain(r); show(k, h);
     } catch (e) {
       state.result = null; state.verified = false;
-      show('warn', 'The check could not reach the TAA server. You can still submit; it will be tried again.');
+      show('', 'QR code read. It will be checked when you register.');
     }
   }
 
