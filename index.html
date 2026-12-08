@@ -17,7 +17,7 @@
     <meta property="og:image" content="https://telanganaathletics.in/logo.jpg">
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"SportsOrganization","name":"Telangana Athletics Association","alternateName":["TAA","Telangana Athletics"],"url":"https://telanganaathletics.in/","logo":"https://telanganaathletics.in/logo.jpg","sport":"Athletics","areaServed":"Telangana, India","description":"Official website of the Telangana Athletics Association: competitions, results, rankings, circulars, athlete registration and district associations."}</script>
     <title>Telangana Athletics Association | Official Website</title>
-    <link rel="stylesheet" href="taa.css?v=11">
+    <link rel="stylesheet" href="taa.css?v=12">
     <link rel="stylesheet" href="teja-welcome.css?v=4">
     <link rel="stylesheet" href="home-map.css?v=2">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -51,6 +51,7 @@
 
     <div id="navbar-container"></div>
     <script src="calendar-data.js"></script>
+    <script src="calendar-download.js?v=1"></script>
     <script src="district-colors.js"></script>
     <script src="navbar.js"></script>
     <script src="home-map.js?v=2" defer></script>
@@ -98,7 +99,7 @@
             <div class="hm-board" id="board" role="tabpanel"></div>
             <div class="hm-calfoot" id="calFoot" hidden>
                 <span>Dates can change &middot; always check the latest circular</span>
-                <button type="button" class="tx-btn line" id="icsAll">Download full calendar</button>
+                <span class="hm-dl"><button type="button" class="tx-btn line" id="icsAll" aria-haspopup="true" aria-expanded="false">Download calendar</button><div class="dl-menu" id="dlMenu" hidden></div></span>
             </div>
         </div>
     </section>
@@ -205,24 +206,9 @@
             var d = Math.round((s - n) / 86400000);
             return d <= 0 ? (d === 0 ? 'Today' : 'On now') : 'In ' + d + ' day' + (d === 1 ? '' : 's');
         }
-        // Calendar files (.ics): one meet, or a whole list. Built in the browser from the same list shown on the page.
-        function icsText(list) {
-            var p2 = function (n) { return String(n).padStart(2, '0'); };
-            var d8 = function (d) { return d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()); };
-            var cl = function (t) { return String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
-            var now = new Date(), stamp = now.getUTCFullYear() + p2(now.getUTCMonth() + 1) + p2(now.getUTCDate()) + 'T' + p2(now.getUTCHours()) + p2(now.getUTCMinutes()) + p2(now.getUTCSeconds()) + 'Z';
-            var out = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Telangana Athletics Association//Calendar//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:TAA competition calendar'];
-            list.forEach(function (m) {
-                var r = CAL.range(m), end = new Date(r.end.getFullYear(), r.end.getMonth(), r.end.getDate() + 1);
-                var uid = d8(r.start) + '-' + plain(m.fullTitle || m.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '@telanganaathletics.in';
-                out.push('BEGIN:VEVENT', 'UID:' + uid, 'DTSTAMP:' + stamp, 'DTSTART;VALUE=DATE:' + d8(r.start), 'DTEND;VALUE=DATE:' + d8(end),
-                    'SUMMARY:' + cl(plain(m.fullTitle || m.title)), 'LOCATION:' + cl(m.venue || ''), 'DESCRIPTION:' + cl('Dates can change. Check the latest circular at telanganaathletics.in'), 'END:VEVENT');
-            });
-            out.push('END:VCALENDAR');
-            return out.join('\r\n') + '\r\n';
-        }
+        // One-meet calendar files (.ics)
         function saveIcs(list, name) {
-            var blob = new Blob([icsText(list)], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+            var blob = new Blob([window.TAA_DL.ics(list, 'TAA Competition Calendar')], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
             a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
             setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
         }
@@ -231,8 +217,8 @@
         function renderBoard() {
             var tidy = CAL.tidy(meets); // numbered for display; origTitle keeps the key
             upcoming = CAL.upcoming(tidy);
-            var now = new Date(), y0 = now.getMonth() >= 3 ? now.getFullYear() : now.getFullYear() - 1; season0 = y0;
-            seasonList = tidy.filter(function (m) { var a = CAL.range(m).start; return m.status !== 'Cancelled' && a >= new Date(y0, 3, 1) && a < new Date(y0 + 1, 3, 1); })
+            var now = new Date(), y0 = +CAL.seasonOf(now); season0 = y0;
+            seasonList = tidy.filter(function (m) { var a = CAL.range(m).start; return m.status !== 'Cancelled' && a >= new Date(y0, 2, 1) && a < new Date(y0 + 1, 2, 1); })
                 .sort(function (a, b) { return CAL.range(a).start - CAL.range(b).start; });
             var board = document.getElementById('board'), tabs = document.getElementById('calTabs');
             function upRows() {
@@ -267,7 +253,7 @@
             document.getElementById('calFoot').hidden = !seasonList.length;
             document.getElementById('tabU').onclick = function () { show('u'); };
             document.getElementById('tabS').onclick = function () { show('s'); };
-            document.getElementById('icsAll').onclick = function () { saveIcs(seasonList, 'taa-calendar-' + y0 + '-' + String(y0 + 1).slice(2) + '.ics'); };
+            window.TAA_DL.attach(document.getElementById('icsAll'), document.getElementById('dlMenu'), function () { return meets; }, function () { return String(y0); });
             show('u');
             startCountdown();
         }
