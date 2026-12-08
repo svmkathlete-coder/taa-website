@@ -69,7 +69,7 @@
     if(t>=T1&&shown<1){shown=1;root.classList.add('s1')}
     if(t>=T2&&shown<2){shown=2;root.classList.add('s2')}
     if(t>=T3&&shown<3){shown=3;root.classList.add('s3')}});
-  vid.addEventListener('ended',function(){root.classList.add('s1','s2','s3');later(finish,400)});
+  vid.addEventListener('ended',function(){root.classList.add('s1','s2','s3');later(finish,quick?1900:2700)});
   vid.addEventListener('error',finish);
   vid.addEventListener('playing',function(){
     root.classList.add('on');
