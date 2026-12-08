@@ -95,7 +95,9 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
     if (!t.name || !t.dob || !t.last4) { show('', 'QR code read. Fill in your name, date of birth and Aadhaar number and we will compare them.'); return; }
     show('', 'Checking with UIDAI\'s signature…');
     try {
-      const r = await (await fetch(VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ qr: state.qr, name: t.name, dob: t.dob, last4: t.last4 }) })).json();
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20000);
+      const r = await (await fetch(VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal, body: JSON.stringify({ qr: state.qr, name: t.name, dob: t.dob, last4: t.last4 }) })).json();
+      clearTimeout(tm);
       state.result = r; state.verified = !!(r.ok && r.status === 'verified');
       const [k, h] = explain(r); show(k, h);
     } catch (e) {
@@ -149,11 +151,13 @@ export function attachAadhaarCheck({ mount, fileInput, typed, optional }) {
     get verified() { return state.verified; },
     get attempted() { return !!state.qr; },
     async save(idToken) {
+      // never holds up registration: gives up after 15 seconds (the Admin then checks by hand)
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000);
       try {
-        const r = await fetch(VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        const r = await fetch(VERIFY_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
           body: JSON.stringify({ idToken, qr: state.qr || '', method: state.method }) });
         return await r.json();
-      } catch (e) { return null; }
+      } catch (e) { return null; } finally { clearTimeout(t); }
     }
   };
 }

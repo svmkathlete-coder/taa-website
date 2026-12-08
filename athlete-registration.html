@@ -338,6 +338,19 @@
 <script type="module">
     import { createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
+
+    // Waits (up to 75 s) for the live AFI check to finish, so nobody has to press Register twice while Indian Athletics is slow.
+    async function settleAfi(enteredUID) {
+        const inp = document.getElementById('reg_afi_uid'), t0 = Date.now();
+        if ((window.afiCheck || {}).uid !== enteredUID && inp) inp.dispatchEvent(new Event('blur'));
+        await new Promise(r => setTimeout(r, 300));
+        while (Date.now() - t0 < 75000) {
+            const s = window.afiCheck || {};
+            if (s.uid === enteredUID && s.state !== 'checking') return (s.state === 'typing' || s.state === 'empty') ? { uid: enteredUID, state: 'unchecked' } : s;
+            await new Promise(r => setTimeout(r, 400));
+        }
+        return { uid: enteredUID, state: 'unchecked' };
+    }
     import { attachAadhaarCheck } from "./aadhaar-qr-check.js";
 
     // Aadhaar QR check: reads the Secure QR on the card and asks the server to check UIDAI's signature.
@@ -552,13 +565,20 @@
                 : /^\d+$/.test(enteredUID) ? "That looks like a phone number, not an AFI UID. Your AFI UID has letters and numbers (for example ATSM164101) and is printed on your Indian Athletics ID."
                 : (mob && enteredUID === mob) ? "Your AFI UID cannot be your mobile number. Enter the UID printed on your Indian Athletics ID." : "";
             if (uidErr) { errorBox.innerText = uidErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
-            const ac = window.afiCheck || {};
-            const acErr = ac.uid !== enteredUID || ac.state === 'checking' || ac.state === 'typing' || ac.state === 'empty' ? "Your AFI UID is still being checked with Indian Athletics (their site can take up to a minute). Please wait for the green tick, then press Register again."
-                : ac.state === 'notfound' ? "Your AFI UID was not found on Indian Athletics. Check the UID printed on your AFI ID card."
-                : ac.state === 'mismatch' ? "This AFI UID belongs to another athlete on Indian Athletics (" + (ac.name || '') + "). Check your UID and your name."
-                : ac.state === 'bad' ? "Enter your AFI UID, not your phone number." : "";
-            if (acErr) { errorBox.innerText = acErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
-            data.afi_check = ac.state === 'found' ? 'Found on Indian Athletics' : 'Not checked (AFI site unreachable)';
+            submitBtn.innerText = "Checking your AFI UID...";
+            const ac = await settleAfi(enteredUID);
+            if ((ac.state === 'notfound' || ac.state === 'mismatch') && window.__afiGoAhead !== enteredUID) {
+                window.__afiGoAhead = enteredUID;   // second press goes through, flagged for TAA
+                errorBox.innerText = (ac.state === 'mismatch'
+                    ? "On Indian Athletics this AFI UID shows the name " + (ac.name || '') + ", not the name you entered."
+                    : "We could not find this AFI UID on Indian Athletics.")
+                    + " Please check the UID on your AFI ID card. If you are sure it is correct, press Register again: your registration will go through and TAA will check the UID by hand before approving you.";
+                errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return;
+            }
+            data.afi_check = ac.state === 'found' ? 'Found on Indian Athletics'
+                : ac.state === 'notfound' ? 'NOT FOUND on Indian Athletics (registrant confirmed the UID; check by hand)'
+                : ac.state === 'mismatch' ? ('Indian Athletics shows another name for this UID: ' + String(ac.name || '').slice(0, 80) + ' (check by hand)')
+                : 'Not checked (AFI site unreachable)';
             if (ac.state === 'found') { data.afi_name = String(ac.name || '').slice(0, 80); data.afi_state = String(ac.st || '').slice(0, 40); }
         }
 
@@ -621,7 +641,7 @@
             // filename was ever recorded in Firestore.
             submitBtn.innerText = "Uploading Documents...";
             if (photoFile) data.photo_url = await uploadRegistrationFile(authId, photoFile, "photo");
-            if (docFile && !aadhaarCheck.verified) data.aadhaar_proof_url = await uploadRegistrationFile(authId, docFile, "aadhaar-proof"); // a verified QR is proof enough: the card image is not kept
+            if (docFile) data.aadhaar_proof_url = await uploadRegistrationFile(authId, docFile, "aadhaar-proof"); // deleted by the server once the Aadhaar QR is verified
             // Unique file name so the certificate can never be replaced after TAA has checked it
             data.dob_proof_url = await uploadRegistrationFile(authId, dobProofFile, `dob-proof-${Date.now()}`);
 

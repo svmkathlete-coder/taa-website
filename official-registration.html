@@ -306,6 +306,19 @@
 <script type="module">
     import { createUserWithEmailAndPassword, sendEmailVerification } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
     import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
+
+    // Waits (up to 75 s) for the live AFI check to finish, so nobody has to press Register twice while Indian Athletics is slow.
+    async function settleAfi(enteredUID) {
+        const inp = document.getElementById('reg_afi_uid'), t0 = Date.now();
+        if ((window.afiCheck || {}).uid !== enteredUID && inp) inp.dispatchEvent(new Event('blur'));
+        await new Promise(r => setTimeout(r, 300));
+        while (Date.now() - t0 < 75000) {
+            const s = window.afiCheck || {};
+            if (s.uid === enteredUID && s.state !== 'checking') return (s.state === 'typing' || s.state === 'empty') ? { uid: enteredUID, state: 'unchecked' } : s;
+            await new Promise(r => setTimeout(r, 400));
+        }
+        return { uid: enteredUID, state: 'unchecked' };
+    }
     import { attachAadhaarCheck } from "./aadhaar-qr-check.js";
 
     // Aadhaar QR check: reads the Secure QR on the card and asks the server to check UIDAI's signature.
@@ -407,12 +420,20 @@
                 : /^\d+$/.test(enteredUID) ? "That looks like a phone number, not an AFI UID. Your AFI UID has letters and numbers (for example ATSM164101) and is printed on your Indian Athletics ID."
                 : (mob && enteredUID === mob) ? "Your AFI UID cannot be your mobile number. Enter the UID printed on your Indian Athletics ID." : "";
             if (uidErr) { errorBox.innerText = uidErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
-            const ac = window.afiCheck || {};
-            const acErr = ac.uid !== enteredUID || ac.state === 'checking' || ac.state === 'typing' || ac.state === 'empty' ? "Please wait a moment while your AFI ID is checked with Indian Athletics, then press Register again."
-                : ac.state === 'notfound' ? "Your AFI ID and name were not found together in the Indian Athletics officials directory. Check the UID and your name as written on your AFI ID."
-                : ac.state === 'bad' ? "Enter your AFI official UID, not your phone number." : "";
-            if (acErr) { errorBox.innerText = acErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
-            data.afi_check = ac.state === 'found' ? 'Found on Indian Athletics (officials)' : 'Not checked (AFI site unreachable)';
+            submitBtn.innerText = "Checking your AFI UID...";
+            const ac = await settleAfi(enteredUID);
+            if ((ac.state === 'notfound' || ac.state === 'mismatch') && window.__afiGoAhead !== enteredUID) {
+                window.__afiGoAhead = enteredUID;   // second press goes through, flagged for TAA
+                errorBox.innerText = (ac.state === 'mismatch'
+                    ? "On Indian Athletics this AFI UID shows the name " + (ac.afiName || '') + ", not the name you entered."
+                    : "We could not find this AFI UID with your name on Indian Athletics.")
+                    + " Please check the UID on your AFI ID card. If you are sure it is correct, press Register again: your registration will go through and TAA will check the UID by hand before approving you.";
+                errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return;
+            }
+            data.afi_check = ac.state === 'found' ? 'Found on Indian Athletics (officials)'
+                : ac.state === 'notfound' ? 'NOT FOUND on Indian Athletics (registrant confirmed the UID; check by hand)'
+                : ac.state === 'mismatch' ? ('Indian Athletics shows another name for this UID: ' + String(ac.afiName || '').slice(0, 80) + ' (check by hand)')
+                : 'Not checked (AFI site unreachable)';
             if (ac.state === 'found') { data.afi_name = String(ac.afiName || '').slice(0, 80); data.afi_state = String(ac.st || '').slice(0, 40); data.afi_level = String(ac.level || '').slice(0, 30); }
         }
 

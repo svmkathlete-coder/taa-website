@@ -290,11 +290,11 @@ exports.checkAfiUid = functions.region('asia-south1').runWith({ maxInstances: 10
     if (!/^[A-Z]{4}\d{6}$/.test(uid)) return res.json({ ok: true, found: false, format: false });
     if (role === 'Official') return res.json(Object.assign({ ok: true }, await officialLookup(uid, String(body.name || ''), req)));
     const ip = String(req.headers['x-forwarded-for'] || req.ip || 'x').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'x';
-    if (!(await allow('afi_ip_' + ip.replace(/[:.]/g, '_'), 40, 3600))) return res.json({ ok: false, error: 'too many checks, try again later' });
+    if (!(await allow('afi_ip_' + ip.replace(/[:.]/g, '_'), 150, 3600))) return res.json({ ok: false, error: 'too many checks, try again later' });
 
     const cacheRef = db.collection('afi_uid_checks').doc(uid);
     const cached = await cacheRef.get();
-    if (cached.exists && Date.now() - cached.get('at') < 3 * 24 * 3600 * 1000) return res.json(Object.assign({ ok: true }, cached.get('r')));
+    if (cached.exists && Date.now() - cached.get('at') < ((cached.get('r') || {}).found ? 3 * 24 : 6) * 3600 * 1000) return res.json(Object.assign({ ok: true }, cached.get('r')));
 
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
     let html;
@@ -330,7 +330,7 @@ async function officialLookup(uid, typedName, req) {
   const words = String(typedName).toUpperCase().replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(w => w.length > 2);
   if (!words.length) return { found: false, format: true, needName: true };
   const ip = String(req.headers['x-forwarded-for'] || req.ip || 'x').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').replace(/[:.]/g, '_').slice(0, 45) || 'x';
-  if (!(await allow('afi_ip_' + ip, 40, 3600))) throw new Error('too many checks');
+  if (!(await allow('afi_ip_' + ip, 150, 3600))) throw new Error('too many checks');
   const key = 'TO_' + uid + '_' + words.slice().sort().join('_').slice(0, 80);
   const cacheRef = db.collection('afi_uid_checks').doc(key);
   const cached = await cacheRef.get();
@@ -388,7 +388,7 @@ exports.verifyAadhaar = functions.region('asia-south1').runWith({ maxInstances: 
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
     const qr = String(body.qr || '').slice(0, 9000);
     const ip = String(req.headers['x-forwarded-for'] || req.ip || 'x').split(',')[0].trim().replace(/[^0-9a-fA-F:.]/g, '').slice(0, 45) || 'x';
-    if (!(await allow('aq_ip_' + ip.replace(/[:.]/g, '_'), 30, 3600))) return res.json({ ok: false, error: 'Too many checks. Please try again in an hour.' });
+    if (!(await allow('aq_ip_' + ip.replace(/[:.]/g, '_'), 150, 3600))) return res.json({ ok: false, error: 'Too many checks. Please try again in an hour.' });
 
     if (!body.idToken) {
       const r = aadhaarQr.check(qr, { name: clean(body.name, 120), dob: String(body.dob || ''), last4: String(body.last4 || '').replace(/\D/g, '').slice(-4) });
