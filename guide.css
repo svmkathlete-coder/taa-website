@@ -1,0 +1,48 @@
+/* How to register guide. Same language as the Join page. */
+@font-face{font-family:'TAA Telugu';font-weight:400;font-display:swap;src:url(fonts/noto-sans-telugu-telugu-400-normal.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+200C-200D,U+25CC}
+@font-face{font-family:'TAA Telugu';font-weight:700 900;font-display:swap;src:url(fonts/noto-sans-telugu-telugu-700-normal.woff2) format('woff2');unicode-range:U+0951-0952,U+0964-0965,U+0C00-0C7F,U+1CDA,U+200C-200D,U+25CC}
+
+.gx{background:var(--tx-ground);color:var(--tx-ink);padding:0 64px 90px}
+.gx-in{max-width:1100px;margin:0 auto}
+.gl-sw{display:flex;gap:0;margin:26px 0 0;border:2px solid #fff;width:max-content}
+.gl-sw button{font:500 13px var(--tx-mono);letter-spacing:.1em;padding:11px 20px;border:0;background:transparent;color:#fff;cursor:pointer}
+.gl-sw button[aria-pressed=true]{background:#fff;color:var(--tx-ink)}
+.gl-sw button[lang=te]{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI','Gautami',var(--tx-sans)!important;letter-spacing:0;font-size:15px}
+[data-l]{display:none}
+html[data-lang=en] [data-l=en],html[data-lang=te] [data-l=te]{display:block}
+[lang=te],[data-l=te]{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI','Gautami',var(--tx-sans)}
+[data-l=te] h2,[data-l=te] h3{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI','Gautami',var(--tx-sans);text-transform:none;font-weight:800;letter-spacing:0}
+.g-tabs{position:sticky;top:0;z-index:20;display:flex;gap:0;margin:40px 0 0;background:var(--tx-ground);padding:12px 0;border-bottom:2px solid var(--tx-ink)}
+.g-tabs a{font:500 12px var(--tx-mono);letter-spacing:.12em;text-transform:uppercase;padding:12px 18px;color:var(--tx-ink);text-decoration:none;border:2px solid var(--tx-ink);margin-right:-2px;background:#fff}
+.g-tabs a:hover{background:var(--tx-ink);color:#fff}
+.gs{padding-top:52px;scroll-margin-top:80px}
+.gs>h2{margin:0 0 8px;font-family:var(--tx-disp);text-transform:uppercase;font-size:64px;font-weight:900;line-height:.92}
+.gs>p.lead{margin:0 0 26px;font-size:18px;color:var(--tx-body);max-width:720px;line-height:1.55}
+.g-ready{background:#fff;border:2px solid var(--tx-ink);border-top:8px solid var(--tx-orange);padding:22px 26px;margin-bottom:26px}
+.g-ready h3{margin:0 0 12px;font:500 12px var(--tx-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--tx-blue2)}
+.g-ready ul{margin:0;padding:0 0 0 20px;display:grid;gap:8px;font-size:17px;line-height:1.5}
+.g-steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:14px}
+.g-steps>li{counter-increment:s;position:relative;background:#fff;border:2px solid var(--tx-ink);padding:20px 24px 20px 92px;font-size:17px;line-height:1.55}
+.g-steps>li:before{content:counter(s,decimal-leading-zero);position:absolute;left:22px;top:16px;font-family:var(--tx-disp);font-weight:900;font-size:48px;line-height:1;color:var(--tx-orange)}
+.g-steps h3{margin:0 0 6px;font:700 19px var(--tx-sans);color:var(--tx-ink)}
+.g-steps ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}
+.g-steps p{margin:6px 0 0}
+.g-key{border-left:6px solid var(--tx-orange);background:#FFF6E8;padding:14px 18px;margin:12px 0 0;font-size:16px}
+.g-key b{color:var(--tx-ink)}
+.g-ok{border-left:6px solid #059669;background:#ECF8F2;padding:14px 18px;margin:12px 0 0;font-size:16px}
+.g-faq{display:grid;gap:10px}
+.g-faq details{background:#fff;border:2px solid var(--tx-ink)}
+.g-faq summary{cursor:pointer;padding:16px 20px;font:700 17px var(--tx-sans);list-style:none;display:flex;justify-content:space-between;gap:14px}
+.g-faq summary:after{content:"+";font:900 26px var(--tx-disp);line-height:.8}
+.g-faq details[open] summary:after{content:"–"}
+.g-faq details>div{padding:0 20px 18px;font-size:16.5px;line-height:1.55;color:var(--tx-body)}
+.g-go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.g-go a{font:500 12px var(--tx-mono);letter-spacing:.12em;text-transform:uppercase;padding:14px 20px;border:2px solid var(--tx-ink);background:var(--tx-ink);color:#fff;text-decoration:none}
+.g-go a:hover{background:var(--tx-orange);border-color:var(--tx-orange);color:var(--tx-ink)}
+.g-go a.o{background:#fff;color:var(--tx-ink)}
+@media (max-width:760px){.gx{padding:0 18px 70px}.gs>h2{font-size:44px}.g-steps>li{padding:62px 18px 18px}.g-steps>li:before{left:18px;top:14px;font-size:40px}.g-tabs{overflow-x:auto}.g-tabs a{padding:11px 13px;white-space:nowrap}}
+/* Telugu mode: headings, tabs and buttons use the Telugu font for Telugu letters (English words keep the site font) */
+html[data-lang=te] .gx h2,html[data-lang=te] .gx h3,html[data-lang=te] .gx summary,html[data-lang=te] .g-tabs a,html[data-lang=te] .g-go a,html[data-lang=te] .g-ready h3,.gl-sw button[lang=te]{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI',var(--tx-sans);letter-spacing:0}
+html[data-lang=te] .gs>h2{text-transform:none;font-weight:800;font-size:48px;line-height:1.15}
+html[data-lang=te] .g-tabs a{text-transform:none;font-size:14px}
+@media (max-width:760px){html[data-lang=te] .gs>h2{font-size:34px}}

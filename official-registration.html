@@ -14,7 +14,7 @@
     <meta property="og:description" content="Register as a technical official with the Telangana Athletics Association.">
     <title>Official Registration - TAA</title>
     <link rel="stylesheet" href="taa.css?v=12">
-    <link rel="stylesheet" href="register.css?v=1">
+    <link rel="stylesheet" href="register.css?v=2">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <script type="module" src="firebase-init.js"></script>
@@ -84,7 +84,7 @@
                     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>Aadhaar card, for the quick QR check</li>
                     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3"/></svg>A passport-size photograph</li>
                 </ul>
-                <div class="rg-help">Already registered? <a href="login">Sign in</a> · Stuck? <a href="contact">Ask TAA</a></div>
+                <div class="rg-help"><a href="how-to-register">Step-by-step help</a> (English, <span lang="te">తెలుగు</span>) · Already registered? <a href="login">Sign in</a> · Stuck? <a href="contact">Ask TAA</a></div>
             </aside>
             <div class="rg-f">
                 <form id="officialForm">
@@ -296,8 +296,8 @@
 
     // Dynamic Dropdown Logic
     const levelsMap = {
-        "International Technical Official": ["WA Referee Bronze", "WA Referee Silver", "WA Race Walk Judge Bronze", "WA Race Walk Judge Silver", "WA Competition Director"],
-        "National Technical Official": ["NTO", "Level 1 (TOECS Level 1)", "National Race Walk Judge"],
+        "International Technical Official": ["World Athletics Level 1", "World Athletics Level 2", "World Athletics Level 3", "World Athletics Bronze", "World Athletics Silver", "World Athletics Gold", "WA Race Walk Judge Bronze", "WA Race Walk Judge Silver", "WA Race Walk Judge Gold", "WA Competition Director"],
+        "National Technical Official": ["NTO", "National Race Walk Judge"],
         "State Technical Official": ["FSTO", "FTO"],
         "District Technical Official": ["DTO"]
     };

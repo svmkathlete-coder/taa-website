@@ -32,3 +32,6 @@
 .al i{font-style:normal;color:#9AA6BC}
 @media (max-width:1100px){.roles{grid-template-columns:minmax(0,1fr)}.rl-go{display:inline-flex}.trk{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:760px){.jx{padding-left:20px;padding-right:20px}.js{padding-top:44px}.jh h2{font-size:48px}.rl b{font-size:48px}.trk{grid-template-columns:minmax(0,1fr)}}
+
+@font-face{font-family:'TAA Telugu';font-weight:400 900;font-display:swap;src:url(fonts/noto-sans-telugu-telugu-400-normal.woff2) format('woff2');unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC}
+[lang=te]{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI',var(--tx-sans)}

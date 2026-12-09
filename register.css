@@ -91,3 +91,6 @@
 @media (max-width:1100px){.rg{padding:28px 32px 70px}.rg-g{grid-template-columns:minmax(0,1fr)}.rg-p{position:relative;top:auto;min-height:0;padding:32px 30px}.rg-p h1{font-size:64px}.rg-steps{grid-template-columns:1fr 1fr;gap:0 18px}.rg-p ul{grid-template-columns:1fr 1fr}}
 @media (max-width:700px){.rg{padding:18px 14px 56px}.rg-p{padding:26px 20px}.rg-p h1{font-size:52px}.rg-p ul{grid-template-columns:1fr}.rg-steps{grid-template-columns:1fr}.rg-steps .step{padding:9px 0}.rg-f{padding:28px 18px 32px}.rg-f .grid{grid-template-columns:minmax(0,1fr)}.rg-f .rg-h{font-size:44px}
   .rg-f .btn-row{flex-direction:column-reverse;align-items:stretch}.rg-f .btn{width:100%}.rg-f .btn-row>div:empty{display:none}}
+
+@font-face{font-family:'TAA Telugu';font-weight:400 900;font-display:swap;src:url(fonts/noto-sans-telugu-telugu-400-normal.woff2) format('woff2');unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC}
+[lang=te]{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI',var(--tx-sans)}
