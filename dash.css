@@ -112,3 +112,9 @@ tr:hover td{background:rgba(255,140,0,.08)}
 .dx-go{background:#fff;border:1px solid var(--tx-ink);color:var(--tx-ink);font-family:var(--tx-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;cursor:pointer}
 .dx-go:hover{background:var(--tx-ink);color:#fff}
 @media (max-width:900px){#uidBadge{display:none!important}}
+
+/* Teja running on the loading screen */
+.loading-screen{flex-direction:column;gap:18px}
+.ld-teja{height:150px;width:auto;animation:ldRun .55s ease-in-out infinite alternate}
+@keyframes ldRun{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.ld-teja{animation:none}}

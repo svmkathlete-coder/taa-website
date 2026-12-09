@@ -14,7 +14,7 @@
     <meta property="og:description" content="Register as a technical official with the Telangana Athletics Association.">
     <title>Official Registration - TAA</title>
     <link rel="stylesheet" href="taa.css?v=12">
-    <link rel="stylesheet" href="register.css?v=3">
+    <link rel="stylesheet" href="register.css?v=4">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <script type="module" src="firebase-init.js"></script>
@@ -242,6 +242,7 @@
 
     <div id="successModal" class="rg-done" role="dialog" aria-modal="true" aria-labelledby="doneH">
         <div>
+            <video class="rg-done-teja" data-teja="fold" muted playsinline preload="none" poster="media/teja/anim/fold.webp" aria-label="Teja, the TAA mascot" width="162" height="440"></video>
             <div class="rg-l">Registration received</div>
             <h2 id="doneH">Welcome to TAA</h2>
             <p>Your account is created. TAA will check your details and approve your registration. You will hear from us by e-mail.</p>
@@ -520,5 +521,6 @@
 </script>
 
 <div id="footer-container"></div>
+    <script src="teja-anim.js?v=1" defer></script>
 </body>
 </html>

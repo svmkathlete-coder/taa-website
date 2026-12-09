@@ -1,0 +1,32 @@
+/*
+ * Teja, animated. <video data-teja="wave|fold|shrug"> elements get their clip when they come into view:
+ *  - most browsers: WebM with a see-through background;
+ *  - iPhone, iPad and Safari (which cannot show see-through WebM): an MP4 made on the same background colour as the spot;
+ *  - "reduce motion" switched on: a still picture instead.
+ * Clips that do not loop stop on their last frame (folded arms, the shrug).
+ */
+(function () {
+  var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+    || (/Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|OPR|Firefox|Android/.test(navigator.userAgent));
+  var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var base = (document.currentScript && document.currentScript.dataset.base) || '';
+  function start(v) {
+    if (v.dataset.ready) return; v.dataset.ready = '1';
+    var t = v.dataset.teja, dir = base + 'media/teja/anim/' + t;
+    if (still) {
+      var img = new Image(); img.src = dir + '.webp'; img.alt = v.getAttribute('aria-label') || ''; img.className = v.className;
+      v.replaceWith(img); return;
+    }
+    v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', '');
+    v.src = dir + (apple ? '.mp4' : '.webm');
+    var p = v.play(); if (p && p.catch) p.catch(function () { /* autoplay blocked: the first frame stays */ });
+  }
+  function init() {
+    var vids = document.querySelectorAll('video[data-teja]');
+    if (!('IntersectionObserver' in window)) { vids.forEach(start); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { start(e.target); io.unobserve(e.target); } }); }, { rootMargin: '200px' });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.TAA_TEJA = { start: start };
+})();

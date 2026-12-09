@@ -96,3 +96,8 @@
 [lang=te]{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI',var(--tx-sans)}
 .rg-noafi{display:flex!important;gap:10px;align-items:flex-start;margin-top:12px;font:400 15px var(--tx-sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx-ink)!important;cursor:pointer}
 .rg-noafi input{width:20px!important;height:20px!important;min-height:0!important;margin:2px 0 0!important;flex:none;accent-color:#0A1428}
+
+/* Teja on the "Welcome to TAA" screen */
+.rg-done>div{position:relative;overflow:hidden;padding-right:190px}
+.rg-done-teja{position:absolute;right:18px;bottom:-6px;height:300px;width:auto;pointer-events:none;filter:drop-shadow(0 10px 14px rgba(10,20,40,.25))}
+@media (max-width:560px){.rg-done>div{padding-right:24px;padding-top:150px}.rg-done-teja{height:150px;right:auto;left:50%;transform:translateX(-50%);top:-4px;bottom:auto}}

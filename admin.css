@@ -51,3 +51,8 @@
 @media (max-width:1280px){.ad-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1100px){.ad-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-two{grid-template-columns:1fr}}
 @media (max-width:600px){.ad-tiles{grid-template-columns:1fr 1fr;gap:10px}.ad-tile{padding:14px 14px 12px;border-top-width:6px}.ad-tile span{font-size:14px}.ad-tile small{display:none}.ad-tile b{font-size:40px}.ad-hello h2{font-size:36px}.content-area .card{padding:18px 16px}}
+
+/* Teja beside the Today greeting */
+.ad-hello{display:flex;align-items:flex-end;gap:16px}
+.ad-teja{height:110px;width:auto;margin-bottom:-4px}
+@media (max-width:600px){.ad-teja{height:80px}}

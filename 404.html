@@ -11,8 +11,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         * { box-sizing:border-box; margin:0; padding:0; }
-        body { font-family:'Open Sans',sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,#001a35 0%,#0056b3 100%); color:#fff; text-align:center; padding:24px; }
+        body { font-family:'Open Sans',sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#0B2E6B; color:#fff; text-align:center; padding:24px; }
         .box { max-width:520px; }
+        .nf-teja { height:230px; width:auto; max-width:100%; display:block; margin:0 auto 6px; }
+        @keyframes nfSkid { from { opacity:0; transform:translateX(-60px); } to { opacity:1; transform:none; } }
+        @media (prefers-reduced-motion:reduce) { .nf-teja { animation:none; } }
         .code { font-family:'Montserrat'; font-weight:800; font-size:6em; line-height:1; color:#FF8C00; }
         h1 { font-family:'Montserrat'; font-size:1.6em; margin:10px 0 12px; }
         p { opacity:.9; margin-bottom:24px; }
@@ -22,6 +25,7 @@
 </head>
 <body>
     <div class="box">
+        <video class="nf-teja" data-teja="shrug" muted playsinline preload="none" poster="/media/teja/anim/shrug.webp" aria-label="Teja, the TAA mascot, shrugging" width="476" height="360"></video>
         <div class="code">404</div>
         <h1>That page is off the track</h1>
         <p>The address may have changed or been typed wrongly. Try one of these instead.</p>
@@ -29,5 +33,6 @@
         <a class="btn alt" href="results">Results</a>
         <a class="btn alt" href="events">Events</a>
     </div>
+    <script src="/teja-anim.js?v=1" data-base="/" defer></script>
 </body>
 </html>
