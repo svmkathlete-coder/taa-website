@@ -46,3 +46,21 @@ html[data-lang=te] .gx h2,html[data-lang=te] .gx h3,html[data-lang=te] .gx summa
 html[data-lang=te] .gs>h2{text-transform:none;font-weight:800;font-size:48px;line-height:1.15}
 html[data-lang=te] .g-tabs a{text-transform:none;font-size:14px}
 @media (max-width:760px){html[data-lang=te] .gs>h2{font-size:34px}}
+/* print / PDF: one language, no menus, every answer open */
+.g-print{display:none}
+.g-dl{margin:26px 0 0;font-size:16px}
+.g-dl a{color:var(--tx-blue2);border-bottom:2px solid var(--tx-orange);text-decoration:none;font-weight:600}
+@media print{
+ @page{size:A4;margin:14mm 13mm}
+ #navbar-container,#footer-container,.gl-sw,.g-tabs,.g-go,.evb-crumb,.g-dl{display:none!important}
+ body{background:#fff!important}
+ .evb{background:#0A1428!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;padding:18px 22px!important;min-height:0!important}
+ .evb h1{font-size:44px!important}
+ .gx{padding:0!important;background:#fff!important}
+ .gs{padding-top:22px;break-inside:auto}
+ .gs>h2{font-size:38px;break-after:avoid}
+ .g-steps>li,.g-ready,.g-faq details{break-inside:avoid}
+ .g-faq summary:after{content:""}
+ .g-print{display:block;margin-top:22px;padding-top:10px;border-top:2px solid #0A1428;font-size:13px;color:#3B4660}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
