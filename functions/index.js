@@ -424,3 +424,85 @@ exports.verifyAadhaar = functions.region('asia-south1').runWith({ maxInstances: 
     return res.json({ ok: false, error: 'The check could not be completed. TAA will check your Aadhaar by hand.' });
   }
 });
+
+/**
+ * State IDs for technical officials who do not have an AFI official ID yet (TAA decision, 9 Dec 2026).
+ *   issueStateUid:   gives the signed-in official the next number, TGTO + 6 digits (TGTO000001, ...), in order and never twice.
+ *                    An Admin may also issue one for an official (targetUid).
+ *   replaceStateUid: when AFI gives the official an ID, it becomes their UID; the TGTO number is kept on the profile as history.
+ * The website cannot write afi_uid, uid_type or state_uid itself (database rules); only these functions do.
+ */
+const STATE_PREFIX = 'TGTO';
+async function callerFromBody(body) {
+  const who = await verify(String(body.idToken || ''));
+  if (!who) return null;
+  const me = await db.doc('users/' + who.uid).get();
+  return { uid: who.uid, isAdmin: me.exists && me.get('role') === 'Admin' };
+}
+function corsJson(req, res) {
+  res.set('Access-Control-Allow-Origin', '*');
+  if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'POST'); res.set('Access-Control-Allow-Headers', 'Content-Type'); res.status(204).send(''); return null; }
+  if (req.method !== 'POST') { res.status(405).json({ ok: false, error: 'method' }); return null; }
+  return typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
+}
+
+exports.issueStateUid = functions.region('asia-south1').runWith({ maxInstances: 5, timeoutSeconds: 30, memory: '256MB' }).https.onRequest(async (req, res) => {
+  let body; try { body = corsJson(req, res); } catch (e) { return res.json({ ok: false, error: 'bad request' }); }
+  if (!body) return;
+  try {
+    const caller = await callerFromBody(body);
+    if (!caller) return res.json({ ok: false, error: 'not signed in' });
+    const uid = caller.isAdmin && body.targetUid ? String(body.targetUid) : caller.uid;
+    const uref = db.doc('users/' + uid);
+    const id = await db.runTransaction(async tx => {
+      const u = await tx.get(uref);
+      if (!u.exists) throw new Error('no profile');
+      const d = u.data();
+      if (d.role !== 'Official') throw new Error('State IDs are only for technical officials.');
+      if (d.state_uid) return d.state_uid;                                   // already has one: same answer every time
+      if (d.afi_uid && d.uid_type !== 'state') throw new Error('This official already has an AFI ID.');
+      const cref = db.doc('counters/state_uid_tgto');
+      const c = await tx.get(cref);
+      const n = (c.exists ? c.get('next') : 1) || 1;
+      const sid = STATE_PREFIX + String(n).padStart(6, '0');
+      tx.set(cref, { next: n + 1, updatedAt: new Date().toISOString() }, { merge: true });
+      tx.set(db.doc('afi_uid_index/' + sid), { claimedAt: new Date().toISOString(), claimedBy: uid });
+      tx.update(uref, { afi_uid: sid, uid_type: 'state', state_uid: sid, state_uid_at: new Date().toISOString() });
+      return sid;
+    });
+    await db.doc('public_profiles/' + uid).set({ afi_uid: id }, { merge: true }).catch(() => null);
+    return res.json({ ok: true, stateUid: id });
+  } catch (e) {
+    console.error('issueStateUid', e && e.message);
+    return res.json({ ok: false, error: (e && /official|AFI ID|profile/.test(e.message)) ? e.message : 'The state ID could not be issued now. TAA will issue it.' });
+  }
+});
+
+exports.replaceStateUid = functions.region('asia-south1').runWith({ maxInstances: 5, timeoutSeconds: 30, memory: '256MB' }).https.onRequest(async (req, res) => {
+  let body; try { body = corsJson(req, res); } catch (e) { return res.json({ ok: false, error: 'bad request' }); }
+  if (!body) return;
+  try {
+    const caller = await callerFromBody(body);
+    if (!caller) return res.json({ ok: false, error: 'not signed in' });
+    const uid = caller.isAdmin && body.targetUid ? String(body.targetUid) : caller.uid;
+    const afi = String(body.afiUid || '').trim().toUpperCase();
+    if (!/^[A-Z]{4}\d{6}$/.test(afi)) return res.json({ ok: false, error: 'An AFI official ID is 4 letters and 6 numbers, for example ATSM123456.' });
+    if (afi.startsWith(STATE_PREFIX)) return res.json({ ok: false, error: 'TGTO numbers are TAA state IDs. Enter the ID that AFI gave you.' });
+    const uref = db.doc('users/' + uid);
+    await db.runTransaction(async tx => {
+      const u = await tx.get(uref);
+      if (!u.exists) throw new Error('no profile');
+      if (u.get('uid_type') !== 'state') throw new Error('Your profile already has an AFI ID.');
+      const iref = db.doc('afi_uid_index/' + afi), idx = await tx.get(iref);
+      if (idx.exists && idx.get('claimedBy') !== uid) throw new Error('This AFI ID is already registered on the TAA website. Contact TAA.');
+      tx.set(iref, { claimedAt: new Date().toISOString(), claimedBy: uid });
+      tx.update(uref, { afi_uid: afi, uid_type: 'afi', afi_added_at: new Date().toISOString(),
+        afi_check: 'AFI ID added after the state ID (check by hand)' });
+    });
+    await db.doc('public_profiles/' + uid).set({ afi_uid: afi }, { merge: true }).catch(() => null);
+    return res.json({ ok: true, afiUid: afi });
+  } catch (e) {
+    console.error('replaceStateUid', e && e.message);
+    return res.json({ ok: false, error: (e && /AFI ID|profile/.test(e.message)) ? e.message : 'Could not save the AFI ID now. Please try again later.' });
+  }
+});

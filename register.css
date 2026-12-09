@@ -94,3 +94,5 @@
 
 @font-face{font-family:'TAA Telugu';font-weight:400 900;font-display:swap;src:url(fonts/noto-sans-telugu-telugu-400-normal.woff2) format('woff2');unicode-range:U+0C00-0C7F,U+200C-200D,U+25CC}
 [lang=te]{font-family:'TAA Telugu','Noto Sans Telugu','Nirmala UI',var(--tx-sans)}
+.rg-noafi{display:flex!important;gap:10px;align-items:flex-start;margin-top:12px;font:400 15px var(--tx-sans)!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx-ink)!important;cursor:pointer}
+.rg-noafi input{width:20px!important;height:20px!important;min-height:0!important;margin:2px 0 0!important;flex:none;accent-color:#0A1428}

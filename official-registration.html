@@ -14,7 +14,7 @@
     <meta property="og:description" content="Register as a technical official with the Telangana Athletics Association.">
     <title>Official Registration - TAA</title>
     <link rel="stylesheet" href="taa.css?v=12">
-    <link rel="stylesheet" href="register.css?v=2">
+    <link rel="stylesheet" href="register.css?v=3">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <script type="module" src="firebase-init.js"></script>
@@ -111,7 +111,8 @@
 
             <h3>Official credentials</h3>
             <div class="grid">
-                <div class="input-group" style="grid-column: span 2;"><label>AFI Official ID (Username)*</label><input type="text" id="reg_afi_uid" name="afi_uid" placeholder="As on your AFI technical official ID" required style="text-transform: uppercase;" maxlength="10" autocomplete="off"><div id="afiCheck" class="afi-check" aria-live="polite"></div></div>
+                <div class="input-group" style="grid-column: span 2;"><label>AFI Official ID (Username)*</label><input type="text" id="reg_afi_uid" name="afi_uid" placeholder="As on your AFI technical official ID" required style="text-transform: uppercase;" maxlength="10" autocomplete="off"><div id="afiCheck" class="afi-check" aria-live="polite"></div>
+                    <label class="rg-noafi"><input type="checkbox" id="noAfi"> I don't have an AFI official ID yet. TAA will give me a state ID (TGTO and 6 numbers) until AFI gives me one.</label></div>
                 <div class="input-group">
                     <label>Official Type*</label>
                     <select id="off-type" name="official_type" required>
@@ -277,11 +278,13 @@
     });
     import { doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+    import { shrinkForUpload } from "./upload-shrink.js";
 
     // Uploads a registration document to this user's own private Storage
     // folder (users/{authId}/...) — matches storage.rules, which only lets
     // the account owner read/write there. Returns the download URL.
     async function uploadRegistrationFile(authId, file, label) {
+        file = await shrinkForUpload(file, label.replace(/-/g, " "));   // photos shrunk to under 450 KB; a PDF must be under 1 MB
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const path = `users/${authId}/${label}.${ext}`;
         const fileRef = ref(window.storage, path);
@@ -293,6 +296,13 @@
         const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
         return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
     }
+
+    // No AFI official ID yet: TAA issues a state ID (TGTO + 6 numbers) after registration
+    const noAfi = document.getElementById('noAfi'), afiInp = document.getElementById('reg_afi_uid');
+    noAfi.addEventListener('change', () => {
+        afiInp.disabled = noAfi.checked; afiInp.required = !noAfi.checked;
+        if (noAfi.checked) { afiInp.value = ''; const b = document.getElementById('afiCheck'); if (b) { b.className = 'afi-check'; b.innerHTML = ''; } }
+    });
 
     // Dynamic Dropdown Logic
     const levelsMap = {
@@ -358,11 +368,13 @@
             data[key] = (value instanceof File) ? value.name : value;
         });
 
-        const enteredUID = document.getElementById('reg_afi_uid').value.trim().toUpperCase();
-        {
+        const wantsStateUid = document.getElementById('noAfi').checked;
+        const enteredUID = wantsStateUid ? '' : document.getElementById('reg_afi_uid').value.trim().toUpperCase();
+        if (wantsStateUid) data.afi_check = 'No AFI official ID yet: TAA state ID issued';
+        else {
             // An AFI UID always has letters in it; a 10-digit number is almost always the mobile number typed by mistake.
             const mob = String(data.mobile || '').replace(/\D/g, '');
-            const uidErr = !/^[A-Z0-9]{6,16}$/.test(enteredUID) ? "Enter your AFI UID using letters and numbers only, exactly as it appears on your Indian Athletics ID."
+            const uidErr = enteredUID.startsWith('TGTO') ? "TGTO numbers are TAA state IDs, not AFI IDs. If you do not have an AFI official ID yet, tick the box under the AFI ID instead." : !/^[A-Z0-9]{6,16}$/.test(enteredUID) ? "Enter your AFI UID using letters and numbers only, exactly as it appears on your Indian Athletics ID."
                 : /^\d+$/.test(enteredUID) ? "That looks like a phone number, not an AFI UID. Your AFI UID has letters and numbers (for example ATSM164101) and is printed on your Indian Athletics ID."
                 : (mob && enteredUID === mob) ? "Your AFI UID cannot be your mobile number. Enter the UID printed on your Indian Athletics ID." : "";
             if (uidErr) { errorBox.innerText = uidErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
@@ -421,7 +433,7 @@
 
             // Claim the AFI UID and the Aadhaar hash now that the account exists. Only a signed-in person can
             // claim, and each claim records who made it, so a failed registration can undo its own claims.
-            try {
+            if (!wantsStateUid) try {
                 await setDoc(doc(window.db, "afi_uid_index", enteredUID), { claimedAt: new Date().toISOString(), claimedBy: authId });
                 claimedUidIndex = true;
             } catch (e) {
@@ -468,7 +480,19 @@
             // It only ever goes to the signed-in person's own address, so it cannot be used to mail anyone else.
             try { await sendEmailVerification(createdUser); } catch (verifyErr) { console.warn('Confirmation e-mail not sent:', verifyErr && verifyErr.code); }
 
-            document.getElementById('popupUID').innerText = enteredUID;
+            let shownUID = enteredUID;
+            if (wantsStateUid) {
+                shownUID = 'TAA will send it to you';
+                try {
+                    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+                    const r = await (await fetch('https://asia-south1-taa-portal-v3.cloudfunctions.net/issueStateUid', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctl.signal,
+                        body: JSON.stringify({ idToken: await userCredential.user.getIdToken() }) })).json();
+                    clearTimeout(t);
+                    if (r && r.ok && r.stateUid) shownUID = r.stateUid;
+                } catch (_) { /* the Admin can issue it from the member's record */ }
+                const lab = document.querySelector('#successModal .rg-uid span'); if (lab) lab.innerText = 'Your TAA state ID';
+            }
+            document.getElementById('popupUID').innerText = shownUID;
             document.getElementById('successModal').style.display = 'flex';
 
         } catch (error) {

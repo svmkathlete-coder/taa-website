@@ -14,7 +14,7 @@
     <meta property="og:description" content="Register as an athlete with the Telangana Athletics Association.">
     <title>Athlete Registration - TAA</title>
     <link rel="stylesheet" href="taa.css?v=12">
-    <link rel="stylesheet" href="register.css?v=2">
+    <link rel="stylesheet" href="register.css?v=3">
     <link rel="preload" href="fonts/big-shoulders-display-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <script type="module" src="firebase-init.js"></script>
@@ -227,7 +227,7 @@
                     <div class="input-group"><label>Aadhaar Proof*</label><input type="file" name="doc" accept="image/*" required></div>
                     <div class="input-group"><label>Birth Certificate*</label><input type="file" name="dob_proof" accept="image/*,application/pdf" required></div>
                 </div>
-                <p class="rg-note">Upload your birth certificate (photo or PDF, under 10 MB). TAA checks it against the date of birth you entered; once verified, the date of birth cannot be changed.</p>
+                <p class="rg-note">Upload your birth certificate (a clear photo, or a PDF under 1 MB). TAA checks it against the date of birth you entered; once verified, the date of birth cannot be changed.</p>
                 <p class="rg-note">These are uploaded securely and are visible only to you and TAA administrators.</p>
 
                 <div class="disclaimer-box">
@@ -290,11 +290,13 @@
     });
     import { doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+    import { shrinkForUpload } from "./upload-shrink.js";
 
     // Uploads a registration document to this user's own private Storage
     // folder (users/{authId}/...) — matches storage.rules, which only lets
     // the account owner read/write there. Returns the download URL.
     async function uploadRegistrationFile(authId, file, label) {
+        file = await shrinkForUpload(file, label.replace(/-/g, " "));   // photos shrunk to under 450 KB; a PDF must be under 1 MB
         const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const path = `users/${authId}/${label}.${ext}`;
         const fileRef = ref(window.storage, path);
@@ -451,7 +453,8 @@
         const dobProofFile = formData.get('dob_proof') instanceof File ? formData.get('dob_proof') : null;
         const fileProblem = (f, label, required) => {
             if (!f || !f.size) return required ? `Please choose your ${label}.` : '';
-            if (f.size >= 10 * 1024 * 1024) return `Your ${label} is larger than 10 MB (${(f.size / 1048576).toFixed(1)} MB). Please choose a smaller file, or take a lower-resolution photo.`;
+            if (f.type === 'application/pdf' && f.size >= 1024 * 1024) return `Your ${label} PDF is ${(f.size / 1048576).toFixed(1)} MB. A PDF must be under 1 MB. Take a clear photo of it instead: the website makes photos smaller for you.`;
+            if (f.size >= 30 * 1024 * 1024) return `Your ${label} is too large (${(f.size / 1048576).toFixed(1)} MB). Please take a normal phone photo of it.`;
             if (!/^(image\/|application\/pdf)/.test(f.type)) return `Your ${label} must be a photo or a PDF.`;
             return '';
         };
@@ -489,7 +492,7 @@
         {
             // An AFI UID always has letters in it; a 10-digit number is almost always the mobile number typed by mistake.
             const mob = String(data.mobile || '').replace(/\D/g, '');
-            const uidErr = !/^[A-Z0-9]{6,16}$/.test(enteredUID) ? "Enter your AFI UID using letters and numbers only, exactly as it appears on your Indian Athletics ID."
+            const uidErr = enteredUID.startsWith('TGTO') ? "TGTO numbers are TAA state IDs for technical officials, not AFI IDs. Enter the UID printed on your Indian Athletics ID." : !/^[A-Z0-9]{6,16}$/.test(enteredUID) ? "Enter your AFI UID using letters and numbers only, exactly as it appears on your Indian Athletics ID."
                 : /^\d+$/.test(enteredUID) ? "That looks like a phone number, not an AFI UID. Your AFI UID has letters and numbers (for example ATSM164101) and is printed on your Indian Athletics ID."
                 : (mob && enteredUID === mob) ? "Your AFI UID cannot be your mobile number. Enter the UID printed on your Indian Athletics ID." : "";
             if (uidErr) { errorBox.innerText = uidErr; errorBox.style.display = 'block'; submitBtn.innerText = originalBtnText; submitBtn.disabled = false; document.getElementById('reg_afi_uid').focus(); return; }
@@ -612,7 +615,7 @@
             } else if (error.code === 'auth/weak-password') {
                 errorBox.innerText = "Password is too weak. Please use at least 8 characters.";
             } else if (error.code === 'storage/unauthorized') {
-                errorBox.innerText = "One of your files could not be uploaded. Please use photos or PDFs under 10 MB and try again.";
+                errorBox.innerText = "One of your files could not be uploaded. Please use clear photos, or PDFs under 1 MB, and try again.";
             } else {
                 errorBox.innerText = error.message || "Registration failed. Please try again.";
             }

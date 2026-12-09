@@ -33,6 +33,12 @@ service firebase.storage {
       return request.resource.size < 10 * 1024 * 1024;
     }
 
+    // Members' uploads (photos, Aadhaar, certificates, office-bearer photos): the website shrinks photos to
+    // under 450 KB before upload and a PDF must be under 1 MB, so storage does not fill up as members register.
+    function under1MB() {
+      return request.resource.size < 1024 * 1024;
+    }
+
     // Staff-only roles are read from the caller's own profile in Firestore.
     function callerRole() {
       return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
@@ -49,20 +55,20 @@ service firebase.storage {
     // the owner, so a certificate TAA has verified cannot be swapped afterwards.
     match /users/{userId}/{fileName} {
       allow read: if isSignedIn() && request.auth.uid == userId;
-      allow create: if isSignedIn() && request.auth.uid == userId && under10MB() && isImageOrPdf();
-      allow update, delete: if isSignedIn() && request.auth.uid == userId && under10MB() && isImageOrPdf()
+      allow create: if isSignedIn() && request.auth.uid == userId && under1MB() && isImageOrPdf();
+      allow update, delete: if isSignedIn() && request.auth.uid == userId && under1MB() && isImageOrPdf()
                             && !fileName.matches('dob-proof-.*');
     }
 
     // Anything deeper inside a user's folder keeps the original owner-only rule.
     match /users/{userId}/{folder}/{allPaths=**} {
       allow read: if isSignedIn() && request.auth.uid == userId;
-      allow write: if isSignedIn() && request.auth.uid == userId && under10MB() && isImageOrPdf();
+      allow write: if isSignedIn() && request.auth.uid == userId && under1MB() && isImageOrPdf();
     }
 
     match /districts/{districtName}/bearers/{fileName} {
       allow read: if true;
-      allow write: if isSignedIn() && callerRole() in ["Admin", "District"] && under10MB() && isImageOrPdf();
+      allow write: if isSignedIn() && callerRole() in ["Admin", "District"] && under1MB() && isImageOrPdf();
     }
 
     match /{allPaths=**} {

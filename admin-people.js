@@ -139,7 +139,11 @@ const LABELS = {
   photo_url: 'Photograph', aadhaar_proof_url: 'Aadhaar document', dob_proof_url: 'Birth certificate', pending_certification_url: 'Certificate sent for review (not yet checked)',
   pending_certification_uploaded_at: 'Certificate sent on', uid: 'Account ID',
   aadhaar_check: 'Aadhaar QR check (UIDAI signature)',
-  afi_check: 'AFI UID check', afi_name: 'Name on Indian Athletics', afi_state: 'State on Indian Athletics', afi_level: 'Level on Indian Athletics'
+  afi_check: 'AFI UID check',
+  uid_type: 'ID type (afi = AFI ID, state = TAA state ID)',
+  state_uid: 'TAA state ID (TGTO)',
+  state_uid_at: 'State ID issued',
+  afi_added_at: 'AFI ID added after the state ID', afi_name: 'Name on Indian Athletics', afi_state: 'State on Indian Athletics', afi_level: 'Level on Indian Athletics'
 };
 const label = (k) => LABELS[k] || k.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase());
 const HIDE = new Set(['password', 'aadhaar', 'coaching_history', 'id']);
@@ -248,6 +252,7 @@ async function openMember(id) {
             <select id="pmStatus" class="form-control" style="max-width:170px;padding:8px;">${statusOpts}</select>
             <button class="pm-btn" onclick="window.TAA_PEOPLE.setStatus('${esc(id)}')">Save status</button>
             ${u.role === 'Athlete' && u.afi_uid ? `<button class="pm-btn" data-afi="${esc(u.afi_uid)}" data-name="${esc(fullName(u))}" onclick="window.TAA_PEOPLE.afiCheck(this)">Check AFI UID</button>` : ''}
+            ${u.role === 'Official' && !u.afi_uid && !u.state_uid ? `<button class="pm-btn" data-id="${esc(id)}" onclick="window.TAA_PEOPLE.issueState(this)">Issue state ID (TGTO)</button>` : ''}
             <button class="pm-btn red" id="pmRemove" data-id="${esc(id)}" data-name="${esc(fullName(u))}" data-afi="${esc(u.afi_uid || '')}" onclick="window.removeMember(this)">Remove member</button>
           </div>
           <div class="pm-msg" id="pmMsg"></div>
@@ -333,8 +338,42 @@ async function afiCheck(btn) {
   btn.disabled = false; btn.textContent = old;
 }
 
+// Admin: issue a TGTO state ID for an official who registered without an AFI ID (if the automatic step failed).
+async function issueState(btn) {
+  btn.disabled = true; const old = btn.textContent; btn.textContent = 'Issuing...';
+  try {
+    const r = await (await fetch('https://asia-south1-taa-portal-v3.cloudfunctions.net/issueStateUid', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ idToken: await window.auth.currentUser.getIdToken(), targetUid: btn.dataset.id }) })).json();
+    if (r && r.ok) { alert('State ID issued: ' + r.stateUid); const u = userById(btn.dataset.id); if (u) { u.afi_uid = r.stateUid; u.state_uid = r.stateUid; u.uid_type = 'state'; } btn.remove(); }
+    else { alert((r && r.error) || 'Could not issue it now.'); btn.disabled = false; btn.textContent = old; }
+  } catch (e) { alert('Could not reach the server. Try again.'); btn.disabled = false; btn.textContent = old; }
+}
+
+// Admin: download the officials who are on a TAA state ID, to send to AFI.
+function exportStateList() {
+  const rows = (window.cloudUsersCache && window.cloudUsersCache.length ? window.cloudUsersCache : allUsers)
+    .filter(u => u.role === 'Official' && u.uid_type === 'state');
+  if (!rows.length) return alert('No officials are on a TAA state ID right now.');
+  const head = ['S.No', 'TAA state ID', 'First name', 'Last name', 'Date of birth', 'Gender', 'District', 'Official type', 'Level', 'Specialty', 'Exam date', 'Mobile', 'Email', 'Registered on'];
+  const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+  const lines = [head.map(q).join(',')].concat(rows.sort((a, b) => String(a.state_uid).localeCompare(String(b.state_uid))).map((u, i) =>
+    [i + 1, u.state_uid, u.first_name, u.last_name, u.dob, u.gender, u.district, u.official_type, u.level, u.specialty, u.exam_date, u.mobile, u.email, String(u.timestamp || '').slice(0, 10)].map(q).join(',')));
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv' }));
+  a.download = `TAA-officials-without-AFI-ID-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+// put the download button next to the member Export button
+(function addStateBtn(t0) {
+  const ex = document.querySelector('button[onclick*="exportFullExcel"]');
+  if (!ex) { if (Date.now() - t0 < 20000) setTimeout(() => addStateBtn(t0), 500); return; }
+  if (document.getElementById('stateListBtn')) return;
+  const b = document.createElement('button'); b.id = 'stateListBtn'; b.className = 'btn btn-excel'; b.style.marginLeft = '8px';
+  b.textContent = 'Officials without AFI ID (list for AFI)'; b.onclick = exportStateList; ex.insertAdjacentElement('afterend', b);
+})(Date.now());
+
 window.TAA_PEOPLE = {
-  afiCheck, open: openMember, compare, close, setStatus, setUsers, loadDuplicates, renderDuplicates, dismiss,
+  afiCheck, issueState, exportStateList, open: openMember, compare, close, setStatus, setUsers, loadDuplicates, renderDuplicates, dismiss,
   flagCount: (id) => pairsFor(id).length,
   flagLevel: (id) => { const p = pairsFor(id); return p.length ? p[0].level : ''; },
   firstPair: (id) => { const p = pairsFor(id); return p.length ? p[0] : null; }

@@ -111,19 +111,21 @@ service cloud.firestore {
                         && !("password" in request.resource.data)
                         && !("aadhaar" in request.resource.data)
                         && (request.resource.data.role != "Athlete" || request.resource.data.get("dob_status", "") == "Pending")
-                        && !request.resource.data.keys().hasAny(["dob_verified_by", "dob_verified_at", "dob_changed_from", "dob_changed_at", "dob_changed_by", "aadhaar_check"]))
+                        && !request.resource.data.keys().hasAny(["dob_verified_by", "dob_verified_at", "dob_changed_from", "dob_changed_at", "dob_changed_by", "aadhaar_check", "uid_type", "state_uid", "state_uid_at", "afi_added_at"]))
                     // Admin provisions institutional accounts (District secretaries,
                     // Technical Chairman, other Admins) that don't self-register —
                     // still never allowed to carry a plaintext password field.
                     || (isAdmin() && !("password" in request.resource.data));
       // aadhaar_check (the Aadhaar QR result) is written only by the verifyAadhaar server function, never by the person.
+      // uid_type / state_uid (TAA state ID TGTO...... for officials without an AFI ID) are written only by issueStateUid / replaceStateUid.
       allow update: if isAdmin()
                     || (isOwner(userId)
                         && request.resource.data.role == resource.data.role
                         && !("password" in request.resource.data)
                         && aadhaarNotSet()
                         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(
-                             ["status", "afi_uid", "district", "academy", "level", "gender", "first_name", "last_name", "father_name", "bib", "aadhaar_check"])
+                             ["status", "afi_uid", "district", "academy", "level", "gender", "first_name", "last_name", "father_name", "bib", "aadhaar_check",
+                              "uid_type", "state_uid", "state_uid_at", "afi_added_at"])
                         && dobOwnerEditOk())
                     // District secretaries may only flip status (approve/reject) for
                     // members of their own district — nothing else, no other district.

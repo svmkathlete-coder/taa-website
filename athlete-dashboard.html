@@ -260,6 +260,7 @@
     <script type="module">
         import { collection, query, where, getDocs, updateDoc, doc, getDoc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+        import { shrinkForUpload } from "./upload-shrink.js";
 
         // Global State
         window.currentUser = null;
@@ -404,13 +405,13 @@
             const file = document.getElementById('dobProofFile').files[0], dob = document.getElementById('dobFix').value;
             const say = (t, ok) => window.TAA_DASH.say('dobMsg', t, ok);
             if (!/^\d{4}-\d{2}-\d{2}$/.test(dob)) return say("Enter your date of birth as it appears on the certificate.", false);
-            if (!file || file.size >= 10 * 1024 * 1024 || !/^(image\/|application\/pdf)/.test(file.type)) return say("Choose a photo or PDF of the birth certificate, under 10 MB.", false);
+            if (!file || (file.type === 'application/pdf' && file.size >= 1024 * 1024) || file.size >= 30 * 1024 * 1024 || !/^(image\/|application\/pdf)/.test(file.type)) return say("Choose a clear photo of the birth certificate, or a PDF under 1 MB.", false);
             if (window.currentUser.dob_status === 'Verified') return;
             btn.disabled = true;
             try {
                 const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
                 const fileRef = storageRef(window.storage, `users/${window.currentDocId}/dob-proof-${Date.now()}.${ext}`);
-                await uploadBytes(fileRef, file);
+                await uploadBytes(fileRef, await shrinkForUpload(file));
                 const url = await getDownloadURL(fileRef);
                 await updateDoc(doc(window.db, "users", window.currentDocId), { dob, dob_proof_url: url, dob_status: 'Pending', dob_reject_reason: '' });
                 Object.assign(window.currentUser, { dob, dob_proof_url: url, dob_status: 'Pending', dob_reject_reason: '' });

@@ -72,7 +72,7 @@
                     <div><label for="c_exp">Coaching experience (years)*</label><input id="c_exp" type="number" min="0" max="80"></div>
                     <div><label for="c_spec">Primary specialization*</label><input id="c_spec" placeholder="e.g. Sprints, Jumps" maxlength="60"></div>
                     <div class="span2"><label for="c_place">Place of coaching*</label><input id="c_place" placeholder="Stadium or academy name" maxlength="100"></div>
-                    <div class="span2"><label for="c_cert">Certificate*</label><input id="c_cert" type="file" accept="image/*,application/pdf"><div class="help">A clear photo or PDF of your coaching certificate. Up to 10 MB.</div></div>
+                    <div class="span2"><label for="c_cert">Certificate*</label><input id="c_cert" type="file" accept="image/*,application/pdf"><div class="help">A clear photo or PDF of your coaching certificate. A PDF must be under 1 MB; photos are made smaller for you.</div></div>
                 </div>
             </div>
 
@@ -121,6 +121,7 @@
     import { doc, setDoc, deleteDoc, getDocs, collection, query, where }
         from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
     import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+    import { shrinkForUpload } from "./upload-shrink.js";
     import { isValidAadhaar, aadhaarLast4 } from "./aadhaar-utils.js";
 
     const $ = id => document.getElementById(id);
@@ -201,7 +202,7 @@
                 files = [['certificate_url', $('o_cert').files[0], 'official-certificate'], ['id_proof_url', $('o_id').files[0], 'official-id-proof']];
             }
             if (afi.length < 3 || afi.length > 40 || /[\/\s]/.test(afi)) return fail('Please check the AFI ID. It should have no spaces or slashes.');
-            for (const f of files) { if (f[1].size >= 10 * 1024 * 1024) return fail('Each file must be smaller than 10 MB.'); }
+            for (const f of files) { if (f[1].type === 'application/pdf' && f[1].size >= 1024 * 1024) return fail('A PDF must be smaller than 1 MB. Take a clear photo of the document instead: photos are made smaller for you.'); }
             const aad = val('aadhaar');
             if (!isValidAadhaar(aad)) return fail('Please check the Aadhaar number. It must be 12 digits exactly as printed on the card.');
             if (profile.aadhaar_last4 && aadhaarLast4(aad) !== profile.aadhaar_last4) return fail('This Aadhaar number does not match the one on your account. Please enter your own number.');
@@ -221,7 +222,7 @@
                 for (const [field, file, label] of files) {
                     const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
                     const r = ref(window.storage, `users/${uid}/${label}.${ext}`);
-                    await uploadBytes(r, file); data[field] = await getDownloadURL(r);
+                    await uploadBytes(r, await shrinkForUpload(file)); data[field] = await getDownloadURL(r);
                 }
                 btn.textContent = 'Saving...';
                 await setDoc(doc(window.db, "role_profiles", uid + "_" + role), data);

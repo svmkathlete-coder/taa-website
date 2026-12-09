@@ -142,6 +142,10 @@
                 <div class="card" id="pendingNotice" style="display:none; border-left: 5px solid #f59e0b; background:#fffbeb;">
                     <p style="color:#92400e; font-weight:600;">Your registration is awaiting TAA admin verification. You'll be able to enter results and manage competitions once you're approved.</p>
                 </div>
+                <div class="card" id="stateUidCard" style="display:none">
+                    <div class="card-header"><h3>Your AFI official ID</h3></div>
+                    <div id="stateUidMount"></div>
+                </div>
                 <div class="card" id="aadhaarCard" style="display:none">
                     <div class="card-header"><h3>Verify your Aadhaar</h3></div>
                     <div id="aadhaarMount"></div>
@@ -235,6 +239,7 @@
     <script type="module">
         import { collection, query, where, getDocs, doc, updateDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
+        import { shrinkForUpload } from "./upload-shrink.js";
 
         window.currentUser = null;
         window.currentDocId = null;
@@ -383,7 +388,7 @@
                 const ext = (file.name.split('.').pop() || 'pdf').toLowerCase();
                 const path = `users/${window.currentDocId}/certification-${Date.now()}.${ext}`;
                 const fileRef = ref(window.storage, path);
-                await uploadBytes(fileRef, file);
+                await uploadBytes(fileRef, await shrinkForUpload(file));
                 const url = await getDownloadURL(fileRef);
 
                 await updateDoc(window.TAA_AUTH.roleDocRef(window.currentUser), {
@@ -406,5 +411,6 @@
 <script src="dash-extras.js"></script>
 <script src="dash.js?v=2" defer></script>
     <script type="module" src="member-aadhaar.js?v=1"></script>
+    <script type="module" src="member-stateuid.js?v=1"></script>
 </body>
 </html>
