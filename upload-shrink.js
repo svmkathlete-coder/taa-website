@@ -31,7 +31,7 @@ export async function shrinkForUpload(file, label = 'file') {
     return file;
   }
   if (!/^image\//.test(file.type)) throw new UploadTooBig(`Your ${label} must be a photo (JPG or PNG) or a PDF.`);
-  if (file.size <= TARGET && /jpe?g|webp/.test(file.type)) return file;      // already small
+  if (file.size <= TARGET && /^image\/(jpeg|webp)$/.test(file.type)) return file;      // already small (an odd label such as image/jpg is re-saved as a proper JPEG)
   let img;
   try { img = await decode(file); }
   catch (e) {
