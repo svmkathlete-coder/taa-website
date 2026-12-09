@@ -1435,7 +1435,7 @@ Give these to the person yourself and ask them to change the password.`);
 
                 return `
                     <tr>
-                        <td>${item.timestamp ? item.timestamp.split(',')[0].split('T')[0] : 'N/A'}</td>
+                        <td>${item.timestamp ? esc(String(item.timestamp).split(',')[0].split('T')[0]) : 'N/A'}</td>
                         <td style="font-weight:700; color:var(--primary-light);">${esc(uid)}</td>
                         <td style="font-weight:600;">${esc(item.first_name || '')} ${esc(item.last_name || '')}</td>
                         <td><span class="badge ${type==='Athlete'?'bg-blue': (type==='District'||type==='District_Admin')?'bg-purple': (type==='Admin'||type==='Master_Admin'||type==='Technical Chairman')?'bg-orange':'bg-green'}">${esc(type)}</span></td>

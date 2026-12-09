@@ -68,7 +68,11 @@ service firebase.storage {
 
     match /districts/{districtName}/bearers/{fileName} {
       allow read: if true;
-      allow write: if isSignedIn() && callerRole() in ["Admin", "District"] && under1MB() && isImageOrPdf();
+      // Admin, or the secretary of THIS district only (folder name = district name with spaces as "_").
+      allow write: if isSignedIn() && under1MB() && isImageOrPdf()
+                   && (callerRole() == "Admin"
+                       || (callerRole() == "District"
+                           && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.district.replace(' ', '_') == districtName));
     }
 
     match /{allPaths=**} {

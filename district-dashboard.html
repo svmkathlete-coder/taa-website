@@ -314,6 +314,7 @@
     </main>
 
     <script type="module">
+        const hx = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
         import { collection, query, where, getDocs, doc, updateDoc, setDoc, getDoc, deleteDoc, serverTimestamp, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
         // IMPORT STORAGE FUNCTIONS
         import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-storage.js";
@@ -751,14 +752,14 @@
         function createBearerCard(data, title) {
             let avatarHtml = `<div class="bearer-avatar">${title.charAt(0)}</div>`;
             if (data.photoUrl) {
-                avatarHtml = `<div class="bearer-avatar"><img src="${data.photoUrl}" alt="${data.name}"></div>`;
+                avatarHtml = `<div class="bearer-avatar"><img src="${hx(/^https:\/\/firebasestorage\.googleapis\.com\//.test(data.photoUrl||'') ? data.photoUrl : '')}" alt="${hx(data.name||'')}"></div>`;
             }
             return `
                 <div class="bearer-card">
                     ${avatarHtml}
-                    <h4>${data.name}</h4>
+                    <h4>${hx(data.name||'')}</h4>
                     <p style="color:var(--accent); font-weight:700;">${title}</p>
-                    <small>${data.phone}<br>${data.email}</small>
+                    <small>${hx(data.phone||'')}<br>${hx(data.email||'')}</small>
                 </div>
             `;
         }
