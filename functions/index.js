@@ -45,6 +45,7 @@ exports.taaMail = functions.region('asia-south1').runWith(RUN).https.onRequest(a
 
     const me = await getDoc('users/' + who.uid, idToken);
     if (!me) return res.json({ ok: false, error: 'no profile' });
+    if (!activeStatus(me.status)) return res.json({ ok: false, error: 'not allowed' });
     if (['approved', 'dob_rejected', 'account_created', 'role_approved'].indexOf(kind) < 0) return res.json({ ok: false, error: 'unknown message' });
     // Sent on behalf of an Admin or a District secretary, about someone else.
     if (me.role !== 'Admin' && !(me.role === 'District' && kind === 'approved')) return res.json({ ok: false, error: 'not allowed' });
@@ -123,14 +124,17 @@ function clean(s, n) { return String(s == null ? '' : s).replace(/[\r\n\t]+/g, '
 function validEmail(s) { return typeof s === 'string' && s.length < 200 && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(s); }
 function todayKey() { return new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10); }
 
+// The caller's sign-in token, checked by Firebase itself. "true" also refuses a token that was revoked
+// (password changed, signed out everywhere) or that belongs to a disabled or deleted account.
 async function verify(idToken) {
   if (!idToken || idToken.length > 4000) return null;
-  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + CFG.API_KEY,
-    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }) });
-  if (!r.ok) return null;
-  const u = ((await r.json()).users || [])[0];
-  return u && u.localId && validEmail(u.email) ? { uid: u.localId, email: u.email } : null;
+  try {
+    const t = await admin.auth().verifyIdToken(idToken, true);
+    return t && t.uid && validEmail(t.email) ? { uid: t.uid, email: t.email } : null;
+  } catch (_) { return null; }
 }
+// An Admin or District account counts only while it is in good standing.
+function activeStatus(st) { return st === undefined || st === null || st === '' || st === 'Approved' || st === 'Verified'; }
 
 async function getDoc(path, idToken) {
   const safe = path.replace(/[^A-Za-z0-9_\/.-]/g, '');
@@ -204,7 +208,7 @@ exports.removeMember = functions.region('asia-south1').runWith({ secrets: ['BREV
     if (!(await allow('rm_' + who.uid, 30, 3600))) return res.json({ ok: false, error: 'too many requests' });
 
     const meSnap = await db.doc('users/' + who.uid).get();
-    if (!meSnap.exists || meSnap.get('role') !== 'Admin') return res.json({ ok: false, error: 'not allowed' });
+    if (!meSnap.exists || meSnap.get('role') !== 'Admin' || !activeStatus(meSnap.get('status'))) return res.json({ ok: false, error: 'not allowed' });
 
     const targetUid = String(body.targetUid || '');
     if (!/^[A-Za-z0-9]{10,40}$/.test(targetUid)) return res.json({ ok: false, error: 'bad id' });
@@ -236,6 +240,13 @@ exports.removeMember = functions.region('asia-south1').runWith({ secrets: ['BREV
       uniq.slice(i, i + 400).forEach(r => batch.delete(r));
       await batch.commit();
     }
+
+    // Their uploaded files too (photo, Aadhaar proof, birth certificate, certificates), so nothing personal is left behind.
+    try {
+      const [files] = await admin.storage().bucket().getFiles({ prefix: 'users/' + targetUid + '/' });
+      await Promise.all(files.map(f => f.delete().catch(() => null)));
+      counts.files = files.length;
+    } catch (e) { counts.files = 'not removed'; functions.logger.error('removeMember storage delete failed', String(e && e.message || e)); }
 
     // The member's e-mail, read before the sign-in account is deleted, so they can be told.
     let toEmail = validEmail(t.email) ? t.email : '';
@@ -437,7 +448,7 @@ async function callerFromBody(body) {
   const who = await verify(String(body.idToken || ''));
   if (!who) return null;
   const me = await db.doc('users/' + who.uid).get();
-  return { uid: who.uid, isAdmin: me.exists && me.get('role') === 'Admin' };
+  return { uid: who.uid, isAdmin: me.exists && me.get('role') === 'Admin' && activeStatus(me.get('status')) };
 }
 function corsJson(req, res) {
   res.set('Access-Control-Allow-Origin', '*');

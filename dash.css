@@ -118,3 +118,12 @@ tr:hover td{background:rgba(255,140,0,.08)}
 .ld-teja{height:150px;width:auto;animation:ldRun .55s ease-in-out infinite alternate}
 @keyframes ldRun{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-8px) rotate(2deg)}}
 @media (prefers-reduced-motion:reduce){.ld-teja{animation:none}}
+
+/* Teja on the dashboard home (teja-greet.js) */
+.tj-greet{display:flex;align-items:flex-end;gap:22px;padding:18px 24px 0!important;margin-bottom:22px;border-left:6px solid var(--tx-orange,#FF8A00)!important;overflow:hidden}
+.tj-greet-img{height:150px;width:auto;flex:none;align-self:flex-end;margin-bottom:-2px}
+.tj-greet-t{padding-bottom:20px}
+.tj-greet-t h3{margin:0 0 6px;font-size:1.35em}
+.tj-greet-t p{margin:0;color:#475569;line-height:1.55;max-width:70ch}
+.dx-empty::before{content:"";display:block;width:80px;height:61px;margin:0 0 10px;background:url(media/teja/anim/shrug.webp) left bottom/contain no-repeat}
+@media (max-width:600px){.tj-greet{gap:14px;padding:14px 16px 0!important}.tj-greet-img{height:110px}.tj-greet-t{padding-bottom:14px}}

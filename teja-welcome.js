@@ -1,4 +1,5 @@
-/* Welcome film on the home page: full film once every 7 days, short version on other visits. */
+/* Welcome film on the home page: full film once every 7 days, the short version on a new visit,
+   and nothing at all when someone comes back to the home page during the same visit. */
 (function(){
   'use strict';
   var BASE='media/teja/welcome/';
@@ -10,6 +11,8 @@
   if(/[?&]intro=1\b/.test(q))mode='full';
   if(/[?&]intro=quick\b/.test(q))mode='quick';
   if(/[?&]intro=0\b/.test(q))return;
+  var forced=/[?&]intro=(1|quick)\b/.test(q);
+  try{if(!forced&&sessionStorage.getItem('taaIntroThisVisit'))return;sessionStorage.setItem('taaIntroThisVisit','1')}catch(e){}
   if(!document.body)return;
 
   var timers=[],root=document.createElement('div'),vid,done=false,shown=0;

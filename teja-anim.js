@@ -1,9 +1,10 @@
 /*
  * Teja, animated. <video data-teja="wave|fold|shrug"> elements get their clip when they come into view:
  *  - most browsers: WebM with a see-through background;
- *  - iPhone, iPad and Safari (which cannot show see-through WebM): an MP4 made on the same background colour as the spot;
+ *  - iPhone, iPad and Safari (which cannot show see-through WebM): an MP4 made on the same background colour as the spot
+ *    (wave.mp4 on TAA blue; data-bg="ground" or "ink" picks wave-ground.mp4 / wave-ink.mp4 for the light grey and the dark panels);
  *  - "reduce motion" switched on: a still picture instead.
- * Clips that do not loop stop on their last frame (folded arms, the shrug).
+ * Every clip ends still: the wave plays twice, the arms-fold and shrug once, each stopping on its last frame.
  */
 (function () {
   var apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
@@ -18,7 +19,12 @@
       v.replaceWith(img); return;
     }
     v.muted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', '');
-    v.src = dir + (apple ? '.mp4' : '.webm');
+    // A waving clip plays twice and then Teja rests, so he never waves at someone non-stop.
+    if (v.loop) {
+      v.loop = false; v.removeAttribute('loop'); var plays = 1, max = +(v.dataset.plays || 2);
+      v.addEventListener('ended', function () { if (plays++ < max) { v.currentTime = 0; v.play().catch(function () {}); } });
+    }
+    v.src = dir + (apple ? (v.dataset.bg ? '-' + v.dataset.bg : '') + '.mp4' : '.webm');   // data-bg: the iPhone copy made on that spot's colour
     var p = v.play(); if (p && p.catch) p.catch(function () { /* autoplay blocked: the first frame stays */ });
   }
   function init() {
