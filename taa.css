@@ -502,3 +502,11 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
 }
 @media (max-width:1000px){.lp-teja{display:none}.lp ul{max-width:none}}
 @media print{.hm-teja,.lp-teja,.tj-hero{display:none}}
+/* Footer: Teja leaning his elbow on the "T" of the big lettering, legs crossed.
+   Sized in em so he follows the lettering at every screen width: the letter T is 0.79em tall, his forearm rests
+   at exactly half his height, so he is 1.59em tall, his feet on the letters' baseline and his forearm on top of the T. */
+.tx-fT{position:relative}
+.tx-fword{margin-top:max(56px,.85em)}
+@media (max-width:640px){.tx-fword{margin-top:max(36px,.85em)}}
+.tx-fteja{position:absolute;left:-.524em;top:-.606em;height:1.589em;width:auto;max-width:none;pointer-events:none;z-index:1;filter:drop-shadow(0 .04em .05em rgba(0,0,0,.45))}
+@media print{.tx-fteja{display:none}}

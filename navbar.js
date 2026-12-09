@@ -86,7 +86,7 @@ window.TAA_LINKS = window.TAA_LINKS || { whatsapp: 'https://whatsapp.com/channel
             <div><h3>Join</h3><a href="join">Athletes</a><a href="join">Coaches</a><a href="join">Technical officials</a><a href="find-a-coach">Find a coach</a><a href="login">Member login</a></div>
             <div><h3>TAA</h3><a href="about">About</a><a href="executive-body">Executive body</a><a href="contact">Contact</a><a href="safeguarding">Safeguarding</a><a href="privacy">Privacy and terms</a></div>
         </div>
-        <div class="tx-fword" aria-hidden="true" data-t="Telangana Athletics">Telangana Athletics</div>
+        <div class="tx-fword" aria-hidden="true" data-t="Telangana Athletics"><span class="tx-fT">T<img class="tx-fteja" src="media/teja/lean.webp" alt="" width="359" height="900" loading="lazy"></span>elangana Athletics</div>
         <div class="tx-fbase"><span>&copy; ${new Date().getFullYear()} Telangana Athletics Association</span><span class="tx-flegal">${socials ? `<span class="tx-fsoc">${socials}</span>` : ""}<a href="privacy">Privacy and terms</a><span>telanganaathletics.in</span></span><a href="#top" class="tx-ftop" aria-label="Back to top"><span>Back to top</span><i aria-hidden="true">&uarr;</i></a></div>
     </div></div>`;
 
