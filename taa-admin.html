@@ -137,6 +137,7 @@
         .export-input { padding: 10px; margin-right: 10px; border-radius: 6px; border: 1px solid #cbd5e1; font-family: 'Open Sans'; font-size: 0.85em; }
     </style>
     <link rel="stylesheet" href="dash.css?v=4">
+    <link rel="stylesheet" href="admin.css?v=1">
 </head>
 <body>
 
@@ -144,26 +145,31 @@
         <div class="brand">
             <img src="favicon-192.png" alt="TAA" style="border-radius:50%;object-fit:contain;aspect-ratio:1/1;height:auto;">
             <div class="brand-text">
-                <h2>Master Admin</h2>
-                <p>Operations Center</p>
+                <h2>TAA Admin</h2>
+                <p>Operations</p>
             </div>
         </div>
-        <div class="nav-links">
-            <div class="nav-item active" onclick="window.switchTab('tab-database', this)"><span class="nav-icon">👥</span> Member Database</div>
-            <div class="nav-item" onclick="window.switchTab('tab-dob', this)"><span class="nav-icon">🪪</span> DOB Verification</div>
-            <div class="nav-item" onclick="window.switchTab('tab-duplicates', this)"><span class="nav-icon">👯</span> Duplicate Check</div>
-            <div class="nav-item" onclick="window.switchTab('tab-district-change', this)"><span class="nav-icon">🔁</span> District Changes</div>
-            <div class="nav-item" onclick="window.switchTab('tab-role-requests', this)"><span class="nav-icon">🧩</span> Role Requests</div>
-            <div class="nav-item" onclick="window.switchTab('tab-afi-bot', this)"><span class="nav-icon">🤖</span> AFI Auto-Bot</div>
-            <div class="nav-item" onclick="window.switchTab('tab-cms', this)"><span class="nav-icon">🖥️</span> Website CMS</div>
-            <div class="nav-item" onclick="window.switchTab('tab-institution', this)"><span class="nav-icon">🏛️</span> Institution Manager</div>
-            <div class="nav-item" onclick="window.switchTab('tab-calendar', this)"><span class="nav-icon">📅</span> Competition Calendar</div>
-            <div class="nav-item" onclick="window.switchTab('tab-registrations', this)"><span class="nav-icon">📝</span> Registration Control</div>
-            <div class="nav-item" onclick="window.switchTab('tab-live', this)"><span class="nav-icon">🔴</span> Live Meet Manager</div>
-            <div class="nav-item" onclick="window.switchTab('tab-results-sync', this)"><span class="nav-icon">🏆</span> Results & Archives</div>
-            <div class="nav-item" onclick="window.switchTab('tab-circulars', this)"><span class="nav-icon">📄</span> Circulars Manager</div>
-            <div class="nav-item" onclick="window.switchTab('tab-media', this)"><span class="nav-icon">📸</span> Media Manager</div>
-        </div>
+        <nav class="nav-links ad-nav" aria-label="Admin sections">
+            <div class="nav-item active" data-title="Today" data-group="Overview" onclick="window.switchTab('tab-home', this)"><span>Today</span></div>
+            <div class="ad-grp">People</div>
+            <div class="nav-item" data-title="Members" data-group="People" onclick="window.switchTab('tab-database', this)"><span>Members</span><i class="ad-count" id="cnt-pending" hidden></i></div>
+            <div class="nav-item" data-title="Date of birth checks" data-group="People" onclick="window.switchTab('tab-dob', this)"><span>Date of birth checks</span><i class="ad-count" id="cnt-dob" hidden></i></div>
+            <div class="nav-item" data-title="Duplicate check" data-group="People" onclick="window.switchTab('tab-duplicates', this)"><span>Duplicate check</span></div>
+            <div class="nav-item" data-title="District changes" data-group="People" onclick="window.switchTab('tab-district-change', this)"><span>District changes</span><i class="ad-count" id="cnt-dc" hidden></i></div>
+            <div class="nav-item" data-title="Role requests" data-group="People" onclick="window.switchTab('tab-role-requests', this)"><span>Role requests</span><i class="ad-count" id="cnt-roles" hidden></i></div>
+            <div class="nav-item" data-title="Accounts and academies" data-group="People" onclick="window.switchTab('tab-accounts', this)"><span>Accounts and academies</span></div>
+            <div class="ad-grp">Meets</div>
+            <div class="nav-item" data-title="Competition calendar" data-group="Meets" onclick="window.switchTab('tab-calendar', this)"><span>Competition calendar</span></div>
+            <div class="nav-item" data-title="Entries and rules" data-group="Meets" onclick="window.switchTab('tab-registrations', this)"><span>Entries and rules</span></div>
+            <div class="nav-item" data-title="Live meet manager" data-group="Meets" onclick="window.switchTab('tab-live', this)"><span>Live meet manager</span></div>
+            <div class="nav-item" data-title="Results and archives" data-group="Meets" onclick="window.switchTab('tab-results-sync', this)"><span>Results and archives</span></div>
+            <div class="ad-grp">Site and office</div>
+            <div class="nav-item" data-title="Circulars" data-group="Site and office" onclick="window.switchTab('tab-circulars', this)"><span>Circulars</span></div>
+            <div class="nav-item" data-title="Media" data-group="Site and office" onclick="window.switchTab('tab-media', this)"><span>Media</span></div>
+            <div class="nav-item" data-title="Home page and news" data-group="Site and office" onclick="window.switchTab('tab-cms', this)"><span>Home page and news</span></div>
+            <div class="nav-item" data-title="Institution" data-group="Site and office" onclick="window.switchTab('tab-institution', this)"><span>Institution</span></div>
+            <div class="nav-item" data-title="AFI auto-bot" data-group="Site and office" onclick="window.switchTab('tab-afi-bot', this)"><span>AFI auto-bot</span></div>
+        </nav>
         <div class="user-profile">
             <button class="logout-btn" onclick="window.secureLogout()">Logout</button>
         </div>
@@ -173,18 +179,27 @@
         <header class="topbar">
             <div class="topbar-left">
                 <button class="toggle-sidebar-btn" onclick="window.toggleSidebar()" title="Toggle Sidebar">☰</button>
-                <h1 id="topbarTitle">Member Database</h1>
+                <div class="ad-tt"><span id="topbarSection">Overview</span><h1 id="topbarTitle">Today</h1></div>
             </div>
             <div style="font-weight: 700; color: #64748b;" id="currentDate"></div>
         </header>
 
         <div class="content-area">
             
-            <div id="tab-database" class="tab-content active">
+            <div id="tab-home" class="tab-content active">
+                <div class="ad-hello"><h2 id="adHello">Good day</h2><p>What is waiting for TAA today. Click a box to open it.</p></div>
+                <div class="ad-tiles" id="adTiles"><p class="ad-load">Loading…</p></div>
+                <div class="ad-two">
+                    <div class="card"><div class="card-header"><h3>Coming up</h3></div><div id="adMeets"><p class="ad-load">Loading…</p></div></div>
+                    <div class="card"><div class="card-header"><h3>Members</h3></div><div id="adMembers"><p class="ad-load">Loading…</p></div></div>
+                </div>
+            </div>
+
+            <div id="tab-accounts" class="tab-content">
                 <div class="card creation-box">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
-                        <h3 style="font-family:'Montserrat'; color:var(--accent); margin:0;">Create Official Institutional Account</h3>
-                        <span class="badge bg-orange">Admin Only</span>
+                    <div class="card-header">
+                        <h3>Create an office account</h3>
+                        <span class="badge bg-orange">Admin only</span>
                     </div>
                     <p style="font-size:0.85em; color:#64748b; margin-bottom:15px;">Generate secure credentials for District Secretaries, Tech Chairmen, or Master Admins. Bypasses public ORS registration and emails credentials directly.</p>
                     
@@ -263,6 +278,10 @@
                     <textarea id="academiesText" class="form-control" rows="5"></textarea>
                     <div style="margin-top:12px; text-align:right;"><button class="btn btn-primary" onclick="window.saveAcademies(this)">Save Academies</button></div>
                 </div>
+            </div>
+
+            <div id="tab-database" class="tab-content">
+
 
                 <div class="card">
                     <div class="card-header">
@@ -1054,7 +1073,9 @@
             btn.classList.add('active');
             document.querySelectorAll('.tab-content').forEach(m => m.classList.remove('active'));
             document.getElementById(tabId).classList.add('active');
-            document.getElementById('topbarTitle').innerText = btn.innerText.substring(2).trim(); 
+            document.getElementById('topbarTitle').innerText = btn.dataset.title || btn.innerText.trim();
+            const sec = document.getElementById('topbarSection'); if (sec) sec.innerText = btn.dataset.group || '';
+            if (tabId === 'tab-home' && window.TAA_ADMIN_HOME) window.TAA_ADMIN_HOME.refresh();
             if (tabId === 'tab-dob') window.loadDobQueue();
             if (tabId === 'tab-duplicates' && window.TAA_PEOPLE) window.TAA_PEOPLE.loadDuplicates();
             if (tabId === 'tab-district-change') window.loadDistrictChanges();
@@ -2823,5 +2844,6 @@ Give these to the person yourself and ask them to change the password.`);
     </script>
 <script type="module" src="admin-people.js?v=4"></script>
 <script src="dash.js?v=2" defer></script>
+    <script type="module" src="admin-home.js?v=1"></script>
 </body>
 </html>
