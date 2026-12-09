@@ -437,7 +437,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
 @keyframes ftshim{0%{background-position:140% 0}60%,100%{background-position:-60% 0}}
 @supports (animation-timeline:view()){
 .tx-fword{animation:ftwd linear both;animation-timeline:view();animation-range:entry 10% entry 90%}
-@keyframes ftwd{from{opacity:.15;letter-spacing:.12em}to{opacity:1;letter-spacing:.01em}}
+@keyframes ftwd{from{opacity:.15}to{opacity:1}}   /* fade only: spreading the letters would push the T (and Teja) off the screen */
 }
 @media (prefers-reduced-motion:reduce){.tx-fword:after,.tx-fword{animation:none}}
 .tx-footer{overflow-x:clip}
@@ -506,7 +506,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
    Sized in em so he follows the lettering at every screen width: the letter T is 0.79em tall, his forearm rests
    at exactly half his height, so he is 1.59em tall, his feet on the letters' baseline and his forearm on top of the T. */
 .tx-fT{position:relative}
-.tx-fword{margin-top:max(56px,.85em)}
-@media (max-width:640px){.tx-fword{margin-top:max(36px,.85em)}}
+.tx-fword{margin-top:max(56px,.85em);padding-left:.56em;box-sizing:border-box;font-size:min(9.4vw,146px)}   /* room on the left for Teja */
+@media (max-width:640px){.tx-fword{margin-top:max(36px,.85em);font-size:8.6vw}}
 .tx-fteja{position:absolute;left:-.524em;top:-.606em;height:1.589em;width:auto;max-width:none;pointer-events:none;z-index:1;filter:drop-shadow(0 .04em .05em rgba(0,0,0,.45))}
 @media print{.tx-fteja{display:none}}
