@@ -24,9 +24,17 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    // Photos and PDFs only. SVG is refused everywhere (it can carry script); members' uploads are JPEG, PNG,
+    // WebP or PDF (the website turns every member photo into a JPEG before upload).
     function isImageOrPdf() {
-      return request.resource.contentType.matches('image/.*')
+      return (request.resource.contentType.matches('image/.*') && !request.resource.contentType.matches('image/svg.*'))
           || request.resource.contentType == 'application/pdf';
+    }
+    function isMemberFile() {
+      return request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+    }
+    function callerActive() {
+      return firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.get("status", "Approved") in ["Approved", "Verified"];
     }
 
     function under10MB() {
@@ -47,7 +55,8 @@ service firebase.storage {
     // Site images and documents (gallery, press, circulars) are uploaded from the admin panel only.
     match /public/{allPaths=**} {
       allow read: if true;
-      allow write: if isSignedIn() && callerRole() == "Admin" && under10MB() && isImageOrPdf();
+      allow create, update: if isSignedIn() && callerRole() == "Admin" && under10MB() && isImageOrPdf();
+      allow delete: if isSignedIn() && callerRole() == "Admin";
     }
 
     // Files directly under a user's folder (photo, aadhaar-proof, dob-proof-*).
@@ -55,23 +64,30 @@ service firebase.storage {
     // the owner, so a certificate TAA has verified cannot be swapped afterwards.
     match /users/{userId}/{fileName} {
       allow read: if isSignedIn() && request.auth.uid == userId;
-      allow create: if isSignedIn() && request.auth.uid == userId && under1MB() && isImageOrPdf();
-      allow update, delete: if isSignedIn() && request.auth.uid == userId && under1MB() && isImageOrPdf()
-                            && !fileName.matches('dob-proof-.*');
+      allow create: if isSignedIn() && request.auth.uid == userId && under1MB() && isMemberFile();
+      allow update: if isSignedIn() && request.auth.uid == userId && under1MB() && isMemberFile()
+                    && !fileName.matches('dob-proof-.*');
+      // (Deleting has no new file to check, so it has its own rule.)
+      allow delete: if isSignedIn() && request.auth.uid == userId && !fileName.matches('dob-proof-.*');
     }
 
     // Anything deeper inside a user's folder keeps the original owner-only rule.
     match /users/{userId}/{folder}/{allPaths=**} {
       allow read: if isSignedIn() && request.auth.uid == userId;
-      allow write: if isSignedIn() && request.auth.uid == userId && under1MB() && isImageOrPdf();
+      allow create, update: if isSignedIn() && request.auth.uid == userId && under1MB() && isMemberFile();
+      allow delete: if isSignedIn() && request.auth.uid == userId;
     }
 
     match /districts/{districtName}/bearers/{fileName} {
       allow read: if true;
       // Admin, or the secretary of THIS district only (folder name = district name with spaces as "_").
-      allow write: if isSignedIn() && under1MB() && isImageOrPdf()
+      allow create, update: if isSignedIn() && under1MB() && isMemberFile()
                    && (callerRole() == "Admin"
-                       || (callerRole() == "District"
+                       || (callerRole() == "District" && callerActive()
+                           && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.district.replace(' ', '_') == districtName));
+      allow delete: if isSignedIn()
+                   && (callerRole() == "Admin"
+                       || (callerRole() == "District" && callerActive()
                            && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.district.replace(' ', '_') == districtName));
     }
 

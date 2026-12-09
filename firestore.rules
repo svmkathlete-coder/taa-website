@@ -60,6 +60,7 @@ service cloud.firestore {
     function isDistrictSecretaryFor(districtName) {
       return isSignedIn()
         && callerRole() == "District"
+        && callerIsActive()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.district == districtName;
     }
 
@@ -67,6 +68,7 @@ service cloud.firestore {
     function isAcademySecretaryFor(academyName) {
       return isSignedIn()
         && callerRole() == "Academy"
+        && callerIsActive()
         && academyName is string
         && academyName != ""
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.academy == academyName;
@@ -99,7 +101,7 @@ service cloud.firestore {
       // meet — scoped to Official records only, not every private user doc.
       // An Academy secretary reads only the athletes registered under their own academy.
       allow read: if isOwner(userId) || isAdmin() || isDistrictSecretaryFor(resource.data.district)
-                  || isAcademySecretaryFor(resource.data.get("academy", ""))
+                  || (isAcademySecretaryFor(resource.data.get("academy", "")) && resource.data.get("role", "") == "Athlete")
                   || (callerRole() == "Technical Chairman" && resource.data.role == "Official");
       // Self-registration is only for Athletes, Coaches and Officials, and always starts Pending:
       // only the Admin (or a district secretary, for coaches and officials) can approve.
@@ -131,7 +133,8 @@ service cloud.firestore {
                     // Athletes are approved by the Admin only, never by a district secretary.
                     || (isDistrictSecretaryFor(resource.data.district)
                         && resource.data.role != "Athlete"
-                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]));
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+                        && request.resource.data.status in ["Approved", "Rejected"]);
       allow delete: if isAdmin();
     }
 
@@ -143,6 +146,13 @@ service cloud.firestore {
     //  - No staff power comes from these roles: District, Academy, Technical Chairman and Admin accounts are still
     //    created by an Admin only.
     //  - The owner can never change status, role, uid or the AFI ID after creation.
+    // The only fields an extra-role entry may hold when its owner writes it (Add a role form).
+    function roleShapeOk() {
+      return request.resource.data.keys().hasOnly(["uid", "role", "status", "afi_uid", "createdAt", "level", "experience", "specialty",
+                                                   "coaching_place", "official_type", "exam_date", "certificate_url", "id_proof_url",
+                                                   "dob", "dob_status", "dob_proof_url"]);
+    }
+
     match /role_profiles/{profileId} {
       allow read: if isAdmin()
                   || (isSignedIn() && resource.data.uid == request.auth.uid)
@@ -162,6 +172,7 @@ service cloud.firestore {
                     && !("aadhaar" in request.resource.data)
                     && (request.resource.data.role != "Athlete" || request.resource.data.get("dob_status", "") == "Pending")
                     && !request.resource.data.keys().hasAny(["dob_verified_by", "dob_verified_at", "dob_changed_from", "dob_changed_at", "dob_changed_by"])
+                    && roleShapeOk()
                     || (isAdmin() && !("password" in request.resource.data));
 
       allow update: if isAdmin()
@@ -172,6 +183,7 @@ service cloud.firestore {
                         && !("password" in request.resource.data)
                         && aadhaarNotSet()
                         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["status", "afi_uid", "role", "uid", "bib", "level"])
+                        && roleShapeOk()
                         && dobOwnerEditOk());
 
       allow delete: if isAdmin();
@@ -229,7 +241,8 @@ service cloud.firestore {
                     // A district secretary can show or hide members of their own district (approve / reject).
                     || (isDistrictSecretaryFor(resource.data.get("district", ""))
                         && resource.data.get("role", "") != "Athlete"
-                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"]));
+                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+                        && request.resource.data.status in ["Approved", "Rejected"]);
       allow delete: if isAdmin();
     }
 
@@ -264,11 +277,9 @@ service cloud.firestore {
       allow delete: if isAdmin() || claimIsMine();
     }
 
-    // ---- officials: supplementary official/coach credential data ------
+    // ---- officials: old collection, no longer written by the website. Admin only. ------
     match /officials/{docId} {
-      allow read: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
-      allow create: if isSignedIn() && request.resource.data.uid == request.auth.uid;
-      allow update, delete: if isAdmin() || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow read, write: if isAdmin();
     }
 
     // ---- public site content: anyone can read, only staff can write ---

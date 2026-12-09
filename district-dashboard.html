@@ -365,7 +365,9 @@
         function startLiveRoster() {
             // A district sees everyone registered under it (including athletes who train at an academy);
             // an academy sees the athletes who registered under that academy.
-            const q = query(collection(window.db, "users"), where(entityType === 'Academy' ? "academy" : "district", "==", currentDistrict));
+            const q = entityType === 'Academy'
+                ? query(collection(window.db, "users"), where("academy", "==", currentDistrict), where("role", "==", "Athlete"))   // an academy sees its athletes only
+                : query(collection(window.db, "users"), where("district", "==", currentDistrict));
             
             onSnapshot(q, (snapshot) => {
                 const users = [];

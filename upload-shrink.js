@@ -35,7 +35,7 @@ export async function shrinkForUpload(file, label = 'file') {
   let img;
   try { img = await decode(file); }
   catch (e) {
-    if (file.size < MAX_BYTES) return file;
+    if (file.size < MAX_BYTES && /^image\/(jpeg|png|webp)$/.test(file.type)) return file;   // storage accepts only JPEG, PNG, WebP or PDF
     throw new UploadTooBig(`Your ${label} photo could not be read on this phone. Please take a screenshot of it, or save it as JPG, and choose it again.`);
   }
   const w = img.width || img.naturalWidth, h = img.height || img.naturalHeight;
