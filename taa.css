@@ -507,6 +507,7 @@ h1,h2,h3,h4,h5,h6{font-family:var(--tx-sans)}
    at exactly half his height, so he is 1.59em tall, his feet on the letters' baseline and his forearm on top of the T. */
 .tx-fT{position:relative}
 .tx-fword{margin-top:max(56px,.85em);padding-left:.56em;box-sizing:border-box;font-size:min(9.4vw,146px)}   /* room on the left for Teja */
+.tx-fword:after{padding-left:.56em}   /* the shimmer copy must sit exactly on the letters */
 @media (max-width:640px){.tx-fword{margin-top:max(36px,.85em);font-size:8.6vw}}
 .tx-fteja{position:absolute;left:-.524em;top:-.606em;height:1.589em;width:auto;max-width:none;pointer-events:none;z-index:1;filter:drop-shadow(0 .04em .05em rgba(0,0,0,.45))}
 @media print{.tx-fteja{display:none}}
